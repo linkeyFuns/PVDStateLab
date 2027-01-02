@@ -16,6 +16,26 @@ from pvdplasmatwin.state.species import (
 )
 
 SCHEMA_VERSION = "0.2.0"
+PLASMA_STATE_SEMANTICS_VERSION = "0.2.0-unified-effective-lumped-neutral-inclusive"
+# Unified species_totals_m3 semantics (Phase 16C, compatible within v0.2):
+# - <Element>_total_neutral includes every neutral species of that element,
+#   including the effective lumped Ar* pool (but resolved Cu levels replace the
+#   neutral sum when level_populations_m3['Cu'] is present).
+# - <Element>_total_ion is the charge-weighted ion density sum(z_i * n_i).
+# - <Element>_total = <Element>_total_neutral + <Element>_total_ion.
+# - metal_total_neutral / metal_total_ion aggregate non-Ar elements.
+SPECIES_TOTALS_SEMANTICS = {
+    "semantics_version": PLASMA_STATE_SEMANTICS_VERSION,
+    "element_total_neutral": "sum of all neutral species of the element including effective lumped Ar*; resolved Cu level_populations_m3 replace the neutral sum when present",
+    "element_total_ion": "sum of charge * density over all ions of the element",
+    "element_total": "element_total_neutral + element_total_ion",
+    "effective_ar_star_in_neutral_total": True,
+    "effective_ar_star_in_element_total": True,
+    "effective_ar_star_in_level_populations": False,
+    "metal_total_neutral": "sum of non-Ar element_total_neutral",
+    "metal_total_ion": "sum of non-Ar element_total_ion",
+}
+SUPPORTED_ELECTRON_GROUP_MODELS = ("two_group_effective",)
 # Additive optional v0.2 fields (gas density/internal energy, electron groups,
 # species totals, level populations) may be absent from v0.2 payloads and are
 # migrated as absent when loading legacy v0.1 manifests.
@@ -131,6 +151,10 @@ def _normalize_electron_groups(
     model = str(raw.get("model", "two_group_effective")).strip()
     if not model:
         raise ValueError("electron_groups.model must not be empty")
+    if model not in SUPPORTED_ELECTRON_GROUP_MODELS:
+        raise ValueError(
+            f"unsupported electron_groups.model {model!r}; supported: {list(SUPPORTED_ELECTRON_GROUP_MODELS)!r}"
+        )
     cleaned: dict[str, Any] = {"model": model}
     for key in _ELECTRON_GROUP_DENSITY_KEYS:
         if key not in raw:
@@ -206,6 +230,167 @@ def _normalize_species_totals(
             f"species_totals_m3[{key!r}]", values, n_times, n_zones, nonnegative=True
         )
     return cleaned
+
+
+def recompute_unified_species_totals(
+    species: Mapping[str, np.ndarray],
+    level_populations: Mapping[str, Mapping[str, np.ndarray]] | None,
+    n_times: int,
+    n_zones: int,
+    *,
+    element_total_elements: Sequence[str] = ("Ar",),
+    include_metal_totals: bool = True,
+    preserve_keys: Sequence[str] | None = None,
+) -> dict[str, np.ndarray]:
+    """Compute canonical aggregate species totals under unified v0.2 semantics.
+
+    ``Ar_total_neutral`` (and every element neutral total) includes effective
+    lumped neutral pools such as ``Ar*``; resolved neutral level populations
+    replace the neutral species sum for that element; ions are charge-weighted.
+    """
+    zeros = np.zeros((n_times, n_zones), dtype=float)
+    totals: dict[str, np.ndarray] = {}
+    element_symbols = sorted({get_species_spec(sid).symbol for sid in species})
+    for element in element_symbols:
+        neutral = zeros.copy()
+        ion = zeros.copy()
+        for sid, arr in species.items():
+            spec = get_species_spec(sid)
+            if spec.symbol != element:
+                continue
+            values = np.asarray(arr, dtype=float)
+            if spec.charge == 0:
+                neutral = neutral + values
+            elif spec.charge > 0:
+                ion = ion + float(spec.charge) * values
+        if level_populations and element in level_populations:
+            neutral = zeros.copy()
+            for value in level_populations[element].values():
+                neutral = neutral + np.asarray(value, dtype=float)
+        totals[f"{element}_total_neutral"] = neutral
+        totals[f"{element}_total_ion"] = ion
+        if element in element_total_elements or (preserve_keys and f"{element}_total" in preserve_keys):
+            totals[f"{element}_total"] = neutral + ion
+    if include_metal_totals or (
+        preserve_keys and {"metal_total_neutral", "metal_total_ion"} & set(preserve_keys)
+    ):
+        metal_neutral = zeros.copy()
+        metal_ion = zeros.copy()
+        for element in element_symbols:
+            if element == "Ar":
+                continue
+            metal_neutral = metal_neutral + totals[f"{element}_total_neutral"]
+            metal_ion = metal_ion + totals[f"{element}_total_ion"]
+        if include_metal_totals or (preserve_keys and "metal_total_neutral" in preserve_keys):
+            totals["metal_total_neutral"] = metal_neutral
+        if include_metal_totals or (preserve_keys and "metal_total_ion" in preserve_keys):
+            totals["metal_total_ion"] = metal_ion
+    return totals
+
+
+_KNOWN_SPECIES_TOTALS_KEYS = {
+    "Ar_total_neutral",
+    "Ar_total_ion",
+    "Ar_total",
+    "Al_total_neutral",
+    "Al_total_ion",
+    "Al_total",
+    "Cu_total_neutral",
+    "Cu_total_ion",
+    "Cu_total",
+    "metal_total_neutral",
+    "metal_total_ion",
+}
+_ELEMENT_SYMBOLS = ("Ar", "Al", "Cu")
+
+
+def _validate_species_totals_semantics(
+    totals: Mapping[str, np.ndarray],
+    species: Mapping[str, np.ndarray],
+    level_populations: Mapping[str, Mapping[str, np.ndarray]] | None,
+    n_times: int,
+    n_zones: int,
+    *,
+    rel_tol: float = 1.0e-6,
+) -> None:
+    """Validate canonical aggregate keys against species/level populations.
+
+    This enforces the unified Phase 16C v0.2 semantics: effective lumped Ar* is
+    part of neutral-element totals and element totals, but never a spectroscopic
+    level.  Arbitrary aggregate keys are rejected so silent semantic drift
+    between A-line handoff data and B-line exports cannot recur.
+    """
+    if not totals:
+        return
+    registry_ids = {"Ar", "Ar+", "Ar*", "Al", "Al+", "Cu", "Cu+"}
+    allowed = _KNOWN_SPECIES_TOTALS_KEYS | registry_ids
+    unknown = sorted(key for key in totals if key not in allowed)
+    if unknown:
+        raise ValueError(
+            f"species_totals_m3 contains unsupported key(s) {unknown}; expected canonical species ids "
+            f"or declared aggregate keys {sorted(_KNOWN_SPECIES_TOTALS_KEYS)}"
+        )
+    zeros = np.zeros((n_times, n_zones), dtype=float)
+    for key in registry_ids & set(totals):
+        if key not in species:
+            raise ValueError(f"species_totals_m3[{key!r}] present but species_densities_m3 lacks {key!r}")
+        if not np.allclose(totals[key], species[key], rtol=rel_tol, atol=1.0e-12):
+            raise ValueError(
+                f"species_totals_m3[{key!r}] must equal species_densities_m3[{key!r}]"
+            )
+
+    element_totals: dict[str, dict[str, np.ndarray]] = {}
+    for element in _ELEMENT_SYMBOLS:
+        neutral = np.zeros((n_times, n_zones), dtype=float)
+        ion = np.zeros((n_times, n_zones), dtype=float)
+        has_element = False
+        for sid, arr in species.items():
+            spec = get_species_spec(sid)
+            if spec.symbol != element:
+                continue
+            has_element = True
+            if spec.charge == 0:
+                neutral = neutral + arr
+            elif spec.charge > 0:
+                ion = ion + float(spec.charge) * arr
+        if element in (level_populations or {}):
+            has_element = True
+            # Resolved neutral level subset replaces the neutral species sum
+            # (Cu export convention: species Cu is ground 2S1/2 and levels
+            # include ground + excited neutral levels).
+            neutral = np.zeros((n_times, n_zones), dtype=float)
+            for level_value in (level_populations or {})[element].values():
+                neutral = neutral + level_value
+        if not has_element:
+            continue
+        element_totals[element] = {"neutral": neutral, "ion": ion, "total": neutral + ion}
+
+    for element, parts in element_totals.items():
+        for suffix, expected in (("neutral", parts["neutral"]), ("ion", parts["ion"]), ("total", parts["total"])):
+            key = f"{element}_total_{suffix}" if suffix != "total" else f"{element}_total"
+            if key not in totals:
+                continue
+            if not np.allclose(totals[key], expected, rtol=rel_tol, atol=1.0e-12):
+                raise ValueError(
+                    f"species_totals_m3[{key!r}] violates unified Phase 16C semantics "
+                    f"(effective lumped Ar* included in neutral/element totals; ion total is charge-weighted)"
+                )
+    if "metal_total_neutral" in totals or "metal_total_ion" in totals:
+        metal_neutral = zeros.copy()
+        metal_ion = zeros.copy()
+        for element in ("Al", "Cu"):
+            parts = element_totals.get(element)
+            if parts is not None:
+                metal_neutral = metal_neutral + parts["neutral"]
+                metal_ion = metal_ion + parts["ion"]
+        if "metal_total_neutral" in totals and not np.allclose(
+            totals["metal_total_neutral"], metal_neutral, rtol=rel_tol, atol=1.0e-12
+        ):
+            raise ValueError("species_totals_m3['metal_total_neutral'] inconsistent with Al/Cu neutral totals")
+        if "metal_total_ion" in totals and not np.allclose(
+            totals["metal_total_ion"], metal_ion, rtol=rel_tol, atol=1.0e-12
+        ):
+            raise ValueError("species_totals_m3['metal_total_ion'] inconsistent with Al/Cu ion totals")
 
 
 def _normalize_level_populations(
@@ -403,6 +588,9 @@ class PlasmaState:
         species_totals_clean = _normalize_species_totals(self.species_totals_m3, n_t, n_z)
         level_populations_clean = _normalize_level_populations(
             self.level_populations_m3, n_t, n_z
+        )
+        _validate_species_totals_semantics(
+            species_totals_clean, species_clean, level_populations_clean, n_t, n_z
         )
 
         uncertainty_clean: dict[str, np.ndarray] = {}

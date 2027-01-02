@@ -28,7 +28,7 @@ jobs:
       - name: Code check (ruff)
         run: python -m ruff check src tests scripts
       - name: Compile check
-        run: python -m compileall -q src scripts
+        run: python -m compileall -q src tests scripts
       - name: Build wheel
         run: python -m pip wheel . --no-deps -w dist-wheel
       - name: Run tests
@@ -105,3 +105,23 @@ jobs:
       - name: Run Phase 15 validation script (interface mode on CI without local-only raw data)
         if: matrix.python-version == '3.13'
         run: python scripts/run_phase15_validation.py --interface-only
+      - name: Run Phase 16B validation script
+        if: matrix.python-version == '3.13'
+        run: python scripts/run_phase16b_validation.py
+      - name: Run Phase 16C validation script
+        if: matrix.python-version == '3.13'
+        run: python scripts/run_phase16c_validation.py
+      - name: Phase 16C standard-cases CLI smoke
+        if: matrix.python-version == '3.13'
+        run: |
+          python -m pvdplasmatwin.cli standard-cases --output-dir /tmp/p16c_standard_cases --backend contract_test --no-transitions --summary-out /tmp/p16c_standard_cases_summary.json
+          python -m pvdplasmatwin.cli validate-state /tmp/p16c_standard_cases/ar_al_hipims_trapezoid/state/plasma_state.json
+      - name: Isolated wheel install CLI smoke
+        if: matrix.python-version == '3.13'
+        run: |
+          python -m venv /tmp/pvdpt-wheel-venv
+          /tmp/pvdpt-wheel-venv/bin/python -m pip install --upgrade pip
+          /tmp/pvdpt-wheel-venv/bin/python -m pip install dist-wheel/pvdplasmatwin-*.whl
+          /tmp/pvdpt-wheel-venv/bin/pvdplasmatwin info
+          /tmp/pvdpt-wheel-venv/bin/pvdplasmatwin standard-cases --output-dir /tmp/wheel_standard_cases --case-id pure_ar_steady --backend contract_test --no-transitions
+          /tmp/pvdpt-wheel-venv/bin/pvdplasmatwin validate-state /tmp/wheel_standard_cases/pure_ar_steady/state/plasma_state.json

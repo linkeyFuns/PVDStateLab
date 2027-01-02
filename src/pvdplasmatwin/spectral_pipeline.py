@@ -39,12 +39,22 @@ import subprocess
 import tempfile
 from typing import Any, Mapping, Sequence
 
+from pvdplasmatwin.fingerprints import (
+    PIPELINE_FINGERPRINT_SCHEMA,
+    arspectwin_code_fingerprint as arspectwin_source_fingerprint,
+    model_asset_fingerprint,
+    package_code_fingerprint,
+    sha256_file as fingerprint_sha256_file,
+    sha256_json as fingerprint_sha256_json,
+    sha256_text as fingerprint_sha256_text,
+)
 from pvdplasmatwin.interop import (
     build_arspec_cr_request,
     load_arspec_cr_request,
     validate_arspec_cr_request,
     write_arspec_cr_request,
 )
+from pvdplasmatwin.periodicity import resolve_state_periodicity
 from pvdplasmatwin.spectral_consistency import (
     FIXED_STATE_SPECTRUM_LATEST_VERSION,
     FIXED_STATE_SPECTRUM_SCHEMA,
@@ -56,6 +66,8 @@ PIPELINE_SCHEMA = "pvdplasmatwin_spectral_pipeline_result"
 PIPELINE_VERSION = "0.1.0"
 SUPPORTED_BACKENDS = ("contract_test", "precomputed", "external_consumer")
 DEFAULT_CONSUMER_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "arspec_fixed_charge_state_consumer.py"
+CONSUMER_CACHE_SCHEMA = "pvdplasmatwin_spectral_consumer_cache"
+CONSUMER_CACHE_VERSION = "0.1.0"
 
 
 class SpectralPipelineError(RuntimeError):
@@ -239,6 +251,55 @@ def _build_contract_test_response(
         )
     replaced_balance = {"ArI": 1.0 + 1.0e-22 * ar_i, "ArII": -(1.0 + 1.0e-22 * ar_ii)}
     external = {species: -value for species, value in replaced_balance.items()}
+    request_eedf = request.get("eedf") if isinstance(request.get("eedf"), Mapping) else {}
+    protocol_active = request_eedf.get("protocol_version") == "phase16c_v1"
+    request_tabulated = request_eedf.get("tabulated_eedf_available") is True
+    request_groups = request_eedf.get("electron_groups_available") is True
+    eedf_protocol = {
+        "request_protocol_version": "phase16c_v1" if protocol_active else None,
+        "policy": "contract_test_synthetic_not_physical",
+        "representation": request_eedf.get("representation"),
+        "tabulated_eedf_available": bool(request_tabulated),
+        "tabulated_eedf_consumed": False,
+        "electron_groups_available": bool(request_groups),
+        "electron_groups_model": request_eedf.get("electron_groups_model"),
+        "electron_groups_consumed": False,
+        "real_group_support_distinguished": True,
+        "mean_temperature_approximation_acknowledged": True,
+        "evaluation_basis": "contract_test_synthetic_not_physical_placeholder",
+        "warnings": [
+            "contract-test synthetic backend: real tabulated EEDF/two-group support is not consumed; "
+            "this is a deterministic protocol/aggregation fixture, not a physical spectrum"
+        ],
+    }
+    synthetic_config_fingerprint = _sha256_text(
+        json.dumps(
+            {
+                "backend": "contract_test",
+                "model_id": model_id,
+                "temperature_policy": temperature_policy,
+                "min_nm": lo,
+                "max_nm": hi,
+                "los_m": los_m,
+                "target_tolerance": float(options.get("target_tolerance", 1.0e-8)),
+                "request_content_sha256": request_hash,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+    )
+    fingerprints = {
+        "schema": "pvdplasmatwin_content_fingerprints_v1",
+        "contract_test_backend": True,
+        "physical_spectrum": False,
+        "synthetic_identity_sha256": dataset_sha,
+        "config_fingerprint": synthetic_config_fingerprint,
+        "note": (
+            "contract-test synthetic fingerprints for protocol testing only; "
+            "not actual dataset/model/code content hashes"
+        ),
+    }
     acceptance = {
         "full_matrix_residual_ok": True,
         "nonnegative_ok": True,
@@ -253,6 +314,8 @@ def _build_contract_test_response(
         "constraint_residual_ok": True,
         "equilibrium_rows_residual_ok": True,
         "replaced_row_source_sink_distinguished_ok": True,
+        "eedf_policy_explicit_ok": True,
+        "fingerprints_present_ok": True,
     }
     target_tol = float(options.get("target_tolerance", 1.0e-8))
     source_state = request.get("source_state") or {}
@@ -331,6 +394,8 @@ def _build_contract_test_response(
         "populations_m3": {"contract_test_ArI": ar_i, "contract_test_ArII": ar_ii},
         "simulation_assumption_only": True,
         "experimental_validation": False,
+        "eedf_protocol": eedf_protocol,
+        "fingerprints": fingerprints,
         "data_version": {
             "model_id": model_id,
             "dataset_sha256": dataset_sha,
@@ -418,6 +483,198 @@ def _precomputed_index(response_paths: Sequence[Path]) -> dict[tuple[str, str, i
     return index
 
 
+def _locate_dataset_file(asset_root: Path, model_id: str) -> tuple[Path | None, str | None]:
+    candidates = (
+        asset_root / model_id / "dataset.json",
+        asset_root / "dataset.json",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            try:
+                rel = candidate.resolve().relative_to(asset_root.resolve()).as_posix()
+            except ValueError:
+                rel = candidate.name
+            return candidate, rel
+    return None, None
+
+
+def _external_fingerprint_context(
+    *,
+    request: Mapping[str, Any],
+    record_index: int,
+    model_id: str,
+    temperature_policy: str,
+    eedf_policy: str,
+    min_nm: float,
+    max_nm: float,
+    los_m: float,
+    target_tol: float,
+    script_path: Path,
+    asset_root: Path,
+    python_executable: Path,
+    arspectwin_src: Path | None,
+) -> dict[str, Any]:
+    script_sha = fingerprint_sha256_file(script_path)
+    package_fp = package_code_fingerprint()
+    asset_fp = model_asset_fingerprint(asset_root, model_id)
+    arspec_fp = arspectwin_source_fingerprint(arspectwin_src)
+    dataset_path, dataset_rel = _locate_dataset_file(asset_root, model_id)
+    dataset_actual_sha = fingerprint_sha256_file(dataset_path) if dataset_path is not None else None
+    path_identity = {
+        "asset_root_path_sha256": fingerprint_sha256_text(str(asset_root.resolve())),
+        "consumer_script_path_sha256": fingerprint_sha256_text(str(script_path.resolve())),
+        "python_executable_path_sha256": fingerprint_sha256_text(str(python_executable.resolve())),
+        "arspectwin_src_path_sha256": (
+            fingerprint_sha256_text(str(arspectwin_src.resolve())) if arspectwin_src is not None else None
+        ),
+    }
+    config_payload = {
+        "request_content_sha256": request.get("request_content_sha256"),
+        "record_index": int(record_index),
+        "model_id": model_id,
+        "temperature_policy": temperature_policy,
+        "eedf_policy": eedf_policy,
+        "min_nm": float(min_nm),
+        "max_nm": float(max_nm),
+        "los_m": float(los_m),
+        "target_tolerance": float(target_tol),
+        "consumer_script_sha256": script_sha,
+        "package_code_fingerprint": package_fp,
+        "model_asset_fingerprint": asset_fp,
+        "arspectwin_source_fingerprint": arspec_fp,
+        "dataset_file_actual_sha256": dataset_actual_sha,
+        "dataset_file_relative_path": dataset_rel,
+        "path_identity": path_identity,
+    }
+    context: dict[str, Any] = {
+        "schema": PIPELINE_FINGERPRINT_SCHEMA,
+        "config_fingerprint": fingerprint_sha256_json(config_payload),
+        "config": config_payload,
+        "package_code_fingerprint": package_fp,
+        "model_asset_fingerprint": asset_fp,
+        "arspectwin_source_fingerprint": arspec_fp,
+        "consumer_script_sha256": script_sha,
+        "dataset_file_actual_sha256": dataset_actual_sha,
+        "dataset_file_relative_path": dataset_rel,
+        "path_identity_hashes": path_identity,
+        "external_cache_input_sha256": fingerprint_sha256_json(
+            {
+                "config_fingerprint": fingerprint_sha256_json(config_payload),
+                "request_content_sha256": request.get("request_content_sha256"),
+                "record_index": int(record_index),
+                "path_identity": path_identity,
+            }
+        ),
+    }
+    return context
+
+
+def _write_consumer_cache(
+    cache_path: Path,
+    fp_context: Mapping[str, Any],
+    response: Mapping[str, Any],
+) -> None:
+    envelope = {
+        "schema": CONSUMER_CACHE_SCHEMA,
+        "schema_version": CONSUMER_CACHE_VERSION,
+        "fingerprints": dict(fp_context),
+        "response": dict(response),
+    }
+    _assert_finite_payload(envelope, "consumer_cache")
+    text = json.dumps(envelope, ensure_ascii=False, allow_nan=False) + "\n"
+    _atomic_write_text(cache_path, text)
+
+
+def _verify_external_response_fingerprints(
+    request: Mapping[str, Any],
+    response: Mapping[str, Any],
+    options: Mapping[str, Any],
+    *,
+    script_path: Path,
+    asset_root: Path,
+    fp_context: Mapping[str, Any],
+) -> list[str]:
+    failures: list[str] = []
+    resp_fp = response.get("fingerprints")
+    if not isinstance(resp_fp, Mapping):
+        return ["external consumer response missing fingerprints mapping"]
+    if resp_fp.get("schema") != PIPELINE_FINGERPRINT_SCHEMA:
+        failures.append(f"fingerprints.schema must be {PIPELINE_FINGERPRINT_SCHEMA!r}")
+    if resp_fp.get("consumer_script_sha256") != fp_context["consumer_script_sha256"]:
+        failures.append("fingerprints.consumer_script_sha256 does not match local consumer script content")
+    local_dataset_sha = fp_context.get("dataset_file_actual_sha256")
+    if local_dataset_sha is not None:
+        if resp_fp.get("dataset_sha256_actual") != local_dataset_sha:
+            failures.append(
+                "fingerprints.dataset_sha256_actual does not match local dataset content hash"
+            )
+        if response.get("dataset_sha256") != local_dataset_sha:
+            failures.append("response dataset_sha256 does not match local dataset content hash")
+    else:
+        failures.append(
+            "local model dataset.json not found under asset_root; cannot verify actual data content hash"
+        )
+    arspec_fp = fp_context.get("arspectwin_source_fingerprint") or {}
+    if arspec_fp.get("present"):
+        if resp_fp.get("arspectwin_code_sha256") != arspec_fp.get("code_sha256"):
+            failures.append(
+                "fingerprints.arspectwin_code_sha256 does not match local ArSpecTwin source content"
+            )
+        if (
+            arspec_fp.get("version") is not None
+            and resp_fp.get("arspectwin_code_version") != arspec_fp.get("version")
+        ):
+            failures.append(
+                "fingerprints.arspectwin_code_version does not match local ArSpecTwin source version"
+            )
+    if resp_fp.get("model_id") != response.get("model_id"):
+        failures.append("fingerprints.model_id does not match response model_id")
+    if response.get("model_id") is None:
+        failures.append("response model_id missing")
+    expected_config_payload = {
+        "consumer_version": response.get("consumer_version"),
+        "consumer_script_sha256": fp_context["consumer_script_sha256"],
+        "arspectwin_code_version": resp_fp.get("arspectwin_code_version"),
+        "arspectwin_code_sha256": resp_fp.get("arspectwin_code_sha256"),
+        "model_id": response.get("model_id"),
+        "model_asset_id": resp_fp.get("model_asset_id"),
+        "model_asset_version": resp_fp.get("model_asset_version"),
+        "model_temperature_bounds_eV": resp_fp.get("model_temperature_bounds_eV"),
+        "dataset_sha256_declared": resp_fp.get("dataset_sha256_declared"),
+        "dataset_sha256_actual": resp_fp.get("dataset_sha256_actual"),
+        "temperature_policy": response.get("temperature_policy"),
+        "eedf_policy": resp_fp.get("eedf_policy"),
+        "min_nm": float(options.get("min_nm", 300.0)),
+        "max_nm": float(options.get("max_nm", 900.0)),
+        "los_m": float(options.get("los_m", 0.05)),
+        "target_tolerance": float(options.get("target_tolerance", 1.0e-8)),
+        "wavelength_range_nm": [
+            float(options.get("min_nm", 300.0)),
+            float(options.get("max_nm", 900.0)),
+        ],
+        "request_schema_version": str(request.get("schema_version")),
+    }
+    expected_config_fp = fingerprint_sha256_json(expected_config_payload)
+    if resp_fp.get("config_fingerprint") != expected_config_fp:
+        failures.append(
+            "fingerprints.config_fingerprint does not match local backend/config/response values"
+        )
+    data_version = response.get("data_version")
+    if isinstance(data_version, Mapping):
+        if data_version.get("config_fingerprint") != expected_config_fp:
+            failures.append("data_version.config_fingerprint does not match recomputed config fingerprint")
+        if data_version.get("dataset_sha256_actual") != (
+            local_dataset_sha if local_dataset_sha is not None else resp_fp.get("dataset_sha256_actual")
+        ):
+            failures.append("data_version.dataset_sha256_actual inconsistent with local dataset")
+    provenance = response.get("provenance")
+    if not isinstance(provenance, Mapping):
+        failures.append("external consumer response missing provenance mapping")
+    elif provenance.get("config_fingerprint") != expected_config_fp:
+        failures.append("provenance.config_fingerprint does not match recomputed config fingerprint")
+    return failures
+
+
 def _run_external_consumer(
     request: Mapping[str, Any],
     request_path: Path,
@@ -426,6 +683,7 @@ def _run_external_consumer(
     options: Mapping[str, Any],
     *,
     cache_dir: Path | None,
+    rel_tol: float = 1.0e-6,
 ) -> dict[str, Any]:
     python_executable = options.get("python_executable")
     asset_root = options.get("asset_root")
@@ -445,60 +703,63 @@ def _run_external_consumer(
         raise SpectralPipelineError(f"consumer script not found: {script_path}")
     model_id = str(options.get("model_id", "crv13_mcelroy45_r494_integrated_research_candidate"))
     temperature_policy = str(options.get("temperature_policy", "continuous_upsilon_logte_v1"))
+    eedf_policy = str(options.get("eedf_policy", "auto_strict"))
     min_nm = float(options.get("min_nm", 300.0))
     max_nm = float(options.get("max_nm", 900.0))
     los_m = float(options.get("los_m", 0.05))
     target_tol = float(options.get("target_tolerance", 1.0e-8))
     timeout_s = float(options.get("timeout_s", 300.0))
     arspectwin_src = options.get("arspectwin_src")
+    arspectwin_src_path = Path(str(arspectwin_src)) if arspectwin_src else None
+    asset_root_path = Path(str(asset_root))
+    python_path = Path(str(python_executable))
     cache_requested = bool(options.get("use_cache", True))
+    fp_context = _external_fingerprint_context(
+        request=request,
+        record_index=record_index,
+        model_id=model_id,
+        temperature_policy=temperature_policy,
+        eedf_policy=eedf_policy,
+        min_nm=min_nm,
+        max_nm=max_nm,
+        los_m=los_m,
+        target_tol=target_tol,
+        script_path=script_path,
+        asset_root=asset_root_path,
+        python_executable=python_path,
+        arspectwin_src=arspectwin_src_path,
+    )
     cached_path: Path | None = None
     if cache_dir is not None and cache_requested:
-        option_key = _sha256_text(
-            json.dumps(
-                {
-                    "request_hash": request["request_content_sha256"],
-                    "record_index": int(record_index),
-                    "model_id": model_id,
-                    "temperature_policy": temperature_policy,
-                    "min_nm": min_nm,
-                    "max_nm": max_nm,
-                    "los_m": los_m,
-                    "target_tolerance": target_tol,
-                    "consumer_script_sha256": _sha256_file(script_path),
-                    "consumer_script_path": str(script_path.resolve()),
-                    "python_executable": str(Path(str(python_executable)).resolve()),
-                    "asset_root": str(Path(str(asset_root)).resolve()),
-                    "arspectwin_src": (
-                        str(Path(str(arspectwin_src)).resolve()) if arspectwin_src else None
-                    ),
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-                allow_nan=False,
-            )
-        )[:24]
+        option_key = fp_context["external_cache_input_sha256"][:24]
         cached_path = cache_dir / "spectral_consumer_cache" / f"{option_key}.json"
         if cached_path.is_file():
             try:
-                cached = _load_json_strict(cached_path)
-                if isinstance(cached, Mapping):
+                cached_envelope = _load_json_strict(cached_path)
+                if (
+                    isinstance(cached_envelope, Mapping)
+                    and cached_envelope.get("schema") == CONSUMER_CACHE_SCHEMA
+                    and str(cached_envelope.get("schema_version")) == CONSUMER_CACHE_VERSION
+                    and cached_envelope.get("fingerprints") == fp_context
+                    and isinstance(cached_envelope.get("response"), Mapping)
+                ):
+                    cached_response = dict(cached_envelope["response"])
                     check = validate_spectral_charge_state_consistency(
-                        request, cached, record_index=record_index
+                        request, cached_response, record_index=record_index, rel_tol=rel_tol
                     )
                     if check["ok"]:
-                        return dict(cached)
-            except Exception:  # noqa: BLE001 - corrupt cache is regenerated
+                        return {
+                            "response": cached_response,
+                            "cache_hit": True,
+                            "cache_path": cached_path,
+                            "fingerprints": fp_context,
+                            "cache_envelope_validated": True,
+                        }
+            except Exception:  # noqa: BLE001 - corrupt/stale cache is regenerated
                 pass
     temp_path: Path | None = None
     try:
-        if cached_path is not None:
-            cached_path.parent.mkdir(parents=True, exist_ok=True)
-            fd, tmp_out = tempfile.mkstemp(
-                prefix=".pvd_spectrum_", suffix=".json.tmp", dir=str(cached_path.parent)
-            )
-        else:
-            fd, tmp_out = tempfile.mkstemp(prefix="pvd_spectrum_", suffix=".json")
+        fd, tmp_out = tempfile.mkstemp(prefix="pvd_spectrum_", suffix=".json")
         os.close(fd)
         temp_path = Path(tmp_out)
         cmd = [
@@ -510,6 +771,7 @@ def _run_external_consumer(
             "--model-id", model_id,
             "--record-index", str(record_index),
             "--temperature-policy", temperature_policy,
+            "--eedf-policy", eedf_policy,
             "--min-nm", str(min_nm),
             "--max-nm", str(max_nm),
             "--los-m", str(los_m),
@@ -540,10 +802,13 @@ def _run_external_consumer(
         payload = _load_json_strict(temp_path)
         if not isinstance(payload, Mapping):
             raise SpectralPipelineError("external consumer output must be a JSON object")
-        if cached_path is not None:
-            os.replace(temp_path, cached_path)
-            temp_path = None
-        return dict(payload)
+        return {
+            "response": dict(payload),
+            "cache_hit": False,
+            "cache_path": cached_path,
+            "fingerprints": fp_context,
+            "cache_envelope_validated": False,
+        }
     finally:
         if temp_path is not None:
             try:
@@ -600,12 +865,23 @@ def _aggregate_spectra(
     else:
         span_s = None
         trapezoid_w = [0.0]
-    complete_period = bool(
-        (not steady)
-        and len(selected_time_indices) == state.n_times
-        and selected_time_indices == list(range(state.n_times))
+    periodicity_resolution = resolve_state_periodicity(state, selected_time_indices)
+    complete_period = bool(periodicity_resolution["complete_period"])
+    period_s = periodicity_resolution["period_s"]
+    periodicity_metadata = periodicity_resolution.get("metadata")
+    periodicity_info = {
+        key: value
+        for key, value in periodicity_resolution.items()
+        if key != "metadata"
+    }
+    periodicity_info["metadata_schema"] = (
+        periodicity_metadata.get("schema") if isinstance(periodicity_metadata, Mapping) else None
     )
-    period_s = float(span_s) if complete_period and span_s is not None else None
+    periodicity_info["metadata_schema_version"] = (
+        periodicity_metadata.get("schema_version")
+        if isinstance(periodicity_metadata, Mapping)
+        else None
+    )
 
     if not selected_zone_ids:
         raise SpectralPipelineError("no zones selected for spectral aggregation")
@@ -731,6 +1007,7 @@ def _aggregate_spectra(
         "integration_span_s": float(span_s) if span_s is not None else None,
         "period_s": period_s,
         "complete_period": complete_period,
+        "periodicity": periodicity_info,
         "time_resolved": {
             "zones": {
                 zone_id: {
@@ -746,6 +1023,16 @@ def _aggregate_spectra(
             },
         },
         "pulse_integrated": {
+            "applicable": bool(complete_period),
+            "reason": (
+                None
+                if complete_period
+                else (
+                    "complete_period_required: selected samples are not an explicitly declared, "
+                    "converged complete period covering the full time grid"
+                )
+            ),
+            "steady_time_averaged_available": bool(steady),
             "zones": {
                 zone_id: {"transitions": list(zone_integrated[zone_id].values())}
                 for zone_id in selected_zone_ids
@@ -860,6 +1147,7 @@ def _aggregation_for_result(aggregation: Mapping[str, Any], *, include_transitio
         "integration_span_s": aggregation["integration_span_s"],
         "period_s": aggregation["period_s"],
         "complete_period": bool(aggregation["complete_period"]),
+        "periodicity": json.loads(json.dumps(aggregation.get("periodicity", {}), allow_nan=False)),
         "top_integrated_lines": json.loads(json.dumps(aggregation["top_integrated_lines"], allow_nan=False)),
         "time_resolved": {
             "zones": {
@@ -888,6 +1176,11 @@ def _aggregation_for_result(aggregation: Mapping[str, Any], *, include_transitio
             },
         },
         "pulse_integrated": {
+            "applicable": bool(aggregation["pulse_integrated"].get("applicable", False)),
+            "reason": aggregation["pulse_integrated"].get("reason"),
+            "steady_time_averaged_available": bool(
+                aggregation["pulse_integrated"].get("steady_time_averaged_available", False)
+            ),
             "zones": {
                 zone_id: {
                     "transition_count": len(zone["transitions"]),
@@ -1089,6 +1382,7 @@ def run_spectral_pipeline(
         time_s = float(record["time_s"])
         response_source = "generated"
         response_path_used: Path | None = None
+        external_outcome: dict[str, Any] | None = None
         if backend == "contract_test":
             response = _build_contract_test_response(request, record_index, options)
             response_source = "contract_test_synthetic"
@@ -1104,15 +1398,21 @@ def run_spectral_pipeline(
             response_path_used, response = found
             response_source = str(response_path_used)
         else:
-            response = _run_external_consumer(
+            external_outcome = _run_external_consumer(
                 request,
                 request_path,
                 record_index,
                 record,
                 options,
                 cache_dir=consumer_cache_dir,
+                rel_tol=rel_tol,
             )
-            response_source = "external_consumer_script"
+            response = dict(external_outcome["response"])
+            response_source = (
+                "external_consumer_cache_validated"
+                if external_outcome.get("cache_hit")
+                else "external_consumer_script"
+            )
 
         validation = validate_spectral_charge_state_consistency(
             request, response, record_index=record_index, rel_tol=rel_tol
@@ -1122,6 +1422,29 @@ def run_spectral_pipeline(
                 f"spectral response for record {record_index} (zone={zone_id}, time_s={time_s}) "
                 f"failed validation: {validation['failures']}"
             )
+        if external_outcome is not None:
+            fingerprint_failures = _verify_external_response_fingerprints(
+                request,
+                response,
+                options,
+                script_path=Path(str(options.get("consumer_script") or DEFAULT_CONSUMER_SCRIPT)),
+                asset_root=Path(str(options["asset_root"])),
+                fp_context=external_outcome["fingerprints"],
+            )
+            if fingerprint_failures:
+                raise SpectralPipelineError(
+                    f"external consumer response for record {record_index} failed content/config "
+                    f"fingerprint verification: {fingerprint_failures}"
+                )
+            if (
+                external_outcome.get("cache_path") is not None
+                and not external_outcome.get("cache_hit")
+            ):
+                _write_consumer_cache(
+                    Path(external_outcome["cache_path"]),
+                    external_outcome["fingerprints"],
+                    response,
+                )
         response_file_rel: str | None = None
         if records_dir is not None and backend != "external_consumer":
             response_path = records_dir / f"record_{record_index:04d}_{zone_id}.json"
@@ -1169,6 +1492,11 @@ def run_spectral_pipeline(
                 "data_version": validation["data_version"],
                 "applicability": validation["applicability"],
                 "solver_acceptance": validation["solver_acceptance"],
+                "eedf_protocol": validation.get("eedf_protocol", {}),
+                "fingerprints": validation.get("fingerprints", {}),
+                "external_consumer_cache_hit": bool(
+                    external_outcome.get("cache_hit") if external_outcome is not None else False
+                ),
                 "line_count": response.get("line_count"),
                 "line_counts_by_species": response.get("line_counts_by_species"),
                 "key_lines": response.get("key_lines"),
@@ -1265,6 +1593,22 @@ def run_spectral_pipeline(
         },
         "records": validation_records,
         "aggregation": _aggregation_for_result(aggregation_full, include_transitions=include_transitions),
+        "periodicity": json.loads(
+            json.dumps(aggregation_full.get("periodicity", {}), allow_nan=False)
+        ),
+        "fingerprints": {
+            "schema": PIPELINE_FINGERPRINT_SCHEMA,
+            "record_fingerprints_present": all(
+                bool(record["fingerprints"]) for record in validation_records
+            ),
+            "record_fingerprints_schemas": sorted(
+                {
+                    str(record["fingerprints"].get("schema"))
+                    for record in validation_records
+                    if isinstance(record["fingerprints"], Mapping) and record["fingerprints"].get("schema")
+                }
+            ),
+        },
         "validation": {
             "all_records_ok": all(record["validation_ok"] for record in validation_records),
             "n_records": len(validation_records),
@@ -1279,12 +1623,20 @@ def run_spectral_pipeline(
             "effective_ar_star_not_mapped_to_spectroscopic_level": True,
             "metal_cr_included": False,
             "background_ions_ledger_preserved": True,
+            "eedf_protocol_records": sum(
+                1 for record in validation_records if record.get("eedf_protocol")
+            ),
+            "fingerprints_verified_records": sum(
+                1 for record in validation_records if record.get("fingerprints")
+            ),
+            "complete_period": bool(aggregation_full["complete_period"]),
+            "periodicity_reasons": list(aggregation_full.get("periodicity", {}).get("reasons", [])),
         },
         "limitations": [
             "Spectral radiance is a simulation assumption only; no experimental validation and no device validation.",
             "Effective lumped Ar* is never mapped to a real spectroscopic level; Ar III is excluded.",
             "Background ions (Al+/Cu+) are preserved in the charge ledger and true ne only; no metal CR or metal lines.",
-            "Pulse integration is trapezoidal over the selected time grid; complete_period=False means a partial-period or subset integral unless the full state grid was selected.",
+            "Pulse integration is trapezoidal over the selected time grid; complete_period=True requires explicit, consistent periodicity metadata and full-grid selection; transients or missing metadata are never labeled complete periods.",
             "Spatial weighting uses normalized specified zone weights (default equal weights), not radiative-transfer line-of-sight physics.",
             "Contract-test backend responses are synthetic protocol tests, not physical ArSpecTwin spectra.",
         ],

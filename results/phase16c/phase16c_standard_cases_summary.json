@@ -1,0 +1,1176 @@
+{
+  "schema": "pvdplasmatwin_phase16c_standard_cases",
+  "schema_version": "0.1.0",
+  "pipeline_schema": "pvdplasmatwin_spectral_pipeline_result",
+  "pipeline_version": "0.1.0",
+  "backend": "contract_test",
+  "cases_requested": [
+    "pure_ar_steady",
+    "ar_al_dcms_mode_b",
+    "ar_cu_dcms_mode_b",
+    "ar_al_hipims_trapezoid"
+  ],
+  "n_cases": 4,
+  "n_passed": 4,
+  "n_failed": 0,
+  "all_ok": true,
+  "cases": [
+    {
+      "schema": "pvdplasmatwin_phase16c_standard_cases",
+      "schema_version": "0.1.0",
+      "case_id": "pure_ar_steady",
+      "description": "Pure-Ar steady 0D global discharge (DC, not a periodic complete period)",
+      "discharge_type": "steady_dc",
+      "condition_config_file": "condition_pure_ar_steady_v0.1.json",
+      "condition_config_sha256": "36ee95500c882e2f5cb15c7169b82d75bc7b1961baf991a3fa050e55a80c1d74",
+      "condition_config_fingerprint": "b0dd24f0cad37dc802077d1c6762abe7016a19ad26f620c1348f669ef305aa4f",
+      "device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "reused_existing_state": false,
+      "state": {
+        "state_id": "phase6-pure-ar-config",
+        "schema_version": "0.2.0",
+        "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+        "mode": "A",
+        "n_times": 1,
+        "n_zones": 1,
+        "zone_ids": [
+          "chamber"
+        ],
+        "electron_temperature_eV_range": [
+          2.4531183800829566,
+          2.4531183800829566
+        ],
+        "electron_density_m3_range": [
+          4.411355144732572e+17,
+          4.411355144732572e+17
+        ],
+        "has_eedf": true,
+        "has_electron_groups": false,
+        "has_level_populations": false,
+        "periodicity_declared": {
+          "complete_period": false,
+          "period_s": null,
+          "metadata_present": false,
+          "metadata_source": "missing",
+          "is_periodic_declared": false,
+          "periodic_converged": null,
+          "n_periods_iterated": null,
+          "declared_period_s": null,
+          "state_time_span_s": 0.0,
+          "time_grid_matches_state": null,
+          "selection_covers_all_times": true,
+          "reasons": [
+            "periodicity_metadata_missing"
+          ],
+          "warnings": [],
+          "metadata": null
+        },
+        "state_applicability_status": "synthetic_benchmark",
+        "device_validation_eligible": false,
+        "state_manifest_sha256": "982cd38556b4b0c4a69421c93233c9ff9d78ed28549cce80a6e82eb5fc7dff4b"
+      },
+      "expected_complete_period": false,
+      "pipeline": {
+        "ok": true,
+        "request_id": "phase16b-spectral-contract_test-phase6-pure-ar-config",
+        "request_content_sha256": "bf1aace735dec9b40efc488741803edf85e0c974cf2a0213d2b01f8c06981401",
+        "backend": {
+          "name": "contract_test",
+          "spectral_origin": "contract_test_synthetic_not_physical",
+          "contract_test": true,
+          "physical_spectrum": false,
+          "experimental_validation": false
+        },
+        "selection": {
+          "selected_time_indices": [
+            0
+          ],
+          "n_records_requested": 1,
+          "selected_zone_ids": [
+            "chamber"
+          ],
+          "zone_weights_normalized": {
+            "chamber": 1.0
+          },
+          "zone_weights_source": "explicit_zone_weights"
+        },
+        "validation": {
+          "all_records_ok": true,
+          "n_records": 1,
+          "n_failed": 0,
+          "max_charge_neutrality_relative_error": 0.0,
+          "max_constraint_relative_error": 0.0,
+          "eedf_protocol_records": 1,
+          "fingerprints_verified_records": 1,
+          "complete_period": false,
+          "periodicity_reasons": [
+            "periodicity_metadata_missing"
+          ],
+          "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+          "metal_cr_included": false,
+          "background_ions_ledger_preserved": true
+        },
+        "periodicity": {
+          "complete_period": false,
+          "period_s": null,
+          "metadata_present": false,
+          "metadata_schema": null,
+          "metadata_schema_version": null,
+          "is_periodic_declared": false,
+          "periodic_converged": null,
+          "n_periods_iterated": null,
+          "selection_covers_all_times": true,
+          "time_grid_matches_state": null,
+          "reasons": [
+            "periodicity_metadata_missing"
+          ]
+        },
+        "time_resolved": {
+          "zone_transition_counts": {
+            "chamber": 4
+          },
+          "spatial_weighted_transition_count": 4,
+          "n_times": 1
+        },
+        "zone_integrated": {
+          "zones_present": [
+            "chamber"
+          ]
+        },
+        "pulse_integrated": {
+          "applicable": false,
+          "reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid",
+          "steady_time_averaged_available": true,
+          "integration_method": "not_applicable_steady_state",
+          "integration_span_s": null,
+          "period_s": null,
+          "spatial_weighted_transition_count": 4
+        },
+        "top_integrated_lines": {
+          "zones": {
+            "chamber": [
+              {
+                "transition_id": "rad:contract:ArII:434p93",
+                "species": "ArII",
+                "wavelength_nm": 434.92857895810477,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.004369797097764075
+              },
+              {
+                "transition_id": "rad:contract:ArII:480p74",
+                "species": "ArII",
+                "wavelength_nm": 480.7363410436666,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0027092742009937267
+              },
+              {
+                "transition_id": "rad:contract:ArI:811p75",
+                "species": "ArI",
+                "wavelength_nm": 811.7542274493547,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.001195789447385138
+              },
+              {
+                "transition_id": "rad:contract:ArI:750p59",
+                "species": "ArI",
+                "wavelength_nm": 750.5934312306978,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0004424420961625011
+              }
+            ]
+          },
+          "spatial_weighted": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.004369797097764075
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0027092742009937267
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.001195789447385138
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0004424420961625011
+            }
+          ]
+        },
+        "record_files": 1,
+        "artifact_files": [
+          "spectra/arspec_request.json",
+          "spectra/pipeline_result.json",
+          "spectra/pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "spectra/time_resolved_spectra.csv",
+          "state/plasma_state.json",
+          "state/plasma_state.npz",
+          "state/run_record.json"
+        ],
+        "fingerprints": {
+          "schema": "pvdplasmatwin_content_fingerprints_v1",
+          "record_fingerprints_present": true,
+          "record_fingerprints_schemas": [
+            "pvdplasmatwin_content_fingerprints_v1"
+          ]
+        },
+        "artifact_paths": {
+          "request_json": "spectra/arspec_request.json",
+          "records_dir": "spectra/records",
+          "time_resolved_spectra_csv": "spectra/time_resolved_spectra.csv",
+          "spatial_weighted_time_resolved_csv": "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "pulse_integrated_spectra_csv": "spectra/pulse_integrated_spectra.csv",
+          "spatial_weighted_pulse_integrated_csv": "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "pipeline_result_json": "spectra/pipeline_result.json"
+        },
+        "limitations": [
+          "Spectral radiance is a simulation assumption only; no experimental validation and no device validation.",
+          "Effective lumped Ar* is never mapped to a real spectroscopic level; Ar III is excluded.",
+          "Background ions (Al+/Cu+) are preserved in the charge ledger and true ne only; no metal CR or metal lines.",
+          "Pulse integration is trapezoidal over the selected time grid; complete_period=True requires explicit, consistent periodicity metadata and full-grid selection; transients or missing metadata are never labeled complete periods.",
+          "Spatial weighting uses normalized specified zone weights (default equal weights), not radiative-transfer line-of-sight physics.",
+          "Contract-test backend responses are synthetic protocol tests, not physical ArSpecTwin spectra."
+        ],
+        "state_modified": false,
+        "arspec_repository_modified": false
+      },
+      "periodicity_checks": {
+        "expected_complete_period": false,
+        "observed_complete_period": false,
+        "periodicity_matches_expectation": true,
+        "pulse_integration_applicable_matches_complete_period": true,
+        "steady_dc_never_labeled_complete_period": true,
+        "pulse_integration_applicable": false,
+        "pulse_integration_reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid"
+      },
+      "ok": true,
+      "elapsed_s": 0.17844890000014857
+    },
+    {
+      "schema": "pvdplasmatwin_phase16c_standard_cases",
+      "schema_version": "0.1.0",
+      "case_id": "ar_al_dcms_mode_b",
+      "description": "Ar-Al DCMS mode B single-zone steady discharge (DC, not a periodic complete period)",
+      "discharge_type": "steady_dc",
+      "condition_config_file": "condition_ar_al_dcms_mode_b_v0.1.json",
+      "condition_config_sha256": "9c1ca41779fe970821d4ed7005d93b53f3974f74436ec4fab8ff103e163ad2c4",
+      "condition_config_fingerprint": "5fa120b330ffbbf1df3cd0451e5be1530f1b392d89b93d8ff515adc8348224c8",
+      "device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "reused_existing_state": false,
+      "state": {
+        "state_id": "phase6-ar-al-dcms-config",
+        "schema_version": "0.2.0",
+        "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+        "mode": "B",
+        "n_times": 1,
+        "n_zones": 1,
+        "zone_ids": [
+          "chamber"
+        ],
+        "electron_temperature_eV_range": [
+          2.4850217177966827,
+          2.4850217177966827
+        ],
+        "electron_density_m3_range": [
+          9.739398700526998e+17,
+          9.739398700526998e+17
+        ],
+        "has_eedf": true,
+        "has_electron_groups": false,
+        "has_level_populations": false,
+        "periodicity_declared": {
+          "complete_period": false,
+          "period_s": null,
+          "metadata_present": false,
+          "metadata_source": "missing",
+          "is_periodic_declared": false,
+          "periodic_converged": null,
+          "n_periods_iterated": null,
+          "declared_period_s": null,
+          "state_time_span_s": 0.0,
+          "time_grid_matches_state": null,
+          "selection_covers_all_times": true,
+          "reasons": [
+            "periodicity_metadata_missing"
+          ],
+          "warnings": [],
+          "metadata": null
+        },
+        "state_applicability_status": "synthetic_benchmark",
+        "device_validation_eligible": false,
+        "state_manifest_sha256": "ea48870c34631246735da1770ed4006839575dfd5861fdf1ff2d3d312b514103"
+      },
+      "expected_complete_period": false,
+      "pipeline": {
+        "ok": true,
+        "request_id": "phase16b-spectral-contract_test-phase6-ar-al-dcms-config",
+        "request_content_sha256": "1eed4b672fcd7da0ad6a26ab0cffa146cb916bc7a734bf7e64f8f75371af2a13",
+        "backend": {
+          "name": "contract_test",
+          "spectral_origin": "contract_test_synthetic_not_physical",
+          "contract_test": true,
+          "physical_spectrum": false,
+          "experimental_validation": false
+        },
+        "selection": {
+          "selected_time_indices": [
+            0
+          ],
+          "n_records_requested": 1,
+          "selected_zone_ids": [
+            "chamber"
+          ],
+          "zone_weights_normalized": {
+            "chamber": 1.0
+          },
+          "zone_weights_source": "explicit_zone_weights"
+        },
+        "validation": {
+          "all_records_ok": true,
+          "n_records": 1,
+          "n_failed": 0,
+          "max_charge_neutrality_relative_error": 0.0,
+          "max_constraint_relative_error": 0.0,
+          "eedf_protocol_records": 1,
+          "fingerprints_verified_records": 1,
+          "complete_period": false,
+          "periodicity_reasons": [
+            "periodicity_metadata_missing"
+          ],
+          "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+          "metal_cr_included": false,
+          "background_ions_ledger_preserved": true
+        },
+        "periodicity": {
+          "complete_period": false,
+          "period_s": null,
+          "metadata_present": false,
+          "metadata_schema": null,
+          "metadata_schema_version": null,
+          "is_periodic_declared": false,
+          "periodic_converged": null,
+          "n_periods_iterated": null,
+          "selection_covers_all_times": true,
+          "time_grid_matches_state": null,
+          "reasons": [
+            "periodicity_metadata_missing"
+          ]
+        },
+        "time_resolved": {
+          "zone_transition_counts": {
+            "chamber": 4
+          },
+          "spatial_weighted_transition_count": 4,
+          "n_times": 1
+        },
+        "zone_integrated": {
+          "zones_present": [
+            "chamber"
+          ]
+        },
+        "pulse_integrated": {
+          "applicable": false,
+          "reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid",
+          "steady_time_averaged_available": true,
+          "integration_method": "not_applicable_steady_state",
+          "integration_span_s": null,
+          "period_s": null,
+          "spatial_weighted_transition_count": 4
+        },
+        "top_integrated_lines": {
+          "zones": {
+            "chamber": [
+              {
+                "transition_id": "rad:contract:ArII:434p93",
+                "species": "ArII",
+                "wavelength_nm": 434.92857895810477,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.008882213571136229
+              },
+              {
+                "transition_id": "rad:contract:ArII:480p74",
+                "species": "ArII",
+                "wavelength_nm": 480.7363410436666,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.005506972414484462
+              },
+              {
+                "transition_id": "rad:contract:ArI:811p75",
+                "species": "ArI",
+                "wavelength_nm": 811.7542274493547,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0012035400789978435
+              },
+              {
+                "transition_id": "rad:contract:ArI:750p59",
+                "species": "ArI",
+                "wavelength_nm": 750.5934312306978,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0004453098298592021
+              }
+            ]
+          },
+          "spatial_weighted": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.008882213571136229
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.005506972414484462
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0012035400789978435
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0004453098298592021
+            }
+          ]
+        },
+        "record_files": 1,
+        "artifact_files": [
+          "spectra/arspec_request.json",
+          "spectra/pipeline_result.json",
+          "spectra/pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "spectra/time_resolved_spectra.csv",
+          "state/plasma_state.json",
+          "state/plasma_state.npz",
+          "state/run_record.json"
+        ],
+        "fingerprints": {
+          "schema": "pvdplasmatwin_content_fingerprints_v1",
+          "record_fingerprints_present": true,
+          "record_fingerprints_schemas": [
+            "pvdplasmatwin_content_fingerprints_v1"
+          ]
+        },
+        "artifact_paths": {
+          "request_json": "spectra/arspec_request.json",
+          "records_dir": "spectra/records",
+          "time_resolved_spectra_csv": "spectra/time_resolved_spectra.csv",
+          "spatial_weighted_time_resolved_csv": "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "pulse_integrated_spectra_csv": "spectra/pulse_integrated_spectra.csv",
+          "spatial_weighted_pulse_integrated_csv": "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "pipeline_result_json": "spectra/pipeline_result.json"
+        },
+        "limitations": [
+          "Spectral radiance is a simulation assumption only; no experimental validation and no device validation.",
+          "Effective lumped Ar* is never mapped to a real spectroscopic level; Ar III is excluded.",
+          "Background ions (Al+/Cu+) are preserved in the charge ledger and true ne only; no metal CR or metal lines.",
+          "Pulse integration is trapezoidal over the selected time grid; complete_period=True requires explicit, consistent periodicity metadata and full-grid selection; transients or missing metadata are never labeled complete periods.",
+          "Spatial weighting uses normalized specified zone weights (default equal weights), not radiative-transfer line-of-sight physics.",
+          "Contract-test backend responses are synthetic protocol tests, not physical ArSpecTwin spectra."
+        ],
+        "state_modified": false,
+        "arspec_repository_modified": false
+      },
+      "periodicity_checks": {
+        "expected_complete_period": false,
+        "observed_complete_period": false,
+        "periodicity_matches_expectation": true,
+        "pulse_integration_applicable_matches_complete_period": true,
+        "steady_dc_never_labeled_complete_period": true,
+        "pulse_integration_applicable": false,
+        "pulse_integration_reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid"
+      },
+      "ok": true,
+      "elapsed_s": 0.24228719999882742
+    },
+    {
+      "schema": "pvdplasmatwin_phase16c_standard_cases",
+      "schema_version": "0.1.0",
+      "case_id": "ar_cu_dcms_mode_b",
+      "description": "Ar-Cu DCMS mode B single-zone steady discharge (DC, not a periodic complete period)",
+      "discharge_type": "steady_dc",
+      "condition_config_file": "condition_ar_cu_dcms_mode_b_v0.1.json",
+      "condition_config_sha256": "fdf4458b1c015257660d1f4f585d3d4f4615e0c942de602aa1ea9724dd4bde77",
+      "condition_config_fingerprint": "f1041acb996ec94fa61c50745928fa9106a91da89985f1c6ebf344d55cb3b718",
+      "device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "reused_existing_state": false,
+      "state": {
+        "state_id": "phase6-ar-cu-dcms-config",
+        "schema_version": "0.2.0",
+        "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+        "mode": "B",
+        "n_times": 1,
+        "n_zones": 1,
+        "zone_ids": [
+          "chamber"
+        ],
+        "electron_temperature_eV_range": [
+          2.4227194635881677,
+          2.4227194635881677
+        ],
+        "electron_density_m3_range": [
+          1.1026979750240268e+18,
+          1.1026979750240268e+18
+        ],
+        "has_eedf": true,
+        "has_electron_groups": false,
+        "has_level_populations": false,
+        "periodicity_declared": {
+          "complete_period": false,
+          "period_s": null,
+          "metadata_present": false,
+          "metadata_source": "missing",
+          "is_periodic_declared": false,
+          "periodic_converged": null,
+          "n_periods_iterated": null,
+          "declared_period_s": null,
+          "state_time_span_s": 0.0,
+          "time_grid_matches_state": null,
+          "selection_covers_all_times": true,
+          "reasons": [
+            "periodicity_metadata_missing"
+          ],
+          "warnings": [],
+          "metadata": null
+        },
+        "state_applicability_status": "synthetic_benchmark",
+        "device_validation_eligible": false,
+        "state_manifest_sha256": "fafe927b1e67ca86d072434b2f56435d7afb10a81e85314967fb4843e577fba7"
+      },
+      "expected_complete_period": false,
+      "pipeline": {
+        "ok": true,
+        "request_id": "phase16b-spectral-contract_test-phase6-ar-cu-dcms-config",
+        "request_content_sha256": "cad7deaf354c0ecfc7eff10711ccb8bb9052901432a0ecfd171b6896a02c7f9a",
+        "backend": {
+          "name": "contract_test",
+          "spectral_origin": "contract_test_synthetic_not_physical",
+          "contract_test": true,
+          "physical_spectrum": false,
+          "experimental_validation": false
+        },
+        "selection": {
+          "selected_time_indices": [
+            0
+          ],
+          "n_records_requested": 1,
+          "selected_zone_ids": [
+            "chamber"
+          ],
+          "zone_weights_normalized": {
+            "chamber": 1.0
+          },
+          "zone_weights_source": "explicit_zone_weights"
+        },
+        "validation": {
+          "all_records_ok": true,
+          "n_records": 1,
+          "n_failed": 0,
+          "max_charge_neutrality_relative_error": 0.0,
+          "max_constraint_relative_error": 0.0,
+          "eedf_protocol_records": 1,
+          "fingerprints_verified_records": 1,
+          "complete_period": false,
+          "periodicity_reasons": [
+            "periodicity_metadata_missing"
+          ],
+          "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+          "metal_cr_included": false,
+          "background_ions_ledger_preserved": true
+        },
+        "periodicity": {
+          "complete_period": false,
+          "period_s": null,
+          "metadata_present": false,
+          "metadata_schema": null,
+          "metadata_schema_version": null,
+          "is_periodic_declared": false,
+          "periodic_converged": null,
+          "n_periods_iterated": null,
+          "selection_covers_all_times": true,
+          "time_grid_matches_state": null,
+          "reasons": [
+            "periodicity_metadata_missing"
+          ]
+        },
+        "time_resolved": {
+          "zone_transition_counts": {
+            "chamber": 4
+          },
+          "spatial_weighted_transition_count": 4,
+          "n_times": 1
+        },
+        "zone_integrated": {
+          "zones_present": [
+            "chamber"
+          ]
+        },
+        "pulse_integrated": {
+          "applicable": false,
+          "reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid",
+          "steady_time_averaged_available": true,
+          "integration_method": "not_applicable_steady_state",
+          "integration_span_s": null,
+          "period_s": null,
+          "spatial_weighted_transition_count": 4
+        },
+        "top_integrated_lines": {
+          "zones": {
+            "chamber": [
+              {
+                "transition_id": "rad:contract:ArII:434p93",
+                "species": "ArII",
+                "wavelength_nm": 434.92857895810477,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.00860060109423313
+              },
+              {
+                "transition_id": "rad:contract:ArII:480p74",
+                "species": "ArII",
+                "wavelength_nm": 480.7363410436666,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0053323726788045405
+              },
+              {
+                "transition_id": "rad:contract:ArI:811p75",
+                "species": "ArI",
+                "wavelength_nm": 811.7542274493547,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0011883572692952796
+              },
+              {
+                "transition_id": "rad:contract:ArI:750p59",
+                "species": "ArI",
+                "wavelength_nm": 750.5934312306978,
+                "integrated_radiance_J_m2_sr": null,
+                "time_averaged_radiance_W_m2_sr": 0.0004396921902692534
+              }
+            ]
+          },
+          "spatial_weighted": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.00860060109423313
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0053323726788045405
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0011883572692952796
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "integrated_radiance_J_m2_sr": null,
+              "time_averaged_radiance_W_m2_sr": 0.0004396921902692534
+            }
+          ]
+        },
+        "record_files": 1,
+        "artifact_files": [
+          "spectra/arspec_request.json",
+          "spectra/pipeline_result.json",
+          "spectra/pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "spectra/time_resolved_spectra.csv",
+          "state/plasma_state.json",
+          "state/plasma_state.npz",
+          "state/run_record.json"
+        ],
+        "fingerprints": {
+          "schema": "pvdplasmatwin_content_fingerprints_v1",
+          "record_fingerprints_present": true,
+          "record_fingerprints_schemas": [
+            "pvdplasmatwin_content_fingerprints_v1"
+          ]
+        },
+        "artifact_paths": {
+          "request_json": "spectra/arspec_request.json",
+          "records_dir": "spectra/records",
+          "time_resolved_spectra_csv": "spectra/time_resolved_spectra.csv",
+          "spatial_weighted_time_resolved_csv": "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "pulse_integrated_spectra_csv": "spectra/pulse_integrated_spectra.csv",
+          "spatial_weighted_pulse_integrated_csv": "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "pipeline_result_json": "spectra/pipeline_result.json"
+        },
+        "limitations": [
+          "Spectral radiance is a simulation assumption only; no experimental validation and no device validation.",
+          "Effective lumped Ar* is never mapped to a real spectroscopic level; Ar III is excluded.",
+          "Background ions (Al+/Cu+) are preserved in the charge ledger and true ne only; no metal CR or metal lines.",
+          "Pulse integration is trapezoidal over the selected time grid; complete_period=True requires explicit, consistent periodicity metadata and full-grid selection; transients or missing metadata are never labeled complete periods.",
+          "Spatial weighting uses normalized specified zone weights (default equal weights), not radiative-transfer line-of-sight physics.",
+          "Contract-test backend responses are synthetic protocol tests, not physical ArSpecTwin spectra."
+        ],
+        "state_modified": false,
+        "arspec_repository_modified": false
+      },
+      "periodicity_checks": {
+        "expected_complete_period": false,
+        "observed_complete_period": false,
+        "periodicity_matches_expectation": true,
+        "pulse_integration_applicable_matches_complete_period": true,
+        "steady_dc_never_labeled_complete_period": true,
+        "pulse_integration_applicable": false,
+        "pulse_integration_reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid"
+      },
+      "ok": true,
+      "elapsed_s": 0.3306876000006014
+    },
+    {
+      "schema": "pvdplasmatwin_phase16c_standard_cases",
+      "schema_version": "0.1.0",
+      "case_id": "ar_al_hipims_trapezoid",
+      "description": "Ar-Al HiPIMS two-zone periodic trapezoidal waveform (complete-period candidate)",
+      "discharge_type": "periodic_pulsed",
+      "condition_config_file": "condition_ar_al_hipims_trapezoid_v0.1.json",
+      "condition_config_sha256": "9841930035bbdb4f013ec4e75b4a51fcf4d20ef80296fdc68832178c3f304327",
+      "condition_config_fingerprint": "26ffcdc217f6bccad7382574495824c1c0b5475571447dbff057b13e945593e7",
+      "device_config_fingerprint": "3e9fe788ace2ff66a6e46bef210f8c8592862635ec110062067585fb4f9bddf9",
+      "reused_existing_state": false,
+      "state": {
+        "state_id": "phase6-ar-al-hipims-trapezoid",
+        "schema_version": "0.2.0",
+        "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+        "mode": "B",
+        "n_times": 61,
+        "n_zones": 2,
+        "zone_ids": [
+          "IR",
+          "bulk"
+        ],
+        "electron_temperature_eV_range": [
+          0.06474787775921959,
+          3.0756193728345558
+        ],
+        "electron_density_m3_range": [
+          2.432695925835404e+17,
+          1.5839764305609718e+19
+        ],
+        "has_eedf": false,
+        "has_electron_groups": false,
+        "has_level_populations": false,
+        "periodicity_declared": {
+          "complete_period": true,
+          "period_s": 0.001,
+          "metadata_present": true,
+          "metadata_source": "provenance.periodicity",
+          "is_periodic_declared": true,
+          "periodic_converged": true,
+          "n_periods_iterated": 20,
+          "declared_period_s": 0.001,
+          "state_time_span_s": 0.001,
+          "time_grid_matches_state": true,
+          "selection_covers_all_times": true,
+          "reasons": [],
+          "warnings": [],
+          "metadata": {
+            "schema": "pvdplasmatwin_periodicity_metadata",
+            "schema_version": "0.1.0",
+            "is_periodic": true,
+            "complete_period": true,
+            "period_s": 0.001,
+            "time_grid_s": [
+              0.0,
+              1.6666666666666667e-05,
+              3.3333333333333335e-05,
+              5e-05,
+              6.666666666666667e-05,
+              8.333333333333334e-05,
+              0.0001,
+              0.00011666666666666667,
+              0.00013333333333333334,
+              0.00015000000000000001,
+              0.0001666666666666667,
+              0.00018333333333333334,
+              0.0002,
+              0.00021666666666666668,
+              0.00023333333333333333,
+              0.00025,
+              0.0002666666666666667,
+              0.00028333333333333335,
+              0.00030000000000000003,
+              0.0003166666666666667,
+              0.0003333333333333334,
+              0.00035,
+              0.00036666666666666667,
+              0.00038333333333333334,
+              0.0004,
+              0.0004166666666666667,
+              0.00043333333333333337,
+              0.00045000000000000004,
+              0.00046666666666666666,
+              0.00048333333333333334,
+              0.0005,
+              0.0005166666666666667,
+              0.0005333333333333334,
+              0.00055,
+              0.0005666666666666667,
+              0.0005833333333333334,
+              0.0006000000000000001,
+              0.0006166666666666667,
+              0.0006333333333333334,
+              0.0006500000000000001,
+              0.0006666666666666668,
+              0.0006833333333333333,
+              0.0007,
+              0.0007166666666666667,
+              0.0007333333333333333,
+              0.00075,
+              0.0007666666666666667,
+              0.0007833333333333334,
+              0.0008,
+              0.0008166666666666667,
+              0.0008333333333333334,
+              0.0008500000000000001,
+              0.0008666666666666667,
+              0.0008833333333333334,
+              0.0009000000000000001,
+              0.0009166666666666668,
+              0.0009333333333333333,
+              0.00095,
+              0.0009666666666666667,
+              0.0009833333333333335,
+              0.001
+            ],
+            "time_grid_start_s": 0.0,
+            "time_grid_end_s": 0.001,
+            "time_span_s": 0.001,
+            "periodic_converged": true,
+            "n_periods_iterated": 20,
+            "source": "hipims_periodic_to_plasma_state:resolved_period_solution",
+            "warnings": []
+          }
+        },
+        "state_applicability_status": "synthetic_benchmark",
+        "device_validation_eligible": false,
+        "state_manifest_sha256": "e965b101aee23bb74e5dee4562dd6bf5d7e13dbf5f0de4daa02202a08edc7c3d"
+      },
+      "expected_complete_period": true,
+      "pipeline": {
+        "ok": true,
+        "request_id": "phase16b-spectral-contract_test-phase6-ar-al-hipims-trapezoid",
+        "request_content_sha256": "88c709630379dfe7e59522c0cbb4c9e4b670ac9bd221ca83939f0ca825020845",
+        "backend": {
+          "name": "contract_test",
+          "spectral_origin": "contract_test_synthetic_not_physical",
+          "contract_test": true,
+          "physical_spectrum": false,
+          "experimental_validation": false
+        },
+        "selection": {
+          "selected_time_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60
+          ],
+          "n_records_requested": 122,
+          "selected_zone_ids": [
+            "IR",
+            "bulk"
+          ],
+          "zone_weights_normalized": {
+            "IR": 0.25,
+            "bulk": 0.75
+          },
+          "zone_weights_source": "explicit_zone_weights"
+        },
+        "validation": {
+          "all_records_ok": true,
+          "n_records": 122,
+          "n_failed": 0,
+          "max_charge_neutrality_relative_error": 0.0,
+          "max_constraint_relative_error": 0.0,
+          "eedf_protocol_records": 122,
+          "fingerprints_verified_records": 122,
+          "complete_period": true,
+          "periodicity_reasons": [],
+          "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+          "metal_cr_included": false,
+          "background_ions_ledger_preserved": true
+        },
+        "periodicity": {
+          "complete_period": true,
+          "period_s": 0.001,
+          "metadata_present": true,
+          "metadata_schema": "pvdplasmatwin_periodicity_metadata",
+          "metadata_schema_version": "0.1.0",
+          "is_periodic_declared": true,
+          "periodic_converged": true,
+          "n_periods_iterated": 20,
+          "selection_covers_all_times": true,
+          "time_grid_matches_state": true,
+          "reasons": []
+        },
+        "time_resolved": {
+          "zone_transition_counts": {
+            "IR": 4,
+            "bulk": 4
+          },
+          "spatial_weighted_transition_count": 4,
+          "n_times": 61
+        },
+        "zone_integrated": {
+          "zones_present": [
+            "IR",
+            "bulk"
+          ]
+        },
+        "pulse_integrated": {
+          "applicable": true,
+          "reason": null,
+          "steady_time_averaged_available": false,
+          "integration_method": "trapezoidal",
+          "integration_span_s": 0.001,
+          "period_s": 0.001,
+          "spatial_weighted_transition_count": 4
+        },
+        "top_integrated_lines": {
+          "zones": {
+            "IR": [
+              {
+                "transition_id": "rad:contract:ArII:434p93",
+                "species": "ArII",
+                "wavelength_nm": 434.92857895810477,
+                "integrated_radiance_J_m2_sr": 3.5359402203121114e-05,
+                "time_averaged_radiance_W_m2_sr": 0.035359402203121115
+              },
+              {
+                "transition_id": "rad:contract:ArII:480p74",
+                "species": "ArII",
+                "wavelength_nm": 480.7363410436666,
+                "integrated_radiance_J_m2_sr": 2.1922829366315087e-05,
+                "time_averaged_radiance_W_m2_sr": 0.021922829366315087
+              },
+              {
+                "transition_id": "rad:contract:ArI:811p75",
+                "species": "ArI",
+                "wavelength_nm": 811.7542274493547,
+                "integrated_radiance_J_m2_sr": 3.2895973361792984e-07,
+                "time_averaged_radiance_W_m2_sr": 0.00032895973361792984
+              },
+              {
+                "transition_id": "rad:contract:ArI:750p59",
+                "species": "ArI",
+                "wavelength_nm": 750.5934312306978,
+                "integrated_radiance_J_m2_sr": 1.2171510206863402e-07,
+                "time_averaged_radiance_W_m2_sr": 0.00012171510206863402
+              }
+            ],
+            "bulk": [
+              {
+                "transition_id": "rad:contract:ArII:434p93",
+                "species": "ArII",
+                "wavelength_nm": 434.92857895810477,
+                "integrated_radiance_J_m2_sr": 1.7013643914734207e-06,
+                "time_averaged_radiance_W_m2_sr": 0.0017013643914734207
+              },
+              {
+                "transition_id": "rad:contract:ArII:480p74",
+                "species": "ArII",
+                "wavelength_nm": 480.7363410436666,
+                "integrated_radiance_J_m2_sr": 1.0548459230935208e-06,
+                "time_averaged_radiance_W_m2_sr": 0.0010548459230935207
+              },
+              {
+                "transition_id": "rad:contract:ArI:811p75",
+                "species": "ArI",
+                "wavelength_nm": 811.7542274493547,
+                "integrated_radiance_J_m2_sr": 8.255379541967032e-07,
+                "time_averaged_radiance_W_m2_sr": 0.0008255379541967032
+              },
+              {
+                "transition_id": "rad:contract:ArI:750p59",
+                "species": "ArI",
+                "wavelength_nm": 750.5934312306978,
+                "integrated_radiance_J_m2_sr": 3.054490436827802e-07,
+                "time_averaged_radiance_W_m2_sr": 0.00030544904368278017
+              }
+            ]
+          },
+          "spatial_weighted": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "integrated_radiance_J_m2_sr": 1.0115873844385343e-05,
+              "time_averaged_radiance_W_m2_sr": 0.010115873844385342
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "integrated_radiance_J_m2_sr": 6.271841783898913e-06,
+              "time_averaged_radiance_W_m2_sr": 0.006271841783898913
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "integrated_radiance_J_m2_sr": 7.013933990520098e-07,
+              "time_averaged_radiance_W_m2_sr": 0.0007013933990520098
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "integrated_radiance_J_m2_sr": 2.5951555827924365e-07,
+              "time_averaged_radiance_W_m2_sr": 0.0002595155582792436
+            }
+          ]
+        },
+        "record_files": 122,
+        "artifact_files": [
+          "spectra/arspec_request.json",
+          "spectra/pipeline_result.json",
+          "spectra/pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "spectra/time_resolved_spectra.csv",
+          "state/extra_table.csv",
+          "state/plasma_state.json",
+          "state/plasma_state.npz",
+          "state/run_record.json"
+        ],
+        "fingerprints": {
+          "schema": "pvdplasmatwin_content_fingerprints_v1",
+          "record_fingerprints_present": true,
+          "record_fingerprints_schemas": [
+            "pvdplasmatwin_content_fingerprints_v1"
+          ]
+        },
+        "artifact_paths": {
+          "request_json": "spectra/arspec_request.json",
+          "records_dir": "spectra/records",
+          "time_resolved_spectra_csv": "spectra/time_resolved_spectra.csv",
+          "spatial_weighted_time_resolved_csv": "spectra/spatial_weighted_time_resolved_spectra.csv",
+          "pulse_integrated_spectra_csv": "spectra/pulse_integrated_spectra.csv",
+          "spatial_weighted_pulse_integrated_csv": "spectra/spatial_weighted_pulse_integrated_spectra.csv",
+          "pipeline_result_json": "spectra/pipeline_result.json"
+        },
+        "limitations": [
+          "Spectral radiance is a simulation assumption only; no experimental validation and no device validation.",
+          "Effective lumped Ar* is never mapped to a real spectroscopic level; Ar III is excluded.",
+          "Background ions (Al+/Cu+) are preserved in the charge ledger and true ne only; no metal CR or metal lines.",
+          "Pulse integration is trapezoidal over the selected time grid; complete_period=True requires explicit, consistent periodicity metadata and full-grid selection; transients or missing metadata are never labeled complete periods.",
+          "Spatial weighting uses normalized specified zone weights (default equal weights), not radiative-transfer line-of-sight physics.",
+          "Contract-test backend responses are synthetic protocol tests, not physical ArSpecTwin spectra."
+        ],
+        "state_modified": false,
+        "arspec_repository_modified": false
+      },
+      "periodicity_checks": {
+        "expected_complete_period": true,
+        "observed_complete_period": true,
+        "periodicity_matches_expectation": true,
+        "pulse_integration_applicable_matches_complete_period": true,
+        "steady_dc_never_labeled_complete_period": true,
+        "pulse_integration_applicable": true,
+        "pulse_integration_reason": null
+      },
+      "ok": true,
+      "elapsed_s": 8.709759999999733
+    }
+  ],
+  "elapsed_s": 9.462600500000917,
+  "limitations": [
+    "Public standard-case evidence defaults to the contract_test spectral backend, which is a synthetic protocol test and not a physical ArSpecTwin spectrum.",
+    "Steady DC cases are single-time states with no periodic metadata; complete_period is false and pulse integration is not applicable.",
+    "Effective lumped Ar* is never mapped to a real spectroscopic level; metal CR and metal lines are out of scope.",
+    "Bundled rate/target datasets are synthetic benchmarks; this is not device or experimental validation."
+  ]
+}

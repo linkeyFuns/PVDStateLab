@@ -28,7 +28,7 @@ pvdplasmatwin = "pvdplasmatwin.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"pvdplasmatwin.data" = ["manifests/*.json", "rates/*.json"]
+"pvdplasmatwin.data" = ["manifests/*.json", "rates/*.json", "standard_cases/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

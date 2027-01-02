@@ -1,0 +1,331 @@
+{
+  "phase": "16C",
+  "date": "2027-01-02",
+  "gate_status": "PASS_FOR_SOFTWARE_PLATFORM_AND_SYNTHETIC_BENCHMARK_SCOPE_PHYSICAL_VALIDATION_BLOCKED",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "DEVICE_LEVEL_PHYSICAL_VALIDATION_BLOCKED",
+    "ALINE_FULL_PERIOD_EXTERNAL_PHYSICAL_SPECTRUM_BLOCKED_OUT_OF_DECLARED_TE_DOMAIN"
+  ],
+  "n_checks": 9,
+  "checks": [
+    {
+      "id": "P16C-WP1-UNIFIED-SEMANTICS-MIGRATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "unified_state_semantics_and_migration",
+      "name": "WP1: unified PlasmaState v0.2 semantics, legacy migration, Cu level totals and Phase 16A handoff adapter",
+      "value": {
+        "schema_version": "0.2.0",
+        "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+        "species_totals_semantics": {
+          "semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+          "element_total_neutral": "sum of all neutral species of the element including effective lumped Ar*; resolved Cu level_populations_m3 replace the neutral sum when present",
+          "element_total_ion": "sum of charge * density over all ions of the element",
+          "element_total": "element_total_neutral + element_total_ion",
+          "effective_ar_star_in_neutral_total": true,
+          "effective_ar_star_in_element_total": true,
+          "effective_ar_star_in_level_populations": false,
+          "metal_total_neutral": "sum of non-Ar element_total_neutral",
+          "metal_total_ion": "sum of non-Ar element_total_ion"
+        },
+        "unified_ar_total_neutral_includes_effective_ar_star": true,
+        "level_resolved_cu_neutral_total_replaces_sum": true,
+        "legacy_v02_ground_only_ar_total_migrated": true,
+        "declared_unified_stale_totals_rejected": true,
+        "effective_ar_star_rejected_as_spectroscopic_level": true,
+        "phase16a_handoff_adapter_unified": true,
+        "phase16a_handoff_ar_star_level_rejected": true
+      },
+      "threshold": "unified semantics version/schema preserved with Ar_total_neutral inclusive of effective Ar*, legacy ground-only migration + stale declared-unified rejection, Ar* never a level, adapter unified",
+      "evidence": "results/phase16c/tables/wp1_unified_semantics_migration.json"
+    },
+    {
+      "id": "P16C-WP2-EEDF-PROTOCOL-STRICT-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "eedf_protocol_and_policy",
+      "name": "WP2: EEDF/two-group protocol with explicit support flags and strict consumer acknowledgment policies",
+      "value": {
+        "request_protocol_version": "phase16c_v1",
+        "request_representation": "tabulated_eedf_plus_two_group_effective",
+        "request_flags_ok": true,
+        "forged_representation_rejected": true,
+        "consumer_policy_refusals": {
+          "auto_strict": true,
+          "require_tabulated_eedf": true,
+          "require_two_group_effective": true
+        },
+        "acknowledged_approximation_recorded": true,
+        "scalar_only_auto_strict_ok": true,
+        "contract_test_pipeline_eedf_validation_ok": true,
+        "strict_response_extension_validation_ok": true,
+        "silent_ignore_rejected": true,
+        "bad_policy_mismatch_rejected": true
+      },
+      "threshold": "protocol phase16c_v1 records real support vs mean-temperature approximation; auto_strict/require_tabulated/require_two_group refuse silent collapse; acknowledgement recorded and validated",
+      "evidence": "results/phase16c/tables/wp2_eedf_protocol_strict.json"
+    },
+    {
+      "id": "P16C-WP3-FINGERPRINT-CACHE-INVALIDATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "fingerprints_and_cache_invalidation",
+      "name": "WP3: content/code/config fingerprints and batch cache invalidation on in-place config content change",
+      "value": {
+        "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+        "package_code_fingerprint_ok": true,
+        "model_asset_content_change_detected": true,
+        "external_code_content_change_detected": true,
+        "canonical_config_fingerprint_ok": true,
+        "batch_cache_hit_with_fingerprints": true,
+        "in_place_config_content_change_invalidates_cache": true,
+        "first_cache_key": "5ebc631ef31ea8659295585e5047cf2cc2a422b57c499ee8be9828ec8580c401",
+        "after_config_change_cache_key": "f127d8ba34b13fabdb9bc2690df426bfafa4f3d5e9bde58c43c905263a2e3004"
+      },
+      "threshold": "package/model/external code/config fingerprints recorded; batch cache hit includes fingerprints; changed config content changes fingerprint/cache key and reruns",
+      "evidence": "results/phase16c/tables/wp3_fingerprints_cache.json"
+    },
+    {
+      "id": "P16C-WP4-PERIODICITY-STRICT-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "strict_periodicity_resolution",
+      "name": "WP4: strict explicit periodicity metadata resolver; transients/subsets never labeled complete periods",
+      "value": {
+        "cases": {
+          "missing_metadata_transient": {
+            "complete_period": false,
+            "period_s": null,
+            "reasons": [
+              "periodicity_metadata_missing"
+            ],
+            "ok": true
+          },
+          "explicit_transient": {
+            "complete_period": false,
+            "ok": true
+          },
+          "periodic_not_converged": {
+            "complete_period": false,
+            "ok": true
+          },
+          "wrong_period_span": {
+            "complete_period": false,
+            "ok": true
+          },
+          "metadata_grid_mismatch": {
+            "complete_period": false,
+            "ok": true
+          },
+          "valid_complete_period": {
+            "complete_period": true,
+            "period_s": 0.0002,
+            "ok": true
+          },
+          "periodic_subset_not_complete": {
+            "complete_period": false,
+            "reasons": [
+              "selected_time_indices_not_full_grid:2_of_3"
+            ],
+            "ok": true
+          }
+        },
+        "pipeline_missing_metadata_not_complete": true,
+        "pipeline_valid_complete_period_applicable": true,
+        "pipeline_subset_downgraded": true
+      },
+      "threshold": "missing/transient/unconverged/wrong-span/wrong-grid/subset all resolve complete_period=false with explicit reasons; only consistent full-grid periodic metadata gives complete_period=true",
+      "evidence": "results/phase16c/tables/wp4_periodicity_strict.json"
+    },
+    {
+      "id": "P16C-WP5-FOUR-STANDARD-CASES-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "standard_cases_spectral_pipeline",
+      "name": "WP5: four standard cases (pure Ar, Ar-Al DCMS, Ar-Cu DCMS, Ar-Al HiPIMS) with time/zone/pulse integration",
+      "value": {
+        "n_cases": 4,
+        "n_passed": 4,
+        "n_failed": 0,
+        "all_ok": true,
+        "case_ids": [
+          "pure_ar_steady",
+          "ar_al_dcms_mode_b",
+          "ar_cu_dcms_mode_b",
+          "ar_al_hipims_trapezoid"
+        ],
+        "steady_cases_never_complete_period": true,
+        "hipims_complete_period_time_zone_pulse_ok": true,
+        "hipims_period_s": 0.001,
+        "hipims_n_records": 122,
+        "hipims_zone_weights": {
+          "IR": 0.25,
+          "bulk": 0.75
+        },
+        "hipims_top_spatial_line": {
+          "transition_id": "rad:contract:ArII:434p93",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "integrated_radiance_J_m2_sr": 1.0115873844385343e-05,
+          "time_averaged_radiance_W_m2_sr": 0.010115873844385342
+        },
+        "backend": "contract_test",
+        "physical_spectrum_public_standard_cases": false,
+        "elapsed_s": 9.462600500000917,
+        "standard_cases_dir": "results/phase16c/standard_cases"
+      },
+      "threshold": "all 4 contract_test standard cases pass; steady DC never complete period and pulse not applicable; HiPIMS complete period with 61x2 records, normalized weights and trapezoidal pulse integration",
+      "evidence": "results/phase16c/tables/wp5_four_standard_cases.json"
+    },
+    {
+      "id": "P16C-WP6-WORKBENCH-CLI-END-TO-END-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "workbench_cli_end_to_end",
+      "name": "WP6: six-module Workbench enhancements (export bundle, diagnostics, failed-task retry, EEDF policy UI) and CLI standard/spectral commands",
+      "value": {
+        "cli_standard_cases_ok": true,
+        "cli_spectral_run_new_fields_ok": true,
+        "ui_ok": true,
+        "ui": {
+          "ui_exception_or_error": false,
+          "six_module_labels_ordered": true,
+          "module_labels": [
+            "设备与工况",
+            "物理求解",
+            "等离子体状态",
+            "工况空间",
+            "虚拟光谱",
+            "验证与数据"
+          ],
+          "state_export_metadata_preview_ok": true,
+          "state_bundle_zip_download_present": true,
+          "evolution_chart_count": 2,
+          "evolution_charts_and_selectbox_ok": true,
+          "batch_failed_retry_enabled": true,
+          "batch_failed_retry_recovered": true,
+          "batch_failed_retry_disabled_after_recovery": true,
+          "external_eedf_policy_options": [
+            "auto_strict",
+            "acknowledged_mean_temperature_approximation",
+            "require_tabulated_eedf",
+            "require_two_group_effective"
+          ],
+          "spectral_eedf_policy_ui_ok": true,
+          "spectral_periodicity_pulse_and_diagnostics_ok": true,
+          "spectral_download_button_keys": [
+            "dl_unified_spectral_request_json",
+            "dl_unified_spectral_spatial_weighted_pulse_integrated_csv",
+            "dl_unified_spectral_time_resolved_spectra_csv",
+            "dl_unified_spectral_pipeline_result_json",
+            "dl_unified_spectral_spatial_weighted_time_resolved_csv",
+            "dl_unified_spectral_pulse_integrated_spectra_csv",
+            "dl_unified_spectral_bundle_zip"
+          ],
+          "elapsed_s": 5.828401300001133
+        }
+      },
+      "threshold": "Workbench AppTest shows ordered six modules, state metadata preview + ZIP, evolution charts, failed-task retry recovery, external EEDF policy UI, spectral periodicity/pulse/diagnostics; CLI standard-cases and rich spectral-run fields work",
+      "evidence": "results/phase16c/tables/wp6_workbench_cli_end_to_end.json"
+    },
+    {
+      "id": "P16C-WP5-LOCAL-ALINE-HANDOFF-01",
+      "status": "PASS_LOCAL_ONLY",
+      "passed": true,
+      "validation_type": "local_real_aline_handoff_spectral_evidence",
+      "name": "WP5: local-only real Phase 16A handoff -> unified adapter -> external ArSpecTwin in-domain physical spectral evidence",
+      "value": {
+        "present": true,
+        "ok": true,
+        "scope": "local-only real Phase 16A handoff -> unified v0.2 adapter -> external ArSpecTwin physical spectrum (in-domain subset)",
+        "n_records": 4,
+        "selected_time_indices": [
+          1,
+          2
+        ],
+        "complete_period": false,
+        "periodicity_reasons": [
+          "selected_time_indices_not_full_grid:2_of_31"
+        ],
+        "pulse_integration_applicable": false,
+        "physical_spectrum": true,
+        "max_charge_neutrality_relative_error": 1.175046573083134e-15,
+        "max_constraint_relative_error": 1.3162667472187866e-13,
+        "eedf_protocol_records": 4,
+        "fingerprints_verified_records": 4,
+        "source_handoff_sha256": "50ada8cf1c26a8820202d4ddf064160db0fbf22b1bd451a90be3b7357fe98716",
+        "state_electron_temperature_eV_range": [
+          0.09118649478770387,
+          2.3303267778791064
+        ],
+        "top_spatial_line": {
+          "transition_id": "rad:ArI:T07->ArI:T02",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "integrated_radiance_J_m2_sr": 2.3841101915323502e-05,
+          "time_averaged_radiance_W_m2_sr": 0.715233057459705
+        },
+        "elapsed_s": 71.11850109999978,
+        "out_of_domain_rejection_evidence": true,
+        "full_period_external_physical_spectrum_status": "BLOCKED_OUT_OF_DECLARED_TE_DOMAIN",
+        "full_period_blocked_reason": "afterglow electron temperature minimum is below external model declared Te domain [1.0, 4.5] eV; full 31-point period rejected",
+        "local_artifact_dir": "data_local/phase16c/aline_handoff_in_domain",
+        "state_modified": false,
+        "arspec_repository_modified": false,
+        "bounded_note": "Real ArSpecTwin physical spectrum only for the explicitly selected in-domain subset; not a complete period, not pulse-integrated, not device/experimental validation. State/spectra stay local-only."
+      },
+      "threshold": "in-domain subset records validated with physical spectrum backend, real fingerprints/EEDF protocol; full period explicitly blocked below declared Te domain; artifacts stay local-only",
+      "evidence": "results/phase16c/tables/local_aline_handoff_spectral_evidence.json"
+    },
+    {
+      "id": "P16C-WP7-PLATFORM-INSTALLABILITY-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "platform_metadata_and_installability",
+      "name": "WP7: CLI info metadata, package entrypoint/dependencies and reproducible public standard-case evidence",
+      "value": {
+        "cli_phase": "Phase 0-6 complete; Phase 7-16C software/model/platform scope delivered (synthetic/protocol, standard cases and module-level local benchmarks); device-level physical validation blocked",
+        "package_version": "0.2.0"
+      },
+      "threshold": "CLI info advertises Phase 16C scope and schema; pyproject entrypoint/dependencies intact; standard-case evidence reproducible",
+      "evidence": "results/phase16c/tables/wp7_platform_installability.json"
+    },
+    {
+      "id": "P16C-WP7-EVIDENCE-HYGIENE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "evidence_hygiene",
+      "name": "WP7: generated Phase 16C public evidence contains no local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes under results/phase16c",
+      "evidence": "results/phase16c/tables/evidence_hashes.csv"
+    }
+  ],
+  "headline": {
+    "plasma_state_schema_version": "0.2.0",
+    "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+    "periodicity_metadata_schema": "pvdplasmatwin_periodicity_metadata",
+    "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+    "unified_contract_and_migration": true,
+    "eedf_protocol_strict": true,
+    "fingerprints_and_cache_invalidation": true,
+    "periodicity_strict": true,
+    "standard_cases_public_passed": "4/4",
+    "standard_cases_backend": "contract_test",
+    "standard_cases_physical_spectrum": false,
+    "hipims_complete_period": true,
+    "workbench_cli_end_to_end": true,
+    "local_real_aline_handoff_evidence": true,
+    "local_real_aline_full_period_spectrum_status": "BLOCKED_OUT_OF_DECLARED_TE_DOMAIN",
+    "physical_validation_status": "BLOCKED_DEVICE_LEVEL_VALIDATION",
+    "arspec_repository_modified": false
+  },
+  "bounded_claim": "Phase 16C delivers a unified PlasmaState v0.2 semantics contract with legacy migration and a Phase 16A handoff adapter, a strict EEDF/two-group protocol that distinguishes real support from acknowledged mean-temperature approximation, content/code/config fingerprints for cache invalidation, strict explicit periodicity resolution, time/zone/pulse-integrated spectral pipeline on four standard cases, enhanced six-module Workbench task recovery/diagnostics/export, and CLI/packaging/smoke closure. Public standard-case spectra use the synthetically labelled contract_test backend and are not physical spectra. Real physical spectra require the local read-only external ArSpecTwin consumer; only an explicitly selected in-domain subset of the real Phase 16A handoff was run locally and is not a complete period or pulse integral. The full period is blocked because afterglow electron temperatures fall below the declared external model domain. No metal CR, no ArSpecTwin repository modification and no Ar* mapping to real spectroscopic levels were introduced. Device-level physical validation remains BLOCKED.",
+  "local_only_artifacts": [
+    "data_local/phase16c/ (real Phase 16A handoff-derived states, external ArSpecTwin spectra, caches and logs)"
+  ]
+}

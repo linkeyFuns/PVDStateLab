@@ -46,6 +46,7 @@ from pvdplasmatwin.discharge.metal_solver import (
 )
 from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
 from pvdplasmatwin.discharge.solver import SteadySolution, TransientSolution
+from pvdplasmatwin.periodicity import build_periodicity_metadata
 from pvdplasmatwin.state import (
     SCHEMA_VERSION,
     PlasmaState,
@@ -1401,6 +1402,15 @@ def hipims_periodic_to_plasma_state(
             ),
         },
         "rates": _metal_rates_provenance(model),
+        "periodicity": build_periodicity_metadata(
+            times,
+            is_periodic=True,
+            periodic_converged=bool(summary.get("periodic_converged", solution.converged)),
+            period_s=float(solution.period_s),
+            n_periods_iterated=int(solution.n_periods),
+            source="hipims_periodic_to_plasma_state:resolved_period_solution",
+        ),
+        "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
         "solution": {
             "converged": bool(solution.converged),
             "n_periods_iterated": int(solution.n_periods),

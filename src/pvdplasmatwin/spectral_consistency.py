@@ -351,6 +351,291 @@ def _validate_v02_identity_and_version(
     return data_version_info, {"applicability": applicability_info, "wavelength_range_nm": wavelength_range}
 
 
+PHASE16C_FINGERPRINT_SCHEMA = "pvdplasmatwin_content_fingerprints_v1"
+PHASE16C_EEDF_PROTOCOL_VERSION = "phase16c_v1"
+PHASE16C_EEDF_POLICIES = (
+    "auto_strict",
+    "acknowledged_mean_temperature_approximation",
+    "require_tabulated_eedf",
+    "require_two_group_effective",
+)
+PHASE16C_CONTRACT_TEST_EEDF_POLICY = "contract_test_synthetic_not_physical"
+
+
+def _validate_phase16c_extensions(
+    request_payload: Mapping[str, Any],
+    record: Mapping[str, Any],
+    spectrum_result: Mapping[str, Any],
+    add_failure,
+) -> dict[str, Any]:
+    """Validate Phase 16C EEDF real-support protocol and content fingerprints.
+
+    Only active for phase16c_v1 requests or responses carrying new fingerprint
+    fields, so historical handcrafted v0.2 fixtures remain readable while new
+    responses are strictly checked for explicit mean-temperature approximation
+    acknowledgement and anti-stale content/config/code fingerprints.
+    """
+    info: dict[str, Any] = {
+        "protocol_active": False,
+        "eedf_protocol": {},
+        "fingerprints": {},
+    }
+    request_eedf = request_payload.get("eedf")
+    protocol_active = (
+        isinstance(request_eedf, Mapping)
+        and request_eedf.get("protocol_version") == PHASE16C_EEDF_PROTOCOL_VERSION
+    )
+    data_version = spectrum_result.get("data_version")
+    data_version_has_fp = isinstance(data_version, Mapping) and (
+        "fingerprint_schema" in data_version or "config_fingerprint" in data_version
+    )
+    response_fp = spectrum_result.get("fingerprints")
+    acceptance = spectrum_result.get("solver_acceptance")
+    acceptance = acceptance if isinstance(acceptance, Mapping) else {}
+    contract_test_backend = spectrum_result.get("contract_test_backend") is True
+    if not protocol_active and response_fp is None and not data_version_has_fp:
+        return info
+    info["protocol_active"] = bool(protocol_active)
+
+    if protocol_active:
+        request_rep = request_eedf.get("representation")
+        request_tabulated = request_eedf.get("tabulated_eedf_available") is True
+        request_groups = request_eedf.get("electron_groups_available") is True
+        request_groups_model = request_eedf.get("electron_groups_model")
+        if request_eedf.get("tabulated_eedf_available") is not request_tabulated:
+            add_failure("request eedf.tabulated_eedf_available must be boolean", "eedf_protocol")
+        if request_eedf.get("electron_groups_available") not in (True, False):
+            add_failure("request eedf.electron_groups_available must be boolean", "eedf_protocol")
+        expected_rep = (
+            "tabulated_eedf_plus_two_group_effective"
+            if request_tabulated and request_groups
+            else "tabulated_eedf"
+            if request_tabulated
+            else "two_group_effective"
+            if request_groups
+            else "scalar_mean_temperature_only"
+        )
+        if request_rep != expected_rep:
+            add_failure(
+                f"request eedf.representation={request_rep!r} inconsistent with support flags (expected {expected_rep!r})",
+                "eedf_protocol",
+            )
+        if request_eedf.get("scalar_mean_electron_temperature_available") is not True:
+            add_failure("request eedf.scalar_mean_electron_temperature_available must be true", "eedf_protocol")
+        if request_eedf.get("single_temperature_consumers_must_not_silently_ignore_groups") is not True:
+            add_failure("request eedf must forbid silent electron-group ignoring", "eedf_protocol")
+        if request_eedf.get("single_temperature_consumers_must_record_approximation") is not True:
+            add_failure("request eedf must require explicit approximation recording", "eedf_protocol")
+        if request_eedf.get("single_temperature_approx_is_real_eedf_support") is not False:
+            add_failure("request eedf single-temperature approximation must not claim real EEDF support", "eedf_protocol")
+        record_groups = record.get("electron_groups")
+        record_groups_available = (
+            isinstance(record_groups, Mapping) and record_groups.get("available") is True
+        )
+        if record_groups_available != request_groups:
+            add_failure("request record electron_groups availability inconsistent with top-level eedf", "eedf_protocol")
+        if request_groups and isinstance(record_groups, Mapping):
+            if record_groups.get("real_group_support") is not True:
+                add_failure("request electron_groups lacks real_group_support=true", "eedf_protocol")
+            if record_groups.get("is_single_mean_temperature") is not False:
+                add_failure("request electron_groups must not be labelled single mean temperature", "eedf_protocol")
+
+        response_eedf = spectrum_result.get("eedf_protocol")
+        if not isinstance(response_eedf, Mapping):
+            add_failure("response eedf_protocol mapping required for phase16c_v1 request", "eedf_protocol")
+        else:
+            info["eedf_protocol"] = dict(response_eedf)
+            if response_eedf.get("request_protocol_version") != PHASE16C_EEDF_PROTOCOL_VERSION:
+                if not (contract_test_backend and response_eedf.get("request_protocol_version") is None):
+                    add_failure(
+                        "response eedf_protocol.request_protocol_version must be 'phase16c_v1'",
+                        "eedf_protocol",
+                    )
+            if response_eedf.get("representation") != request_rep:
+                add_failure("response eedf_protocol.representation does not match request", "eedf_protocol")
+            if response_eedf.get("tabulated_eedf_available") is not request_tabulated:
+                add_failure(
+                    "response eedf_protocol.tabulated_eedf_available does not match request",
+                    "eedf_protocol",
+                )
+            if response_eedf.get("electron_groups_available") is not request_groups:
+                add_failure(
+                    "response eedf_protocol.electron_groups_available does not match request",
+                    "eedf_protocol",
+                )
+            if response_eedf.get("electron_groups_model") != request_groups_model:
+                add_failure("response eedf_protocol.electron_groups_model does not match request", "eedf_protocol")
+            if response_eedf.get("tabulated_eedf_consumed") is not False:
+                add_failure(
+                    "single-temperature consumer must explicitly record tabulated_eedf_consumed=false",
+                    "eedf_protocol",
+                )
+            if response_eedf.get("electron_groups_consumed") is not False:
+                add_failure(
+                    "single-temperature consumer must explicitly record electron_groups_consumed=false",
+                    "eedf_protocol",
+                )
+            if response_eedf.get("real_group_support_distinguished") is not True:
+                add_failure(
+                    "response must distinguish real EEDF/group support from mean-temperature approximation",
+                    "eedf_protocol",
+                )
+            policy = response_eedf.get("policy")
+            allowed_policies = (
+                [PHASE16C_CONTRACT_TEST_EEDF_POLICY]
+                if contract_test_backend
+                else list(PHASE16C_EEDF_POLICIES)
+            )
+            if policy not in allowed_policies:
+                add_failure(
+                    f"response eedf_protocol.policy={policy!r} must be one of {allowed_policies}",
+                    "eedf_protocol",
+                )
+            elif policy in ("require_tabulated_eedf", "require_two_group_effective"):
+                add_failure(
+                    f"response must not claim success under eedf policy {policy!r} when the consumer cannot consume that representation",
+                    "eedf_protocol",
+                )
+            if request_tabulated or request_groups:
+                if response_eedf.get("mean_temperature_approximation_acknowledged") is not True:
+                    add_failure(
+                        "consumer silently ignored real tabulated EEDF/electron-group support: "
+                        "mean_temperature_approximation_acknowledged must be true",
+                        "eedf_protocol",
+                    )
+                warnings = response_eedf.get("warnings")
+                if not isinstance(warnings, list) or not any(
+                    isinstance(item, str)
+                    and (
+                        "approx" in item.lower()
+                        or "not consumed" in item.lower()
+                        or "synthetic" in item.lower()
+                    )
+                    for item in warnings
+                ):
+                    add_failure(
+                        "response eedf_protocol.warnings must explicitly record mean-temperature approximation/not-consumed status",
+                        "eedf_protocol",
+                    )
+                if acceptance.get("eedf_policy_explicit_ok") is not True:
+                    add_failure(
+                        "solver_acceptance.eedf_policy_explicit_ok must be true when real EEDF/groups are present",
+                        "eedf_protocol",
+                    )
+                explicit = response_eedf.get("mean_temperature_approximation_acknowledged") is True
+                if not explicit:
+                    add_failure(
+                        "explicit acknowledgement required for mean-temperature approximation on rich EEDF/group request",
+                        "eedf_protocol",
+                    )
+
+    if contract_test_backend:
+        if not isinstance(response_fp, Mapping):
+            add_failure("contract-test response must carry synthetic fingerprints mapping", "fingerprints")
+        else:
+            info["fingerprints"] = dict(response_fp)
+            if response_fp.get("schema") != PHASE16C_FINGERPRINT_SCHEMA:
+                add_failure(
+                    f"contract-test fingerprints.schema must be {PHASE16C_FINGERPRINT_SCHEMA!r}",
+                    "fingerprints",
+                )
+            if response_fp.get("contract_test_backend") is not True:
+                add_failure("contract-test fingerprints must declare contract_test_backend=true", "fingerprints")
+            if response_fp.get("physical_spectrum") is not False:
+                add_failure("contract-test fingerprints must declare physical_spectrum=false", "fingerprints")
+            for key in ("synthetic_identity_sha256", "config_fingerprint"):
+                value = response_fp.get(key)
+                if not isinstance(value, str) or not _HEX64_RE.match(value):
+                    add_failure(f"contract-test fingerprints.{key} must be a 64-char hex digest", "fingerprints")
+            if acceptance.get("fingerprints_present_ok") is not True:
+                add_failure("solver_acceptance.fingerprints_present_ok must be true", "fingerprints")
+        if protocol_active and acceptance.get("eedf_policy_explicit_ok") is not True:
+            add_failure("solver_acceptance.eedf_policy_explicit_ok must be true", "eedf_protocol")
+        return info
+
+    if not isinstance(response_fp, Mapping):
+        if protocol_active or data_version_has_fp:
+            add_failure(
+                "response fingerprints mapping required for phase16c_v1/external-consumer response",
+                "fingerprints",
+            )
+        return info
+    info["fingerprints"] = dict(response_fp)
+    if response_fp.get("schema") != PHASE16C_FINGERPRINT_SCHEMA:
+        add_failure(f"fingerprints.schema must be {PHASE16C_FINGERPRINT_SCHEMA!r}", "fingerprints")
+    for key in (
+        "consumer_script_sha256",
+        "arspectwin_code_sha256",
+        "dataset_sha256_declared",
+        "dataset_sha256_actual",
+        "config_fingerprint",
+    ):
+        value = response_fp.get(key)
+        if not isinstance(value, str) or not _HEX64_RE.match(value):
+            add_failure(f"fingerprints.{key} must be a 64-char hex digest", "fingerprints")
+    for key in ("arspectwin_code_version", "model_asset_version", "model_id"):
+        value = response_fp.get(key)
+        if not isinstance(value, str) or not value.strip():
+            add_failure(f"fingerprints.{key} must be a non-empty string", "fingerprints")
+    if response_fp.get("model_id") != spectrum_result.get("model_id"):
+        add_failure("fingerprints.model_id must match response model_id", "fingerprints")
+    if response_fp.get("dataset_sha256_verified") is not True:
+        add_failure("fingerprints.dataset_sha256_verified must be true", "fingerprints")
+    if response_fp.get("dataset_sha256_actual") != spectrum_result.get("dataset_sha256"):
+        add_failure("fingerprints.dataset_sha256_actual must equal response dataset_sha256", "fingerprints")
+    if response_fp.get("dataset_sha256_declared") != spectrum_result.get("dataset_sha256"):
+        add_failure("fingerprints.dataset_sha256_declared must equal response dataset_sha256", "fingerprints")
+    rel_path = response_fp.get("dataset_file_relative_path")
+    if rel_path is not None:
+        if not isinstance(rel_path, str) or not rel_path.strip() or rel_path.startswith("/") or ":" in rel_path:
+            add_failure(
+                "fingerprints.dataset_file_relative_path must be a relative path without local absolute paths",
+                "fingerprints",
+            )
+    if isinstance(data_version, Mapping):
+        for key in (
+            "dataset_sha256_actual",
+            "consumer_script_sha256",
+            "arspectwin_code_version",
+            "arspectwin_code_sha256",
+            "config_fingerprint",
+            "fingerprint_schema",
+            "model_asset_version",
+        ):
+            if key not in data_version:
+                add_failure(f"data_version.{key} required for fingerprinted v0.2 response", "fingerprints")
+        if data_version.get("dataset_sha256_actual") != response_fp.get("dataset_sha256_actual"):
+            add_failure("data_version.dataset_sha256_actual inconsistent with fingerprints", "fingerprints")
+        if data_version.get("dataset_sha256_verified") is not True:
+            add_failure("data_version.dataset_sha256_verified must be true", "fingerprints")
+        if data_version.get("consumer_script_sha256") != response_fp.get("consumer_script_sha256"):
+            add_failure("data_version.consumer_script_sha256 inconsistent with fingerprints", "fingerprints")
+        if data_version.get("arspectwin_code_sha256") != response_fp.get("arspectwin_code_sha256"):
+            add_failure("data_version.arspectwin_code_sha256 inconsistent with fingerprints", "fingerprints")
+        if data_version.get("arspectwin_code_version") != response_fp.get("arspectwin_code_version"):
+            add_failure("data_version.arspectwin_code_version inconsistent with fingerprints", "fingerprints")
+        if data_version.get("config_fingerprint") != response_fp.get("config_fingerprint"):
+            add_failure("data_version.config_fingerprint inconsistent with fingerprints", "fingerprints")
+        if data_version.get("fingerprint_schema") != PHASE16C_FINGERPRINT_SCHEMA:
+            add_failure("data_version.fingerprint_schema must match fingerprint schema", "fingerprints")
+        if data_version.get("model_asset_version") != response_fp.get("model_asset_version"):
+            add_failure("data_version.model_asset_version inconsistent with fingerprints", "fingerprints")
+    provenance = spectrum_result.get("provenance")
+    if not isinstance(provenance, Mapping):
+        add_failure("provenance mapping with fingerprints required for fingerprinted v0.2 response", "fingerprints")
+    else:
+        if provenance.get("fingerprint_schema") != PHASE16C_FINGERPRINT_SCHEMA:
+            add_failure("provenance.fingerprint_schema must match fingerprint schema", "fingerprints")
+        for key in ("config_fingerprint", "dataset_sha256_actual", "consumer_script_sha256"):
+            if provenance.get(key) != response_fp.get(key):
+                add_failure(f"provenance.{key} inconsistent with fingerprints", "fingerprints")
+        if provenance.get("dataset_sha256_verified") is not True:
+            add_failure("provenance.dataset_sha256_verified must be true", "fingerprints")
+    if acceptance.get("fingerprints_present_ok") is not True:
+        add_failure("solver_acceptance.fingerprints_present_ok must be true", "fingerprints")
+    return info
+
+
 def validate_spectral_charge_state_consistency(
     request_payload: Mapping[str, Any],
     spectrum_result: Mapping[str, Any],
@@ -810,6 +1095,12 @@ def validate_spectral_charge_state_consistency(
         applicability_info = applicability_pack["applicability"]
         wavelength_range = applicability_pack["wavelength_range_nm"]
 
+    phase16c_info: dict[str, Any] = {"protocol_active": False, "eedf_protocol": {}, "fingerprints": {}}
+    if is_v02:
+        phase16c_info = _validate_phase16c_extensions(
+            request_payload, record, spectrum_result, add_failure
+        )
+
     # Constraint residual vs replaced-equation external source/sink (v0.2).
     constraint_info: dict[str, Any] = {}
     equilibrium_info: dict[str, Any] = {}
@@ -1211,5 +1502,8 @@ def validate_spectral_charge_state_consistency(
         "constraint_residuals": constraint_info,
         "equilibrium_residuals": equilibrium_info,
         "replaced_equilibrium_equations": replaced_info,
+        "phase16c_protocol_active": bool(phase16c_info.get("protocol_active")),
+        "eedf_protocol": phase16c_info.get("eedf_protocol", {}),
+        "fingerprints": phase16c_info.get("fingerprints", {}),
         "computed_acceptance_flags": computed_flags,
     }

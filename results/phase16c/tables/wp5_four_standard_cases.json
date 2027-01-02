@@ -1,0 +1,31 @@
+{
+  "n_cases": 4,
+  "n_passed": 4,
+  "n_failed": 0,
+  "all_ok": true,
+  "case_ids": [
+    "pure_ar_steady",
+    "ar_al_dcms_mode_b",
+    "ar_cu_dcms_mode_b",
+    "ar_al_hipims_trapezoid"
+  ],
+  "steady_cases_never_complete_period": true,
+  "hipims_complete_period_time_zone_pulse_ok": true,
+  "hipims_period_s": 0.001,
+  "hipims_n_records": 122,
+  "hipims_zone_weights": {
+    "IR": 0.25,
+    "bulk": 0.75
+  },
+  "hipims_top_spatial_line": {
+    "transition_id": "rad:contract:ArII:434p93",
+    "species": "ArII",
+    "wavelength_nm": 434.92857895810477,
+    "integrated_radiance_J_m2_sr": 1.0115873844385343e-05,
+    "time_averaged_radiance_W_m2_sr": 0.010115873844385342
+  },
+  "backend": "contract_test",
+  "physical_spectrum_public_standard_cases": false,
+  "elapsed_s": 9.462600500000917,
+  "standard_cases_dir": "results/phase16c/standard_cases"
+}

@@ -1,0 +1,40 @@
+{
+  "present": true,
+  "ok": true,
+  "scope": "local-only real Phase 16A handoff -> unified v0.2 adapter -> external ArSpecTwin physical spectrum (in-domain subset)",
+  "n_records": 4,
+  "selected_time_indices": [
+    1,
+    2
+  ],
+  "complete_period": false,
+  "periodicity_reasons": [
+    "selected_time_indices_not_full_grid:2_of_31"
+  ],
+  "pulse_integration_applicable": false,
+  "physical_spectrum": true,
+  "max_charge_neutrality_relative_error": 1.175046573083134e-15,
+  "max_constraint_relative_error": 1.3162667472187866e-13,
+  "eedf_protocol_records": 4,
+  "fingerprints_verified_records": 4,
+  "source_handoff_sha256": "50ada8cf1c26a8820202d4ddf064160db0fbf22b1bd451a90be3b7357fe98716",
+  "state_electron_temperature_eV_range": [
+    0.09118649478770387,
+    2.3303267778791064
+  ],
+  "top_spatial_line": {
+    "transition_id": "rad:ArI:T07->ArI:T02",
+    "species": "ArI",
+    "wavelength_nm": 811.7542274493547,
+    "integrated_radiance_J_m2_sr": 2.3841101915323502e-05,
+    "time_averaged_radiance_W_m2_sr": 0.715233057459705
+  },
+  "elapsed_s": 71.11850109999978,
+  "out_of_domain_rejection_evidence": true,
+  "full_period_external_physical_spectrum_status": "BLOCKED_OUT_OF_DECLARED_TE_DOMAIN",
+  "full_period_blocked_reason": "afterglow electron temperature minimum is below external model declared Te domain [1.0, 4.5] eV; full 31-point period rejected",
+  "local_artifact_dir": "data_local/phase16c/aline_handoff_in_domain",
+  "state_modified": false,
+  "arspec_repository_modified": false,
+  "bounded_note": "Real ArSpecTwin physical spectrum only for the explicitly selected in-domain subset; not a complete period, not pulse-integrated, not device/experimental validation. State/spectra stay local-only."
+}

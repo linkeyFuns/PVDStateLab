@@ -1,0 +1,43 @@
+{
+  "cases": {
+    "missing_metadata_transient": {
+      "complete_period": false,
+      "period_s": null,
+      "reasons": [
+        "periodicity_metadata_missing"
+      ],
+      "ok": true
+    },
+    "explicit_transient": {
+      "complete_period": false,
+      "ok": true
+    },
+    "periodic_not_converged": {
+      "complete_period": false,
+      "ok": true
+    },
+    "wrong_period_span": {
+      "complete_period": false,
+      "ok": true
+    },
+    "metadata_grid_mismatch": {
+      "complete_period": false,
+      "ok": true
+    },
+    "valid_complete_period": {
+      "complete_period": true,
+      "period_s": 0.0002,
+      "ok": true
+    },
+    "periodic_subset_not_complete": {
+      "complete_period": false,
+      "reasons": [
+        "selected_time_indices_not_full_grid:2_of_3"
+      ],
+      "ok": true
+    }
+  },
+  "pipeline_missing_metadata_not_complete": true,
+  "pipeline_valid_complete_period_applicable": true,
+  "pipeline_subset_downgraded": true
+}

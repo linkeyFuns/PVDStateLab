@@ -15,6 +15,7 @@ from pvdplasmatwin.interop import (
     build_arspec_cr_request,
     write_arspec_cr_request,
 )
+from pvdplasmatwin.periodicity import build_periodicity_metadata
 from pvdplasmatwin.spectral_pipeline import (
     SpectralPipelineError,
     _aggregate_spectra,
@@ -51,7 +52,17 @@ def _periodic_state() -> PlasmaState:
         gas_pressure_Pa=[[0.5, 0.6], [0.52, 0.62], [0.51, 0.61]],
         gas_temperature_K=[[300.0, 320.0], [310.0, 330.0], [305.0, 325.0]],
         applicability={"status": "synthetic_benchmark", "model_capability": {"device_validation_eligible": False}},
-        provenance={"test": "phase16b_spectral_pipeline"},
+        provenance={
+            "test": "phase16b_spectral_pipeline",
+            "periodicity": build_periodicity_metadata(
+                times,
+                is_periodic=True,
+                periodic_converged=True,
+                period_s=2.0e-4,
+                n_periods_iterated=3,
+                source="pytest_explicit_periodic_fixture",
+            ),
+        },
     )
 
 
@@ -451,29 +462,170 @@ def test_precomputed_backend_identity_strictness_and_validation_rejection(tmp_pa
         run_spectral_pipeline(state, backend="precomputed", backend_config={})
 
 
-def _write_dummy_consumer(directory: Path, *, name: str, template: Path | None, data: Path | None = None) -> Path:
+def _write_dummy_consumer(directory: Path, *, name: str, template: Path) -> Path:
+    """Write a test-only external consumer emulating real-like v0.2 fingerprints.
+
+    The dummy computes content/config fingerprints from its own script content,
+    the local ``dataset.json`` and the CLI options so the pipeline's external
+    fingerprint verification can be exercised without ArSpecTwin.
+    """
     script = directory / name
-    template_line = f"Path({str(template)!r})" if template is not None else "None"
+    code = r'''
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+def sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def sha_file(path: Path) -> str:
+    return sha_bytes(path.read_bytes())
+
+def canonical(value) -> str:
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+args = {}
+argv = sys.argv[1:]
+for index, item in enumerate(argv):
+    if item.startswith("--") and index + 1 < len(argv):
+        args[item[2:].replace("-", "_")] = argv[index + 1]
+out = Path(args["out"])
+counter = Path(__file__).with_name("invocations.txt")
+count = int(counter.read_text()) if counter.exists() else 0
+counter.write_text(str(count + 1))
+template_path = Path(__PIPELINE_TEMPLATE__)
+payload = json.loads(template_path.read_text(encoding="utf-8"))
+request = json.loads(Path(args["request"]).read_text(encoding="utf-8"))
+record_index = int(args["record_index"])
+request_eedf = request.get("eedf") if isinstance(request.get("eedf"), dict) else {}
+asset_root = Path(args["asset_root"])
+dataset_path = asset_root / "dataset.json"
+dataset_sha = sha_file(dataset_path)
+script_sha = sha_file(Path(__file__))
+ar_spec_version = "0.0.0-dummy-contract-test-only"
+ar_spec_sha = sha_bytes(b"dummy synthetic external consumer test arspectwin code placeholder")
+model_id = args["model_id"]
+model_asset_id = model_id + "_dummy_asset"
+model_asset_version = model_id + "_dummy_asset_v1"
+min_nm = float(args["min_nm"])
+max_nm = float(args["max_nm"])
+los_m = float(args["los_m"])
+target_tolerance = float(args["target_tolerance"])
+config_payload = {
+    "consumer_version": payload["consumer_version"],
+    "consumer_script_sha256": script_sha,
+    "arspectwin_code_version": ar_spec_version,
+    "arspectwin_code_sha256": ar_spec_sha,
+    "model_id": model_id,
+    "model_asset_id": model_asset_id,
+    "model_asset_version": model_asset_version,
+    "model_temperature_bounds_eV": None,
+    "dataset_sha256_declared": dataset_sha,
+    "dataset_sha256_actual": dataset_sha,
+    "temperature_policy": args["temperature_policy"],
+    "eedf_policy": args["eedf_policy"],
+    "min_nm": min_nm,
+    "max_nm": max_nm,
+    "los_m": los_m,
+    "target_tolerance": target_tolerance,
+    "wavelength_range_nm": [min_nm, max_nm],
+    "request_schema_version": request["schema_version"],
+}
+config_fingerprint = canonical(config_payload)
+fingerprints = {
+    "schema": "pvdplasmatwin_content_fingerprints_v1",
+    "consumer": "dummy_external_test_consumer",
+    "consumer_version": payload["consumer_version"],
+    "consumer_script_sha256": script_sha,
+    "arspectwin_code_version": ar_spec_version,
+    "arspectwin_code_sha256": ar_spec_sha,
+    "arspectwin_python_file_count": 0,
+    "arspectwin_provided_src_checked": False,
+    "arspectwin_provided_src_matches_active": None,
+    "model_id": model_id,
+    "model_asset_id": model_asset_id,
+    "model_asset_version": model_asset_version,
+    "model_temperature_bounds_eV": None,
+    "dataset_sha256_declared": dataset_sha,
+    "dataset_sha256_actual": dataset_sha,
+    "dataset_sha256_verified": True,
+    "dataset_file_relative_path": "dataset.json",
+    "dataset_file_bytes": dataset_path.stat().st_size,
+    "config_fingerprint": config_fingerprint,
+    "eedf_policy": args["eedf_policy"],
+}
+payload["model_id"] = model_id
+payload["dataset_sha256"] = dataset_sha
+payload["temperature_policy"] = args["temperature_policy"]
+payload["wavelength_range_nm"] = [min_nm, max_nm]
+payload["los_m"] = los_m
+payload["fingerprints"] = fingerprints
+payload["eedf_protocol"] = {
+    "request_protocol_version": request_eedf.get("protocol_version"),
+    "policy": args["eedf_policy"],
+    "representation": request_eedf.get("representation"),
+    "tabulated_eedf_available": bool(request_eedf.get("tabulated_eedf_available")),
+    "tabulated_eedf_consumed": False,
+    "electron_groups_available": bool(request_eedf.get("electron_groups_available")),
+    "electron_groups_model": request_eedf.get("electron_groups_model"),
+    "electron_groups_consumed": False,
+    "real_group_support_distinguished": True,
+    "mean_temperature_approximation_acknowledged": True,
+    "evaluation_basis": "dummy_external_test_consumer_mean_temperature",
+    "warnings": [
+        "dummy external test fixture: mean-temperature approximation; real EEDF/group support not consumed"
+    ],
+}
+data_version = dict(payload.get("data_version") or {})
+data_version.update(
+    {
+        "model_id": model_id,
+        "dataset_sha256": dataset_sha,
+        "temperature_policy": args["temperature_policy"],
+        "dataset_sha256_declared": dataset_sha,
+        "dataset_sha256_actual": dataset_sha,
+        "dataset_sha256_verified": True,
+        "consumer_script_sha256": script_sha,
+        "arspectwin_code_version": ar_spec_version,
+        "arspectwin_code_sha256": ar_spec_sha,
+        "config_fingerprint": config_fingerprint,
+        "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+        "model_asset_version": model_asset_version,
+    }
+)
+payload["data_version"] = data_version
+applicability = dict(payload.get("applicability") or {})
+applicability.update(
+    {
+        "model_id": model_id,
+        "dataset_sha256": dataset_sha,
+        "temperature_policy": args["temperature_policy"],
+        "wavelength_range_nm": [min_nm, max_nm],
+        "los_m": los_m,
+    }
+)
+payload["applicability"] = applicability
+provenance = dict(payload.get("provenance") or {})
+provenance.update(
+    {
+        "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+        "config_fingerprint": config_fingerprint,
+        "dataset_sha256_actual": dataset_sha,
+        "dataset_sha256_verified": True,
+        "consumer_script_sha256": script_sha,
+    }
+)
+payload["provenance"] = provenance
+acceptance = dict(payload.get("solver_acceptance") or {})
+acceptance.update({"eedf_policy_explicit_ok": True, "fingerprints_present_ok": True})
+payload["solver_acceptance"] = acceptance
+out.write_text(json.dumps(payload), encoding="utf-8")
+'''
     script.write_text(
-        "\n".join(
-            [
-                "import json",
-                "from pathlib import Path",
-                "import sys",
-                "out = None",
-                "for i, arg in enumerate(sys.argv):",
-                "    if arg == '--out' and i + 1 < len(sys.argv):",
-                "        out = Path(sys.argv[i + 1])",
-                "assert out is not None",
-                "counter = Path(__file__).with_name('invocations.txt')",
-                "count = int(counter.read_text()) if counter.exists() else 0",
-                "counter.write_text(str(count + 1))",
-                f"template_path = {template_line}",
-                "payload = json.loads(template_path.read_text()) if template_path is not None else {}",
-                "out.write_text(json.dumps(payload))",
-                "",
-            ]
-        ),
+        code.replace("__PIPELINE_TEMPLATE__", repr(str(template))),
         encoding="utf-8",
     )
     return script
@@ -501,13 +653,16 @@ def test_external_consumer_backend_cache_and_failure_handling(tmp_path: Path):
     response["applicability"]["warnings"] = [
         "validity domain not declared by synthetic external test fixture"
     ]
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    (assets / "dataset.json").write_text('{"dummy_dataset": "external-test-v1"}\n', encoding="utf-8")
     template = tmp_path / "template.json"
     template.write_text(json.dumps(response), encoding="utf-8")
     script = _write_dummy_consumer(tmp_path, name="dummy_consumer.py", template=template)
     cache_dir = tmp_path / "cache"
     options = {
         "python_executable": sys.executable,
-        "asset_root": str(tmp_path),
+        "asset_root": str(assets),
         "consumer_script": str(script),
         "model_id": response["model_id"],
         "temperature_policy": response["temperature_policy"],
@@ -515,6 +670,7 @@ def test_external_consumer_backend_cache_and_failure_handling(tmp_path: Path):
         "max_nm": 900.0,
         "los_m": 0.05,
         "target_tolerance": 1.0e-8,
+        "eedf_policy": "auto_strict",
         "timeout_s": 60.0,
         "cache_dir": str(cache_dir),
     }
@@ -589,6 +745,7 @@ def test_external_consumer_backend_cache_and_failure_handling(tmp_path: Path):
     # Changing the external asset root produces a distinct cache entry/provenance key.
     other_assets = tmp_path / "other_assets"
     other_assets.mkdir()
+    (other_assets / "dataset.json").write_text('{"dummy_dataset": "external-test-v2"}\n', encoding="utf-8")
     fourth = run_spectral_pipeline(
         state,
         backend="external_consumer",
@@ -617,3 +774,86 @@ def test_external_consumer_backend_cache_and_failure_handling(tmp_path: Path):
         )
     assert not list((failure_cache / "spectral_consumer_cache").glob("*.tmp"))
     assert not list((failure_cache / "spectral_consumer_cache").glob("*.json"))
+
+
+def test_external_consumer_cache_invalidates_on_dataset_script_and_config(tmp_path: Path):
+    state = _periodic_state()
+    contract_dir = tmp_path / "contract"
+    run_spectral_pipeline(
+        state,
+        backend="contract_test",
+        request_id="req-external-invalidation",
+        created_utc="2027-01-02T00:00:00Z",
+        time_indices=[0],
+        zone_ids=["IR"],
+        output_dir=contract_dir,
+    )
+    response = json.loads((contract_dir / "records" / "record_0000_IR.json").read_text(encoding="utf-8"))
+    response.pop("contract_test_backend", None)
+    response.pop("physical_spectrum", None)
+    response["consumer"] = "dummy_external_test_consumer"
+    response["consumer_note"] = "Synthetic test fixture emulating external consumer output (not physical)."
+    response["applicability"]["contract_test_backend"] = False
+    response["applicability"]["physical_spectrum"] = True
+    response["applicability"]["warnings"] = [
+        "validity domain not declared by synthetic external test fixture"
+    ]
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    dataset = assets / "dataset.json"
+    dataset.write_text('{"dummy_dataset": "invalidation-v1"}\n', encoding="utf-8")
+    template = tmp_path / "template.json"
+    template.write_text(json.dumps(response), encoding="utf-8")
+    script = _write_dummy_consumer(tmp_path, name="dummy_consumer.py", template=template)
+    cache_dir = tmp_path / "cache"
+    options = {
+        "python_executable": sys.executable,
+        "asset_root": str(assets),
+        "consumer_script": str(script),
+        "model_id": response["model_id"],
+        "temperature_policy": response["temperature_policy"],
+        "min_nm": 300.0,
+        "max_nm": 900.0,
+        "los_m": 0.05,
+        "target_tolerance": 1.0e-8,
+        "eedf_policy": "auto_strict",
+        "timeout_s": 60.0,
+        "cache_dir": str(cache_dir),
+    }
+
+    def run_once(**overrides):
+        return run_spectral_pipeline(
+            state,
+            backend="external_consumer",
+            backend_config={**options, **overrides},
+            request_id="req-external-invalidation",
+            created_utc="2027-01-02T00:00:00Z",
+            time_indices=[0],
+            zone_ids=["IR"],
+            include_transitions=False,
+        )
+
+    first = run_once()
+    assert first["validation"]["all_records_ok"] is True
+    assert (tmp_path / "invocations.txt").read_text(encoding="utf-8") == "1"
+    second = run_once()
+    assert second["validation"]["all_records_ok"] is True
+    assert (tmp_path / "invocations.txt").read_text(encoding="utf-8") == "1"
+
+    # Same path, changed dataset content -> actual content hash changes -> stale cache not reused.
+    dataset.write_text('{"dummy_dataset": "invalidation-v2"}\n', encoding="utf-8")
+    third = run_once()
+    assert third["validation"]["all_records_ok"] is True
+    assert (tmp_path / "invocations.txt").read_text(encoding="utf-8") == "2"
+
+    # Changed consumer script content -> script/config fingerprint changes -> rerun.
+    script.write_text(script.read_text(encoding="utf-8") + "\n# content change\n", encoding="utf-8")
+    fourth = run_once()
+    assert fourth["validation"]["all_records_ok"] is True
+    assert (tmp_path / "invocations.txt").read_text(encoding="utf-8") == "3"
+
+    # Changed config option -> config fingerprint/request changes -> rerun.
+    fifth = run_once(min_nm=350.0)
+    assert fifth["validation"]["all_records_ok"] is True
+    assert (tmp_path / "invocations.txt").read_text(encoding="utf-8") == "4"
+    assert len(list((cache_dir / "spectral_consumer_cache").glob("*.json"))) == 4

@@ -1,0 +1,25 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_cu_dcms_mode_b_example",
+  "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+  "model": "ar_metal_dcms",
+  "task": "steady",
+  "device_config": "device_standard_dcms_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Cu",
+    "ar_rate_manifest": null,
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": false
+  },
+  "parameters": {
+    "mode": "B",
+    "voltage_V": -350.0,
+    "current_A": 2.0,
+    "efficiency": 0.7,
+    "state_id": "phase6-ar-cu-dcms-config"
+  },
+  "export": {},
+  "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+}

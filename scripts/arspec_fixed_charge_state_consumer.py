@@ -33,6 +33,13 @@ REQUEST_SCHEMA = "arspec_cr_request"
 SUPPORTED_REQUEST_VERSIONS = ("0.1.0", "0.2.0")
 RESPONSE_SCHEMA = "arspec_fixed_charge_state_spectrum"
 CONSUMER_VERSION = "0.2.0"
+FINGERPRINT_SCHEMA = "pvdplasmatwin_content_fingerprints_v1"
+EEDF_POLICIES = (
+    "auto_strict",
+    "acknowledged_mean_temperature_approximation",
+    "require_tabulated_eedf",
+    "require_two_group_effective",
+)
 EXACT_ION_CHARGES = {"Al+": 1, "Cu+": 1, "Ar+": 1}
 
 
@@ -44,6 +51,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--model-id", default="crv13_mcelroy45_r494_integrated_research_candidate")
     parser.add_argument("--record-index", type=int, default=0)
     parser.add_argument("--temperature-policy", default="continuous_upsilon_logte_v1")
+    parser.add_argument("--eedf-policy", default="auto_strict", choices=list(EEDF_POLICIES))
     parser.add_argument("--min-nm", type=float, default=300.0)
     parser.add_argument("--max-nm", type=float, default=900.0)
     parser.add_argument("--los-m", type=float, default=0.05)
@@ -82,6 +90,271 @@ def _request_content_sha256(payload: dict[str, Any]) -> str:
     canonical = {key: value for key, value in payload.items() if key != "request_content_sha256"}
     text = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+
+
+def _sha256_file(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _canonical_sha256(payload: Any) -> str:
+    text = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _python_tree_sha256(package_dir: Path) -> tuple[str | None, int]:
+    digest = hashlib.sha256()
+    files = sorted(package_dir.rglob("*.py"), key=lambda item: item.relative_to(package_dir).as_posix())
+    for item in files:
+        rel = item.relative_to(package_dir).as_posix()
+        digest.update(rel.encode("utf-8"))
+        digest.update(b"\x00")
+        digest.update(str(_sha256_file(item)).encode("ascii"))
+        digest.update(b"\n")
+    return (digest.hexdigest() if files else None, len(files))
+
+
+def _arspectwin_code_fingerprint(arspectwin_src: Path | None) -> dict[str, Any]:
+    import arspectwin
+
+    package_file = Path(arspectwin.__file__).resolve()
+    package_dir = package_file.parent
+    project_root = package_dir.parents[1] if package_dir.parent.name == "src" else package_dir.parent
+    version = getattr(arspectwin, "__version__", None)
+    if not version:
+        pyproject = project_root / "pyproject.toml"
+        if pyproject.is_file():
+            import re
+
+            match = re.search(
+                r'(?m)^\s*version\s*=\s*["\']([^"\']+)["\']',
+                pyproject.read_text(encoding="utf-8"),
+            )
+            if match:
+                version = match.group(1)
+    code_sha, file_count = _python_tree_sha256(package_dir)
+    provided_checked = False
+    provided_matches: bool | None = None
+    if arspectwin_src is not None:
+        candidate = Path(arspectwin_src)
+        candidate_package: Path | None = None
+        if candidate.is_dir():
+            for option in (candidate / "arspectwin", candidate / "src" / "arspectwin", candidate):
+                if option.is_dir() and any(option.glob("*.py")):
+                    candidate_package = option
+                    break
+        if candidate_package is not None:
+            provided_checked = True
+            provided_sha, _ = _python_tree_sha256(candidate_package)
+            provided_matches = bool(provided_sha is not None and provided_sha == code_sha)
+    return {
+        "version": str(version) if version else None,
+        "code_sha256": code_sha,
+        "python_file_count": file_count,
+        "provided_src_checked": provided_checked,
+        "provided_src_matches_active": provided_matches,
+    }
+
+
+def _validate_and_resolve_eedf_protocol(
+    request: dict[str, Any],
+    record: dict[str, Any],
+    policy: str,
+) -> dict[str, Any]:
+    """Strictly validate EEDF/groups request fields and resolve no-silent-ignore policy."""
+    eedf = request.get("eedf")
+    if not isinstance(eedf, dict):
+        raise SystemExit("request eedf must be a mapping")
+    protocol_active = eedf.get("protocol_version") == "phase16c_v1"
+    groups_available = False
+    tabulated_available = bool(eedf.get("available"))
+    model = None
+    if not protocol_active:
+        if isinstance(record.get("electron_groups"), dict):
+            raise SystemExit(
+                "record declares electron_groups without eedf.protocol_version='phase16c_v1'"
+            )
+        if policy == "require_tabulated_eedf" and not tabulated_available:
+            raise SystemExit("request has no tabulated EEDF but eedf policy require_tabulated_eedf was selected")
+        if policy == "require_two_group_effective":
+            raise SystemExit(
+                "legacy request has no two-group electron protocol but require_two_group_effective was selected"
+            )
+        if policy == "auto_strict" and tabulated_available:
+            # Preserve historical v0.2 request compatibility while explicitly
+            # recording that the tabulated distribution was not consumed.
+            warning = (
+                "legacy request without phase16c_v1 EEDF protocol: tabulated EEDF was not consumed; "
+                "single-temperature model evaluation is an explicit mean-temperature approximation"
+            )
+        else:
+            warning = "legacy request without phase16c_v1 EEDF protocol; scalar mean-temperature distribution assumed"
+        return {
+            "protocol_active": False,
+            "representation": "legacy_unclassified",
+            "tabulated_eedf_available": tabulated_available,
+            "electron_groups_available": False,
+            "electron_groups_model": None,
+            "policy": policy,
+            "warnings": [warning],
+            "explicit_approximation_acknowledged": True,
+        }
+    representation = eedf.get("representation")
+    allowed = (
+        "tabulated_eedf",
+        "two_group_effective",
+        "scalar_mean_temperature_only",
+        "tabulated_eedf_plus_two_group_effective",
+    )
+    if representation not in allowed:
+        raise SystemExit(f"eedf.representation invalid: {representation!r}")
+    if eedf.get("tabulated_eedf_available") is not tabulated_available or eedf.get(
+        "tabulated_eedf_real_support"
+    ) is not tabulated_available:
+        raise SystemExit("eedf tabulated support flags inconsistent")
+    groups_available = eedf.get("electron_groups_available") is True
+    if eedf.get("electron_groups_available") not in (True, False):
+        raise SystemExit("eedf.electron_groups_available must be boolean")
+    if eedf.get("electron_groups_real_support") is not groups_available:
+        raise SystemExit("eedf.electron_groups_real_support must match availability")
+    expected_representation = (
+        "tabulated_eedf_plus_two_group_effective"
+        if tabulated_available and groups_available
+        else "tabulated_eedf"
+        if tabulated_available
+        else "two_group_effective"
+        if groups_available
+        else "scalar_mean_temperature_only"
+    )
+    if representation != expected_representation:
+        raise SystemExit(
+            f"eedf.representation={representation!r} inconsistent with support flags; expected {expected_representation!r}"
+        )
+    if eedf.get("single_temperature_consumers_must_not_silently_ignore_groups") is not True:
+        raise SystemExit("request must forbid silent electron-group ignoring")
+    if eedf.get("single_temperature_consumers_must_record_approximation") is not True:
+        raise SystemExit("request must require explicit mean-temperature approximation recording")
+    if eedf.get("single_temperature_approx_is_real_eedf_support") is not False:
+        raise SystemExit("single-temperature approximation must not be marked as real EEDF support")
+    if eedf.get("scalar_mean_electron_temperature_available") is not True:
+        raise SystemExit("scalar mean electron temperature must be available")
+    record_eedf = record.get("eedf")
+    if not isinstance(record_eedf, dict):
+        raise SystemExit("record eedf summary missing")
+    for key, expected in (
+        ("protocol_version", "phase16c_v1"),
+        ("representation", representation),
+        ("tabulated_eedf_available", tabulated_available),
+        ("electron_groups_available", groups_available),
+        ("scalar_mean_temperature_available", True),
+    ):
+        if record_eedf.get(key) != expected:
+            raise SystemExit(f"record eedf.{key} inconsistent with top-level eedf")
+    if record_eedf.get("available") is not tabulated_available:
+        raise SystemExit("record eedf.available inconsistent with top-level eedf")
+    record_groups = record.get("electron_groups")
+    if not isinstance(record_groups, dict):
+        raise SystemExit("record electron_groups mapping missing in phase16c_v1 request")
+    if groups_available:
+        top_groups = eedf.get("electron_groups")
+        if not isinstance(top_groups, dict) or top_groups.get("available") is not True:
+            raise SystemExit("top-level eedf.electron_groups declaration missing")
+        if record_groups.get("available") is not True:
+            raise SystemExit("record electron_groups.available must be true")
+        model = record_groups.get("model")
+        if model != top_groups.get("model") or model != "two_group_effective":
+            raise SystemExit("electron_groups.model inconsistent")
+        if record_groups.get("real_group_support") is not True or record_groups.get("is_single_mean_temperature") is not False:
+            raise SystemExit("electron_groups support flags inconsistent")
+        if record_eedf.get("electron_groups_model") != model:
+            raise SystemExit("record eedf.electron_groups_model inconsistent")
+        ne = float(record["electron_density_m3"])
+        te = float(record["electron_temperature_eV"])
+        vals = {}
+        for key in ("hot_density_m3", "cold_density_m3", "hot_temperature_eV", "cold_temperature_eV"):
+            if key not in record_groups:
+                raise SystemExit(f"record electron_groups missing {key}")
+            value = float(record_groups[key])
+            if not math.isfinite(value) or value < 0.0:
+                raise SystemExit(f"record electron_groups.{key} must be finite >= 0")
+            vals[key] = value
+        if (vals["hot_density_m3"] > 0.0 and vals["hot_temperature_eV"] <= 0.0) or (
+            vals["cold_density_m3"] > 0.0 and vals["cold_temperature_eV"] <= 0.0
+        ):
+            raise SystemExit("electron group temperature must be > 0 where group density > 0")
+        if abs(vals["hot_density_m3"] + vals["cold_density_m3"] - ne) > 1.0e-6 * max(ne, 1.0e-30):
+            raise SystemExit("electron_groups densities do not close to electron_density_m3")
+        weighted = (
+            vals["hot_density_m3"] * vals["hot_temperature_eV"]
+            + vals["cold_density_m3"] * vals["cold_temperature_eV"]
+        ) / max(ne, 1.0e-30)
+        if abs(weighted - te) > 1.0e-6 * max(te, 1.0e-30):
+            raise SystemExit("electron_groups density-weighted temperature does not close to electron_temperature_eV")
+        if record_groups.get("closure_ok") is not True:
+            raise SystemExit("electron_groups.closure_ok must be true")
+        if "hot_energy_density_J_m3" in record_groups or "cold_energy_density_J_m3" in record_groups:
+            if "hot_energy_density_J_m3" not in record_groups or "cold_energy_density_J_m3" not in record_groups:
+                raise SystemExit("electron_groups must provide both energy densities or neither")
+            expected_hot = 1.5 * 1.602176634e-19 * vals["hot_density_m3"] * vals["hot_temperature_eV"]
+            expected_cold = 1.5 * 1.602176634e-19 * vals["cold_density_m3"] * vals["cold_temperature_eV"]
+            if abs(float(record_groups["hot_energy_density_J_m3"]) - expected_hot) > 1.0e-6 * max(expected_hot, 1.0e-30):
+                raise SystemExit("hot_energy_density_J_m3 inconsistent with group density/temperature")
+            if abs(float(record_groups["cold_energy_density_J_m3"]) - expected_cold) > 1.0e-6 * max(expected_cold, 1.0e-30):
+                raise SystemExit("cold_energy_density_J_m3 inconsistent with group density/temperature")
+    else:
+        if record_groups.get("available") is not False:
+            raise SystemExit("record electron_groups must be unavailable when top-level groups unavailable")
+        if record_eedf.get("electron_groups_model") is not None:
+            raise SystemExit("record eedf.electron_groups_model must be null when groups unavailable")
+
+    if policy == "require_tabulated_eedf":
+        raise SystemExit(
+            "this fixed-charge-state ArSpecTwin consumer evaluates its CR model through a single-temperature "
+            "policy and does not consume tabulated EEDF samples; refusing to silently ignore or pretend support"
+        )
+    if policy == "require_two_group_effective":
+        if not groups_available:
+            raise SystemExit("request has no two-group electron data but require_two_group_effective selected")
+        raise SystemExit(
+            "this ArSpecTwin CR matrix evaluator consumes one electron temperature and cannot evaluate a "
+            "two-group distribution; refusing silent collapse to mean temperature"
+        )
+    warnings: list[str] = []
+    if groups_available or tabulated_available:
+        if policy == "auto_strict":
+            raise SystemExit(
+                "request provides real two-group/tabulated electron support; auto_strict refuses silent "
+                "single-temperature use. Pass --eedf-policy acknowledged_mean_temperature_approximation "
+                "to explicitly record the approximation, or require_two_group_effective/require_tabulated_eedf "
+                "to reject unsupported consumption."
+            )
+        warnings.append(
+            "real electron distribution support present (tabulated_eedf_available="
+            f"{tabulated_available}, electron_groups_available={groups_available}) but this consumer evaluates "
+            "a single Maxwellian via temperature_policy; result is an explicitly acknowledged mean-temperature "
+            "approximation, not consumption of the full EEDF/groups"
+        )
+    explicit = bool(
+        policy == "acknowledged_mean_temperature_approximation"
+        or (not groups_available and not tabulated_available)
+    )
+    return {
+        "protocol_active": True,
+        "representation": representation,
+        "tabulated_eedf_available": tabulated_available,
+        "electron_groups_available": groups_available,
+        "electron_groups_model": model,
+        "policy": policy,
+        "warnings": warnings,
+        "explicit_approximation_acknowledged": explicit,
+    }
 
 
 def _ion_charge(species_id: str) -> int:
@@ -242,6 +515,19 @@ def main() -> int:
     declared_hash, background_densities, background_charge, _ = _validate_request_identity_and_ledger(
         request, record, request_version
     )
+    if request_version == "0.2.0":
+        eedf_context = _validate_and_resolve_eedf_protocol(request, record, args.eedf_policy)
+    else:
+        eedf_context = {
+            "protocol_active": False,
+            "representation": "legacy_v0_1_request",
+            "tabulated_eedf_available": False,
+            "electron_groups_available": False,
+            "electron_groups_model": None,
+            "policy": args.eedf_policy,
+            "warnings": ["legacy v0.1 request has no phase16c_v1 EEDF protocol"],
+            "explicit_approximation_acknowledged": True,
+        }
     background_species = [
         {
             "species_id": species_id,
@@ -266,6 +552,124 @@ def main() -> int:
     dataset = model.dataset
     dataset_sha = str(model.entry.get("dataset_sha256"))
     model_id_out = str(model.entry.get("model_id", args.model_id))
+    asset_root = Path(args.asset_root)
+    dataset_file: Path | None = None
+    for candidate in (
+        asset_root / model_id_out / "dataset.json",
+        asset_root / str(args.model_id) / "dataset.json",
+        asset_root / "dataset.json",
+    ):
+        if candidate.is_file():
+            dataset_file = candidate
+            break
+    if dataset_file is None:
+        raise SystemExit(
+            "dataset.json not found under asset_root for model; cannot verify actual data content hash"
+        )
+    dataset_sha_actual = _sha256_file(dataset_file)
+    if not dataset_sha_actual or not dataset_sha or len(dataset_sha) != 64:
+        raise SystemExit("dataset_sha256 missing/invalid; cannot verify actual dataset content hash")
+    if dataset_sha_actual != dataset_sha:
+        raise SystemExit(
+            "dataset content hash mismatch: declared dataset_sha256="
+            f"{dataset_sha} actual={dataset_sha_actual}"
+        )
+    try:
+        dataset_rel_path = dataset_file.resolve().relative_to(asset_root.resolve()).as_posix()
+    except ValueError:
+        dataset_rel_path = dataset_file.name
+    dataset_file_bytes = int(dataset_file.stat().st_size)
+    arspec_fp = _arspectwin_code_fingerprint(args.arspectwin_src)
+    if arspec_fp.get("provided_src_checked") and arspec_fp.get("provided_src_matches_active") is False:
+        raise SystemExit(
+            "--arspectwin-src does not match the active imported arspectwin package code fingerprint"
+        )
+    model_asset_version_raw = (
+        model.entry.get("version_label")
+        or model.entry.get("asset_id")
+        or model.entry.get("model_id")
+        or model_id_out
+    )
+    model_asset_version = str(model_asset_version_raw)
+    model_asset_id = (
+        None if model.entry.get("asset_id") is None else str(model.entry.get("asset_id"))
+    )
+    raw_temp_bounds = model.entry.get("temperature_bounds_eV")
+    model_temp_bounds: list[float] | None = None
+    if isinstance(raw_temp_bounds, (list, tuple)) and len(raw_temp_bounds) == 2:
+        try:
+            lo_bound = float(raw_temp_bounds[0])
+            hi_bound = float(raw_temp_bounds[1])
+            if math.isfinite(lo_bound) and math.isfinite(hi_bound) and 0.0 < lo_bound < hi_bound:
+                model_temp_bounds = [lo_bound, hi_bound]
+        except (TypeError, ValueError):
+            model_temp_bounds = None
+    validity_domain: dict[str, Any] | None = None
+    domain_status = "not_declared_by_spectral_dataset"
+    domain_ok = True
+    domain_warnings: list[str] = []
+    if model_temp_bounds is not None:
+        validity_domain = {"electron_temperature_eV": list(model_temp_bounds)}
+        if model_temp_bounds[0] <= te_eV <= model_temp_bounds[1]:
+            domain_status = "within_declared_validity_domain"
+        else:
+            domain_status = "outside_declared_validity_domain"
+            domain_ok = False
+            domain_warnings.append(
+                f"input electron_temperature_eV={te_eV:.6e} is outside model dataset temperature bounds "
+                f"[{model_temp_bounds[0]:.6e}, {model_temp_bounds[1]:.6e}]"
+            )
+    else:
+        domain_warnings.append(
+            "spectral validity domain is not declared by the local ArSpecTwin dataset/model; "
+            "this response is a simulation assumption only and does not assert experimental validation"
+        )
+    consumer_script_sha = _sha256_file(Path(__file__).resolve())
+    if not consumer_script_sha:
+        raise SystemExit("unable to compute consumer script content hash")
+    consumer_config_fingerprint_payload = {
+        "consumer_version": CONSUMER_VERSION,
+        "consumer_script_sha256": consumer_script_sha,
+        "arspectwin_code_version": arspec_fp.get("version"),
+        "arspectwin_code_sha256": arspec_fp.get("code_sha256"),
+        "model_id": model_id_out,
+        "model_asset_id": model_asset_id,
+        "model_asset_version": model_asset_version,
+        "model_temperature_bounds_eV": model_temp_bounds,
+        "dataset_sha256_declared": dataset_sha,
+        "dataset_sha256_actual": dataset_sha_actual,
+        "temperature_policy": args.temperature_policy,
+        "eedf_policy": args.eedf_policy,
+        "min_nm": float(args.min_nm),
+        "max_nm": float(args.max_nm),
+        "los_m": float(args.los_m),
+        "target_tolerance": float(args.target_tolerance),
+        "wavelength_range_nm": [float(args.min_nm), float(args.max_nm)],
+        "request_schema_version": request_version,
+    }
+    config_fingerprint = _canonical_sha256(consumer_config_fingerprint_payload)
+    fingerprints = {
+        "schema": FINGERPRINT_SCHEMA,
+        "consumer": "pvd_fixed_charge_state_read_only_reader",
+        "consumer_version": CONSUMER_VERSION,
+        "consumer_script_sha256": consumer_script_sha,
+        "arspectwin_code_version": arspec_fp.get("version"),
+        "arspectwin_code_sha256": arspec_fp.get("code_sha256"),
+        "arspectwin_python_file_count": int(arspec_fp.get("python_file_count") or 0),
+        "arspectwin_provided_src_checked": bool(arspec_fp.get("provided_src_checked")),
+        "arspectwin_provided_src_matches_active": arspec_fp.get("provided_src_matches_active"),
+        "model_id": model_id_out,
+        "model_asset_id": model_asset_id,
+        "model_asset_version": model_asset_version,
+        "model_temperature_bounds_eV": model_temp_bounds,
+        "dataset_sha256_declared": dataset_sha,
+        "dataset_sha256_actual": dataset_sha_actual,
+        "dataset_sha256_verified": True,
+        "dataset_file_relative_path": dataset_rel_path,
+        "dataset_file_bytes": dataset_file_bytes,
+        "config_fingerprint": config_fingerprint,
+        "eedf_policy": args.eedf_policy,
+    }
     state_ids, matrices, _eval_diag, _evaluations = component_matrices(
         dataset,
         te_eV,
@@ -455,17 +859,51 @@ def main() -> int:
         "all_imposed_targets_exact": bool(targets_exact),
     }
     if response_version == "0.2.0":
+        eedf_protocol_response = {
+            "request_protocol_version": (
+                "phase16c_v1" if eedf_context.get("protocol_active") else None
+            ),
+            "policy": args.eedf_policy,
+            "representation": eedf_context.get("representation"),
+            "tabulated_eedf_available": bool(eedf_context.get("tabulated_eedf_available")),
+            "tabulated_eedf_consumed": False,
+            "electron_groups_available": bool(eedf_context.get("electron_groups_available")),
+            "electron_groups_model": eedf_context.get("electron_groups_model"),
+            "electron_groups_consumed": False,
+            "real_group_support_distinguished": True,
+            "mean_temperature_approximation_acknowledged": bool(
+                eedf_context.get("explicit_approximation_acknowledged")
+            ),
+            "evaluation_basis": (
+                "single_electron_temperature_cr_matrix_via_temperature_policy"
+                if not (
+                    eedf_context.get("tabulated_eedf_available")
+                    or eedf_context.get("electron_groups_available")
+                )
+                else "single_electron_temperature_cr_matrix_explicit_mean_temperature_approximation_not_full_distribution"
+            ),
+            "warnings": list(eedf_context.get("warnings") or []),
+        }
         acceptance.update(
             {
                 "request_identity_ok": True,
-                "data_version_ok": True,
-                "applicability_domain_ok": True,
+                "data_version_ok": bool(
+                    fingerprints["dataset_sha256_verified"]
+                    and fingerprints["consumer_script_sha256"]
+                    and fingerprints["arspectwin_code_sha256"]
+                    and fingerprints["config_fingerprint"]
+                ),
+                "applicability_domain_ok": bool(domain_ok),
+                "eedf_policy_explicit_ok": True,
+                "fingerprints_present_ok": True,
                 "charge_ledger_complete_ok": bool(complete_ledger_ok),
                 "constraint_residual_ok": bool(constraint_residual_ok),
                 "equilibrium_rows_residual_ok": bool(residual_ok),
                 "replaced_row_source_sink_distinguished_ok": True,
             }
         )
+    else:
+        eedf_protocol_response = None
 
     result: dict[str, Any] = {
         "schema": RESPONSE_SCHEMA,
@@ -543,9 +981,20 @@ def main() -> int:
                 "data_version": {
                     "model_id": model_id_out,
                     "dataset_sha256": dataset_sha,
+                    "dataset_sha256_declared": dataset_sha,
+                    "dataset_sha256_actual": dataset_sha_actual,
+                    "dataset_sha256_verified": True,
                     "temperature_policy": args.temperature_policy,
                     "consumer_version": CONSUMER_VERSION,
                     "request_schema_version": request_version,
+                    "model_id_asset": model_asset_id,
+                    "model_asset_version": model_asset_version,
+                    "model_temperature_bounds_eV": model_temp_bounds,
+                    "consumer_script_sha256": consumer_script_sha,
+                    "arspectwin_code_version": arspec_fp.get("version"),
+                    "arspectwin_code_sha256": arspec_fp.get("code_sha256"),
+                    "config_fingerprint": config_fingerprint,
+                    "fingerprint_schema": FINGERPRINT_SCHEMA,
                 },
                 "applicability": {
                     "model_id": model_id_out,
@@ -553,14 +1002,12 @@ def main() -> int:
                     "temperature_policy": args.temperature_policy,
                     "wavelength_range_nm": [float(args.min_nm), float(args.max_nm)],
                     "los_m": float(args.los_m),
-                    "validity_domain": None,
-                    "domain_status": "not_declared_by_spectral_dataset",
+                    "validity_domain": validity_domain,
+                    "domain_status": domain_status,
+                    "model_temperature_bounds_eV": model_temp_bounds,
                     "simulation_assumption_only": True,
                     "experimental_validation": False,
-                    "warnings": [
-                        "spectral validity domain is not declared by the local ArSpecTwin dataset/model; "
-                        "this response is a simulation assumption only and does not assert experimental validation"
-                    ],
+                    "warnings": domain_warnings,
                 },
                 "constraint_residuals": {
                     "by_species_m3": constraint_residuals_by_species,
@@ -585,6 +1032,23 @@ def main() -> int:
                         "balance rows only; replaced constraint rows are excluded."
                     ),
                 },
+                "provenance": {
+                    "fingerprint_schema": FINGERPRINT_SCHEMA,
+                    "consumer_script_sha256": consumer_script_sha,
+                    "arspectwin_code_version": arspec_fp.get("version"),
+                    "arspectwin_code_sha256": arspec_fp.get("code_sha256"),
+                    "model_asset_id": model_asset_id,
+                    "model_asset_version": model_asset_version,
+                    "model_temperature_bounds_eV": model_temp_bounds,
+                    "dataset_sha256_declared": dataset_sha,
+                    "dataset_sha256_actual": dataset_sha_actual,
+                    "dataset_sha256_verified": True,
+                    "dataset_file_relative_path": dataset_rel_path,
+                    "config_fingerprint": config_fingerprint,
+                    "request_content_sha256": declared_hash,
+                    "simulation_assumption_only": True,
+                    "experimental_validation": False,
+                },
                 "replaced_equilibrium_equations": {
                     "replaced_rows_by_species": {species: int(row) for species, row in constraint_rows.items()},
                     "replaced_row_balance_residual_Ap_m3_s": removed_row_balance_residual,
@@ -597,6 +1061,8 @@ def main() -> int:
                         "balance residual A p and is not a constraint residual (population total minus target)."
                     ),
                 },
+                "eedf_protocol": eedf_protocol_response,
+                "fingerprints": fingerprints,
                 "charge_ledger_m3": {
                     "ion_densities_m3": ledger_ion_densities,
                     "ion_charge_densities_m3": ledger_ion_charge_densities,

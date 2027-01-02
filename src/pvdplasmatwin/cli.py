@@ -56,6 +56,11 @@ from pvdplasmatwin.spectral_pipeline import (
     SpectralPipelineError,
     run_spectral_pipeline,
 )
+from pvdplasmatwin.standard_cases import (
+    STANDARD_CASES,
+    run_aline_handoff_spectral,
+    run_standard_cases,
+)
 from pvdplasmatwin.workflows import (
     load_condition_config,
     load_device_config,
@@ -156,7 +161,7 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 0-6 complete; Phase 7-16B software/model scope delivered (synthetic/protocol and module-level local benchmarks); device-level physical validation blocked",
+        "phase": "Phase 0-6 complete; Phase 7-16C software/model/platform scope delivered (synthetic/protocol, standard cases and module-level local benchmarks); device-level physical validation blocked",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "phase2_metal_species": ["Al", "Al+", "Cu", "Cu+"],
@@ -178,6 +183,15 @@ def cmd_info(args: argparse.Namespace) -> int:
             "batch_orchestration_cache_resume",
         ],
         "phase16b_status": "numerical/software scope with synthetic contract-test spectra and explicitly domain-limited local real pipeline cases; device validation BLOCKED",
+        "phase16c_models": [
+            "unified_plasma_state_v0.2_semantics_and_phase16a_handoff",
+            "eedf_two_group_consumer_protocol_phase16c_v1",
+            "content_code_config_fingerprints_cache_invalidation",
+            "strict_explicit_periodicity_resolution",
+            "standard_cases_spectral_pipeline",
+            "workbench_task_recovery_diagnostics_export",
+        ],
+        "phase16c_status": "software platform and synthetic/standard-case scope with strict EEDF/periodicity/fingerprint protocols; local-only external physical spectrum restricted to in-domain subset; device validation BLOCKED",
         "arspec_dependency": "none (independent development; versioned file adapter only)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -1100,21 +1114,146 @@ def cmd_validate_arspec_request(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_spectral_run(args: argparse.Namespace) -> int:
+def _spectral_backend_config_from_args(args: argparse.Namespace) -> dict[str, Any]:
     backend_config: dict[str, Any] = {}
     for key, value in (
-        ("model_id", args.model_id),
-        ("python_executable", args.python_executable),
-        ("asset_root", args.asset_root),
-        ("arspectwin_src", args.arspectwin_src),
-        ("consumer_script", args.consumer_script),
-        ("cache_dir", args.cache_dir),
-        ("response_dir", args.response_dir),
+        ("model_id", getattr(args, "model_id", None)),
+        ("python_executable", getattr(args, "python_executable", None)),
+        ("asset_root", getattr(args, "asset_root", None)),
+        ("arspectwin_src", getattr(args, "arspectwin_src", None)),
+        ("consumer_script", getattr(args, "consumer_script", None)),
+        ("cache_dir", getattr(args, "cache_dir", None)),
+        ("response_dir", getattr(args, "response_dir", None)),
+        ("eedf_policy", getattr(args, "eedf_policy", None)),
+        ("temperature_policy", getattr(args, "temperature_policy", None)),
+        ("min_nm", getattr(args, "min_nm", None)),
+        ("max_nm", getattr(args, "max_nm", None)),
+        ("los_m", getattr(args, "los_m", None)),
+        ("target_tolerance", getattr(args, "target_tolerance", None)),
     ):
         if value is not None:
             backend_config[key] = value
-    if args.response_paths:
-        backend_config["response_paths"] = list(args.response_paths)
+    response_paths = getattr(args, "response_paths", None)
+    if response_paths:
+        backend_config["response_paths"] = list(response_paths)
+    return backend_config
+
+
+def _zone_weights_from_json(raw: str | None) -> dict[str, float] | None:
+    if raw is None:
+        return None
+    parsed = json.loads(raw)
+    if not isinstance(parsed, dict):
+        raise ValueError("--zone-weights-json must be a JSON object mapping zone id to weight")
+    return {str(key): float(value) for key, value in parsed.items()}
+
+
+def cmd_spectral_standard_cases(args: argparse.Namespace) -> int:
+    backend_config = _spectral_backend_config_from_args(args)
+    summary = run_standard_cases(
+        Path(args.output_dir),
+        case_ids=args.case_ids,
+        backend=args.backend,
+        backend_config=backend_config,
+        time_indices=args.time_indices,
+        zone_ids=args.zone_ids,
+        zone_weights=_zone_weights_from_json(args.zone_weights_json),
+        include_transitions=not args.no_transitions,
+        write_csv=not args.no_csv,
+        rel_tol=args.rel_tol,
+    )
+    if args.summary_out:
+        summary_path = Path(args.summary_out)
+        summary_path.parent.mkdir(parents=True, exist_ok=True)
+        summary_path.write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+    payload = {
+        "schema": summary.get("schema"),
+        "schema_version": summary.get("schema_version"),
+        "backend": summary.get("backend"),
+        "cases_requested": summary.get("cases_requested"),
+        "n_cases": summary.get("n_cases"),
+        "n_passed": summary.get("n_passed"),
+        "n_failed": summary.get("n_failed"),
+        "all_ok": summary.get("all_ok"),
+        "cases": [
+            {
+                "case_id": item.get("case_id"),
+                "ok": item.get("ok"),
+                "error": item.get("error"),
+                "discharge_type": item.get("discharge_type"),
+                "expected_complete_period": item.get("expected_complete_period"),
+                "periodicity_checks": item.get("periodicity_checks"),
+                "complete_period": ((item.get("pipeline") or {}).get("periodicity") or {}).get("complete_period"),
+                "pulse_applicable": ((item.get("pipeline") or {}).get("pulse_integrated") or {}).get("applicable"),
+                "validation": (item.get("pipeline") or {}).get("validation"),
+                "pulse_integrated": (item.get("pipeline") or {}).get("pulse_integrated"),
+                "top_integrated_lines": (item.get("pipeline") or {}).get("top_integrated_lines"),
+                "state": item.get("state"),
+                "artifact_files": (item.get("pipeline") or {}).get("artifact_files"),
+                "elapsed_s": item.get("elapsed_s"),
+            }
+            for item in (summary.get("cases") or [])
+        ],
+        "elapsed_s": summary.get("elapsed_s"),
+        "limitations": summary.get("limitations"),
+    }
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2, allow_nan=False))
+    return 0 if summary.get("all_ok") else 5
+
+
+def cmd_spectral_aline_handoff(args: argparse.Namespace) -> int:
+    backend_config = _spectral_backend_config_from_args(args)
+    summary = run_aline_handoff_spectral(
+        Path(args.handoff),
+        Path(args.output_dir),
+        backend=args.backend,
+        backend_config=backend_config,
+        time_indices=args.time_indices,
+        zone_ids=args.zone_ids,
+        zone_weights=_zone_weights_from_json(args.zone_weights_json),
+        request_id=args.request_id,
+        created_utc=args.created_utc,
+        include_transitions=not args.no_transitions,
+        write_csv=not args.no_csv,
+        rel_tol=args.rel_tol,
+        save_state=args.save_state,
+    )
+    if args.summary_out:
+        summary_path = Path(args.summary_out)
+        summary_path.parent.mkdir(parents=True, exist_ok=True)
+        summary_path.write_text(
+            json.dumps(to_jsonable(summary), ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+    payload = {
+        "schema": summary.get("schema"),
+        "schema_version": summary.get("schema_version"),
+        "case_id": summary.get("case_id"),
+        "ok": summary.get("ok"),
+        "source_handoff_sha256": summary.get("source_handoff_sha256"),
+        "state": summary.get("state"),
+        "periodicity_checks": summary.get("periodicity_checks"),
+        "pipeline": {
+            "ok": (summary.get("pipeline") or {}).get("ok"),
+            "backend": (summary.get("pipeline") or {}).get("backend"),
+            "selection": (summary.get("pipeline") or {}).get("selection"),
+            "validation": (summary.get("pipeline") or {}).get("validation"),
+            "periodicity": (summary.get("pipeline") or {}).get("periodicity"),
+            "pulse_integrated": (summary.get("pipeline") or {}).get("pulse_integrated"),
+            "top_integrated_lines": (summary.get("pipeline") or {}).get("top_integrated_lines"),
+            "artifact_files": (summary.get("pipeline") or {}).get("artifact_files"),
+        },
+        "elapsed_s": summary.get("elapsed_s"),
+    }
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2, allow_nan=False))
+    return 0 if summary.get("ok") else 5
+
+
+def cmd_spectral_run(args: argparse.Namespace) -> int:
+    backend_config = _spectral_backend_config_from_args(args)
     if args.zone_weights_json is not None:
         zone_weights = json.loads(args.zone_weights_json)
         if not isinstance(zone_weights, dict):
@@ -1156,7 +1295,10 @@ def cmd_spectral_run(args: argparse.Namespace) -> int:
             "selected_zone_ids": aggregation.get("selected_zone_ids"),
             "zone_weights_normalized": aggregation.get("zone_weights_normalized"),
             "top_integrated_lines": aggregation.get("top_integrated_lines"),
+            "pulse_integrated": aggregation.get("pulse_integrated"),
         },
+        "periodicity": result.get("periodicity"),
+        "fingerprints": result.get("fingerprints"),
         "artifact_paths": result.get("artifact_paths"),
         "limitations": result.get("limitations"),
         "state_modified": result.get("state_modified"),
@@ -1485,6 +1627,15 @@ def _add_berg_coupled_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--iterations-csv-out", default=None)
 
 
+def _add_spectral_selection_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--time-indices", nargs="+", type=int, default=None)
+    parser.add_argument("--zone-ids", nargs="+", default=None)
+    parser.add_argument("--zone-weights-json", default=None)
+    parser.add_argument("--no-transitions", action="store_true")
+    parser.add_argument("--no-csv", action="store_true")
+    parser.add_argument("--rel-tol", type=float, default=1.0e-6)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pvdplasmatwin", description="PVDPlasmaTwin CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1620,13 +1771,67 @@ def build_parser() -> argparse.ArgumentParser:
     p_spectral.add_argument("--request-id", default=None)
     p_spectral.add_argument("--created-utc", default=None)
     p_spectral.add_argument("--request-path", default=None)
-    p_spectral.add_argument("--time-indices", nargs="+", type=int, default=None)
-    p_spectral.add_argument("--zone-ids", nargs="+", default=None)
-    p_spectral.add_argument("--zone-weights-json", default=None)
-    p_spectral.add_argument("--no-transitions", action="store_true")
-    p_spectral.add_argument("--no-csv", action="store_true")
-    p_spectral.add_argument("--rel-tol", type=float, default=1.0e-6)
+    p_spectral.add_argument("--eedf-policy", default=None, choices=["auto_strict", "acknowledged_mean_temperature_approximation", "require_tabulated_eedf", "require_two_group_effective"])
+    p_spectral.add_argument("--temperature-policy", default=None)
+    p_spectral.add_argument("--min-nm", type=float, default=None)
+    p_spectral.add_argument("--max-nm", type=float, default=None)
+    p_spectral.add_argument("--los-m", type=float, default=None)
+    p_spectral.add_argument("--target-tolerance", type=float, default=None)
+    _add_spectral_selection_args(p_spectral)
     p_spectral.set_defaults(func=cmd_spectral_run)
+
+    p_std = sub.add_parser(
+        "standard-cases",
+        help="Run the four Phase 16C standard cases through the spectral pipeline",
+    )
+    p_std.add_argument("--output-dir", required=True)
+    p_std.add_argument("--case-id", dest="case_ids", nargs="+", choices=[item["case_id"] for item in STANDARD_CASES], default=None)
+    p_std.add_argument("--backend", choices=["contract_test", "precomputed", "external_consumer"], default="contract_test")
+    p_std.add_argument("--model-id", default=None)
+    p_std.add_argument("--python-executable", default=None)
+    p_std.add_argument("--asset-root", default=None)
+    p_std.add_argument("--arspectwin-src", default=None)
+    p_std.add_argument("--consumer-script", default=None)
+    p_std.add_argument("--cache-dir", default=None)
+    p_std.add_argument("--response-dir", default=None)
+    p_std.add_argument("--response-paths", nargs="+", default=None)
+    p_std.add_argument("--eedf-policy", default=None, choices=["auto_strict", "acknowledged_mean_temperature_approximation", "require_tabulated_eedf", "require_two_group_effective"])
+    p_std.add_argument("--temperature-policy", default=None)
+    p_std.add_argument("--min-nm", type=float, default=None)
+    p_std.add_argument("--max-nm", type=float, default=None)
+    p_std.add_argument("--los-m", type=float, default=None)
+    p_std.add_argument("--target-tolerance", type=float, default=None)
+    p_std.add_argument("--summary-out", default=None)
+    _add_spectral_selection_args(p_std)
+    p_std.set_defaults(func=cmd_spectral_standard_cases)
+
+    p_aline = sub.add_parser(
+        "spectral-aline-handoff",
+        help="Run the spectral pipeline on an existing Phase 16A handoff JSON via the unified v0.2 adapter",
+    )
+    p_aline.add_argument("--handoff", required=True, help="Phase 16A periodic state handoff JSON")
+    p_aline.add_argument("--output-dir", required=True)
+    p_aline.add_argument("--backend", choices=["contract_test", "precomputed", "external_consumer"], default="external_consumer")
+    p_aline.add_argument("--model-id", default=None)
+    p_aline.add_argument("--python-executable", default=None)
+    p_aline.add_argument("--asset-root", default=None)
+    p_aline.add_argument("--arspectwin-src", default=None)
+    p_aline.add_argument("--consumer-script", default=None)
+    p_aline.add_argument("--cache-dir", default=None)
+    p_aline.add_argument("--response-dir", default=None)
+    p_aline.add_argument("--response-paths", nargs="+", default=None)
+    p_aline.add_argument("--eedf-policy", default=None, choices=["auto_strict", "acknowledged_mean_temperature_approximation", "require_tabulated_eedf", "require_two_group_effective"])
+    p_aline.add_argument("--temperature-policy", default=None)
+    p_aline.add_argument("--min-nm", type=float, default=None)
+    p_aline.add_argument("--max-nm", type=float, default=None)
+    p_aline.add_argument("--los-m", type=float, default=None)
+    p_aline.add_argument("--target-tolerance", type=float, default=None)
+    p_aline.add_argument("--request-id", default=None)
+    p_aline.add_argument("--created-utc", default=None)
+    p_aline.add_argument("--save-state", action="store_true")
+    p_aline.add_argument("--summary-out", default=None)
+    _add_spectral_selection_args(p_aline)
+    p_aline.set_defaults(func=cmd_spectral_aline_handoff)
 
     p_batch_val = sub.add_parser("batch-validate", help="Validate a batch spec and check model/state/backend compatibility")
     p_batch_val.add_argument("--spec", required=True)

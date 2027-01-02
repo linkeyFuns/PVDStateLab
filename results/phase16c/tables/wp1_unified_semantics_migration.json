@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.2.0",
+  "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+  "species_totals_semantics": {
+    "semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+    "element_total_neutral": "sum of all neutral species of the element including effective lumped Ar*; resolved Cu level_populations_m3 replace the neutral sum when present",
+    "element_total_ion": "sum of charge * density over all ions of the element",
+    "element_total": "element_total_neutral + element_total_ion",
+    "effective_ar_star_in_neutral_total": true,
+    "effective_ar_star_in_element_total": true,
+    "effective_ar_star_in_level_populations": false,
+    "metal_total_neutral": "sum of non-Ar element_total_neutral",
+    "metal_total_ion": "sum of non-Ar element_total_ion"
+  },
+  "unified_ar_total_neutral_includes_effective_ar_star": true,
+  "level_resolved_cu_neutral_total_replaces_sum": true,
+  "legacy_v02_ground_only_ar_total_migrated": true,
+  "declared_unified_stale_totals_rejected": true,
+  "effective_ar_star_rejected_as_spectroscopic_level": true,
+  "phase16a_handoff_adapter_unified": true,
+  "phase16a_handoff_ar_star_level_rejected": true
+}

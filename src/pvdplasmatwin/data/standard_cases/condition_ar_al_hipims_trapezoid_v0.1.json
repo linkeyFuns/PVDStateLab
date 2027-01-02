@@ -1,0 +1,36 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_al_hipims_trapezoid_example",
+  "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+  "model": "hipims_irm_periodic",
+  "task": "periodic",
+  "device_config": "device_standard_hipims_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": null,
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": false
+  },
+  "parameters": {
+    "outputs_per_period": 61,
+    "max_periods": 40,
+    "method": "BDF",
+    "state_id": "phase6-ar-al-hipims-trapezoid",
+    "waveform": {
+      "kind": "trapezoidal",
+      "period_s": 0.001,
+      "on_voltage_V": -600.0,
+      "on_current_A": 10.0,
+      "pulse_duration_s": 0.0001,
+      "rise_s": 1e-05,
+      "fall_s": 1e-05,
+      "pulse_start_s": 0.0,
+      "current_delay_s": 1e-05,
+      "n_uniform": 61
+    }
+  },
+  "export": {},
+  "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+}

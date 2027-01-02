@@ -1,0 +1,62 @@
+{
+  "cli_info": {
+    "package": "pvdplasmatwin",
+    "version": "0.2.0",
+    "plasma_state_schema": "0.2.0",
+    "rate_manifest_version": "0.1.0",
+    "rate_data_version": "0.1.0",
+    "phase": "Phase 0-6 complete; Phase 7-16C software/model/platform scope delivered (synthetic/protocol, standard cases and module-level local benchmarks); device-level physical validation blocked",
+    "phase1_required_species": [
+      "Ar",
+      "Ar+"
+    ],
+    "phase1_optional_species": [
+      "Ar*"
+    ],
+    "phase2_metal_species": [
+      "Al",
+      "Al+",
+      "Cu",
+      "Cu+"
+    ],
+    "phase3_models": [
+      "ar_metal_hipims_irm_0d_two_zone_periodic"
+    ],
+    "phase4_models": [
+      "berg_reactive_sputtering_surface",
+      "plasma_surface_two_way_coupling"
+    ],
+    "phase6_models": [
+      "model_capabilities_v0.1",
+      "device_condition_config_runner",
+      "csv_waveform_import",
+      "arspec_cr_request_adapter_v0.1"
+    ],
+    "phase15_models": [
+      "integrated_neutral_gas_dynamic",
+      "dynamic_ar_star_penning",
+      "optional_two_group_electrons",
+      "fixed_charge_state_spectral_consistency",
+      "adaptive_operating_domain_scan"
+    ],
+    "phase15_status": "model_scope_validation_with_explicit_blocked_data_and_multispecies_gaps; device validation BLOCKED",
+    "phase16b_models": [
+      "plasma_state_v0.2_dynamic_gas_and_species_totals",
+      "fixed_charge_state_spectral_consistency_v0.2",
+      "spectral_pipeline_multi_time_dual_zone_aggregation",
+      "batch_orchestration_cache_resume"
+    ],
+    "phase16b_status": "numerical/software scope with synthetic contract-test spectra and explicitly domain-limited local real pipeline cases; device validation BLOCKED",
+    "phase16c_models": [
+      "unified_plasma_state_v0.2_semantics_and_phase16a_handoff",
+      "eedf_two_group_consumer_protocol_phase16c_v1",
+      "content_code_config_fingerprints_cache_invalidation",
+      "strict_explicit_periodicity_resolution",
+      "standard_cases_spectral_pipeline",
+      "workbench_task_recovery_diagnostics_export"
+    ],
+    "phase16c_status": "software platform and synthetic/standard-case scope with strict EEDF/periodicity/fingerprint protocols; local-only external physical spectrum restricted to in-domain subset; device validation BLOCKED",
+    "arspec_dependency": "none (independent development; versioned file adapter only)"
+  },
+  "platform_ok": true
+}

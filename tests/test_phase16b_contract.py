@@ -72,6 +72,10 @@ def _v02_response(request):
     dataset_sha = "a" * 64
     temperature_policy = "continuous_upsilon_logte_v1"
     range_nm = [300.0, 900.0]
+    request_eedf = request["eedf"]
+    script_sha = "c" * 64
+    arspec_code_sha = "d" * 64
+    config_fingerprint = "e" * 64
     lines = [
         {
             "transition_id": "rad:ArI:test",
@@ -175,12 +179,62 @@ def _v02_response(request):
         "populations_m3": {"test": 1.0},
         "simulation_assumption_only": True,
         "experimental_validation": False,
+        "eedf_protocol": {
+            "request_protocol_version": request_eedf.get("protocol_version"),
+            "policy": "auto_strict",
+            "representation": request_eedf.get("representation"),
+            "tabulated_eedf_available": bool(request_eedf.get("tabulated_eedf_available")),
+            "tabulated_eedf_consumed": False,
+            "electron_groups_available": bool(request_eedf.get("electron_groups_available")),
+            "electron_groups_model": request_eedf.get("electron_groups_model"),
+            "electron_groups_consumed": False,
+            "real_group_support_distinguished": True,
+            "mean_temperature_approximation_acknowledged": True,
+            "evaluation_basis": "handcrafted_contract_fixture_mean_temperature",
+            "warnings": [
+                "handcrafted test fixture: mean-temperature approximation; real EEDF/group support not consumed"
+            ],
+        },
+        "fingerprints": {
+            "schema": "pvdplasmatwin_content_fingerprints_v1",
+            "consumer": "handcrafted_contract_fixture",
+            "consumer_version": "0.2.0",
+            "consumer_script_sha256": script_sha,
+            "arspectwin_code_version": "0.0.0-fixture",
+            "arspectwin_code_sha256": arspec_code_sha,
+            "model_id": model_id,
+            "model_asset_id": model_id,
+            "model_asset_version": model_id + "_fixture_v1",
+            "model_temperature_bounds_eV": None,
+            "dataset_sha256_declared": dataset_sha,
+            "dataset_sha256_actual": dataset_sha,
+            "dataset_sha256_verified": True,
+            "dataset_file_relative_path": "dataset.json",
+            "config_fingerprint": config_fingerprint,
+            "eedf_policy": "auto_strict",
+        },
         "data_version": {
             "model_id": model_id,
             "dataset_sha256": dataset_sha,
             "temperature_policy": temperature_policy,
             "consumer_version": "0.2.0",
             "request_schema_version": request["schema_version"],
+            "dataset_sha256_declared": dataset_sha,
+            "dataset_sha256_actual": dataset_sha,
+            "dataset_sha256_verified": True,
+            "consumer_script_sha256": script_sha,
+            "arspectwin_code_version": "0.0.0-fixture",
+            "arspectwin_code_sha256": arspec_code_sha,
+            "config_fingerprint": config_fingerprint,
+            "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+            "model_asset_version": model_id + "_fixture_v1",
+        },
+        "provenance": {
+            "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+            "config_fingerprint": config_fingerprint,
+            "dataset_sha256_actual": dataset_sha,
+            "dataset_sha256_verified": True,
+            "consumer_script_sha256": script_sha,
         },
         "applicability": {
             "model_id": model_id,
@@ -244,6 +298,8 @@ def _v02_response(request):
             "constraint_residual_ok": True,
             "equilibrium_rows_residual_ok": True,
             "replaced_row_source_sink_distinguished_ok": True,
+            "eedf_policy_explicit_ok": True,
+            "fingerprints_present_ok": True,
         },
     }
 

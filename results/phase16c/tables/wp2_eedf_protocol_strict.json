@@ -1,0 +1,17 @@
+{
+  "request_protocol_version": "phase16c_v1",
+  "request_representation": "tabulated_eedf_plus_two_group_effective",
+  "request_flags_ok": true,
+  "forged_representation_rejected": true,
+  "consumer_policy_refusals": {
+    "auto_strict": true,
+    "require_tabulated_eedf": true,
+    "require_two_group_effective": true
+  },
+  "acknowledged_approximation_recorded": true,
+  "scalar_only_auto_strict_ok": true,
+  "contract_test_pipeline_eedf_validation_ok": true,
+  "strict_response_extension_validation_ok": true,
+  "silent_ignore_rejected": true,
+  "bad_policy_mismatch_rejected": true
+}
