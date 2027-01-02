@@ -393,9 +393,70 @@ def _validate_phase16c_extensions(
     acceptance = spectrum_result.get("solver_acceptance")
     acceptance = acceptance if isinstance(acceptance, Mapping) else {}
     contract_test_backend = spectrum_result.get("contract_test_backend") is True
-    if not protocol_active and response_fp is None and not data_version_has_fp:
+    if (
+        not protocol_active
+        and response_fp is None
+        and not data_version_has_fp
+        and not isinstance(spectrum_result.get("eedf_protocol"), Mapping)
+    ):
         return info
     info["protocol_active"] = bool(protocol_active)
+
+    if not protocol_active and isinstance(spectrum_result.get("eedf_protocol"), Mapping):
+        legacy_response_eedf = spectrum_result["eedf_protocol"]
+        info["eedf_protocol"] = dict(legacy_response_eedf)
+        legacy_request_tabulated = (
+            isinstance(request_eedf, Mapping) and request_eedf.get("available") is True
+        )
+        legacy_policy = legacy_response_eedf.get("policy")
+        legacy_allowed = (
+            [PHASE16C_CONTRACT_TEST_EEDF_POLICY]
+            if contract_test_backend
+            else list(PHASE16C_EEDF_POLICIES)
+        )
+        if legacy_policy not in legacy_allowed:
+            add_failure(
+                f"legacy response eedf_protocol.policy={legacy_policy!r} must be one of {legacy_allowed}",
+                "eedf_protocol",
+            )
+        elif legacy_policy in ("require_tabulated_eedf", "require_two_group_effective"):
+            add_failure(
+                f"legacy response must not claim success under eedf policy {legacy_policy!r}",
+                "eedf_protocol",
+            )
+        if legacy_request_tabulated:
+            if legacy_response_eedf.get("tabulated_eedf_available") is not True:
+                add_failure(
+                    "legacy response eedf_protocol.tabulated_eedf_available must match request eedf.available=true",
+                    "eedf_protocol",
+                )
+            if legacy_policy == "auto_strict":
+                add_failure(
+                    "legacy request provides tabulated EEDF support; auto_strict cannot silently accept "
+                    "single-temperature collapse",
+                    "eedf_protocol",
+                )
+            if legacy_response_eedf.get("mean_temperature_approximation_acknowledged") is not True:
+                add_failure(
+                    "legacy request with tabulated EEDF support requires explicit mean-temperature "
+                    "approximation acknowledgement",
+                    "eedf_protocol",
+                )
+            legacy_warnings = legacy_response_eedf.get("warnings")
+            if not isinstance(legacy_warnings, list) or not any(
+                isinstance(item, str)
+                and (
+                    "approx" in item.lower()
+                    or "not consumed" in item.lower()
+                    or "synthetic" in item.lower()
+                )
+                for item in legacy_warnings
+            ):
+                add_failure(
+                    "legacy response eedf_protocol.warnings must explicitly record the mean-temperature "
+                    "approximation/not-consumed status",
+                    "eedf_protocol",
+                )
 
     if protocol_active:
         request_rep = request_eedf.get("representation")

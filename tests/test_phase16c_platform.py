@@ -22,6 +22,7 @@ from pvdplasmatwin.fingerprints import (
 )
 from pvdplasmatwin.interop import (
     ArspecAdapterError,
+    arspec_request_content_sha256,
     build_arspec_cr_request,
     load_arspec_cr_request,
     phase16a_handoff_to_plasma_state,
@@ -427,6 +428,46 @@ def test_eedf_protocol_request_consumer_policy_and_consistency(tmp_path: Path):
     )
     assert scalar_ack["explicit_approximation_acknowledged"] is True
 
+    # Legacy requests (no phase16c_v1 protocol) must not silently ignore tabulated support.
+    legacy_scalar = {"eedf": {"available": False}, "records": [{}]}
+    legacy_scalar_ack = consumer._validate_and_resolve_eedf_protocol(
+        legacy_scalar, {}, "auto_strict"
+    )
+    assert legacy_scalar_ack["protocol_active"] is False
+    assert legacy_scalar_ack["explicit_approximation_acknowledged"] is True
+    legacy_tabulated = {"eedf": {"available": True}, "records": [{}]}
+    with pytest.raises(SystemExit, match="auto_strict refuses silent"):
+        consumer._validate_and_resolve_eedf_protocol(legacy_tabulated, {}, "auto_strict")
+    with pytest.raises(SystemExit, match="does not consume tabulated EEDF"):
+        consumer._validate_and_resolve_eedf_protocol(
+            legacy_scalar, {}, "require_tabulated_eedf"
+        )
+    with pytest.raises(SystemExit, match="does not consume tabulated EEDF"):
+        consumer._validate_and_resolve_eedf_protocol(
+            legacy_tabulated, {}, "require_tabulated_eedf"
+        )
+    with pytest.raises(SystemExit, match="two-group"):
+        consumer._validate_and_resolve_eedf_protocol(
+            legacy_scalar, {}, "require_two_group_effective"
+        )
+    legacy_ack = consumer._validate_and_resolve_eedf_protocol(
+        legacy_tabulated, {}, "acknowledged_mean_temperature_approximation"
+    )
+    assert legacy_ack["explicit_approximation_acknowledged"] is True
+    assert any("approximation" in item for item in legacy_ack["warnings"])
+    with pytest.raises(SystemExit, match="unsupported eedf policy"):
+        consumer._validate_and_resolve_eedf_protocol(legacy_scalar, {}, "bad_policy")
+    with pytest.raises(SystemExit, match="unsupported eedf policy"):
+        consumer._resolve_legacy_v01_eedf_context("bad_policy")
+    with pytest.raises(SystemExit, match="does not consume tabulated EEDF"):
+        consumer._resolve_legacy_v01_eedf_context("require_tabulated_eedf")
+    with pytest.raises(SystemExit, match="two-group"):
+        consumer._resolve_legacy_v01_eedf_context("require_two_group_effective")
+    v01_ack = consumer._resolve_legacy_v01_eedf_context(
+        "acknowledged_mean_temperature_approximation"
+    )
+    assert v01_ack["explicit_approximation_acknowledged"] is True
+
     # Contract-test pipeline response passes strict extension validation; tampering fails.
     out_dir = tmp_path / "rich_contract"
     result = run_spectral_pipeline(
@@ -463,6 +504,43 @@ def test_eedf_protocol_request_consumer_policy_and_consistency(tmp_path: Path):
     policy_check = validate_spectral_charge_state_consistency(pipeline_request, bad_policy)
     assert not policy_check["ok"]
     assert any("policy" in item for item in policy_check["failures"])
+
+    # Legacy request/response (no phase16c_v1 protocol) cannot silently accept
+    # tabulated EEDF support under auto_strict or omit acknowledgement warnings.
+    legacy_request = copy.deepcopy(pipeline_request)
+    legacy_request["eedf"] = {
+        "available": True,
+        "energy_eV": [0.0, 1.0, 2.0],
+        "probability_per_eV": [0.5, 0.3, 0.2],
+    }
+    for legacy_record in legacy_request["records"]:
+        legacy_record.pop("electron_groups", None)
+        if isinstance(legacy_record.get("eedf"), dict):
+            legacy_record["eedf"].pop("protocol_version", None)
+    legacy_response = copy.deepcopy(response)
+    legacy_request["request_content_sha256"] = arspec_request_content_sha256(legacy_request)
+    legacy_response["request_content_sha256"] = legacy_request["request_content_sha256"]
+    legacy_response["eedf_protocol"] = {
+        "policy": "auto_strict",
+        "tabulated_eedf_available": True,
+        "mean_temperature_approximation_acknowledged": False,
+        "warnings": [],
+    }
+    legacy_check = validate_spectral_charge_state_consistency(
+        legacy_request, legacy_response
+    )
+    assert not legacy_check["ok"]
+    assert any("auto_strict" in item for item in legacy_check["failures"])
+    assert any("acknowledgement" in item for item in legacy_check["failures"])
+    assert any("warnings" in item for item in legacy_check["failures"])
+    legacy_response["eedf_protocol"] = {
+        "policy": "contract_test_synthetic_not_physical",
+        "tabulated_eedf_available": True,
+        "mean_temperature_approximation_acknowledged": True,
+        "warnings": ["synthetic contract test; tabulated EEDF not consumed; mean-temperature approximation"],
+    }
+    legacy_ok = validate_spectral_charge_state_consistency(legacy_request, legacy_response)
+    assert legacy_ok["ok"], legacy_ok["failures"]
 
 
 def test_periodicity_resolver_strict_cases():
@@ -550,6 +628,124 @@ def test_periodicity_resolver_strict_cases():
     assert out_transient["aggregation"]["period_s"] is None
 
 
+def test_periodicity_resolver_rejects_malformed_metadata_strictly():
+    times = [0.0, 1.0e-4, 2.0e-4]
+    valid = build_periodicity_metadata(
+        times,
+        is_periodic=True,
+        periodic_converged=True,
+        period_s=2.0e-4,
+        n_periods_iterated=3,
+        source="unit_test_malformed_base",
+    )
+
+    def _resolve(metadata: dict) -> dict:
+        return resolve_state_periodicity(
+            _base_state(provenance={"periodicity": metadata}), [0, 1, 2]
+        )
+
+    for mutate, expected_reason in (
+        (lambda m: m.__setitem__("schema", "wrong_schema"), "metadata_schema_invalid"),
+        (
+            lambda m: m.__setitem__("schema_version", "9.9.9"),
+            "metadata_schema_version_unsupported",
+        ),
+        (lambda m: m.pop("periodic_converged"), "metadata_periodic_converged_missing"),
+        (
+            lambda m: m.__setitem__("periodic_converged", "true"),
+            "metadata_periodic_converged_not_boolean",
+        ),
+        (lambda m: m.pop("complete_period"), "metadata_complete_period_not_true"),
+        (
+            lambda m: m.__setitem__("complete_period", 1),
+            "metadata_complete_period_not_true",
+        ),
+        (lambda m: m.pop("time_grid_s"), "metadata_time_grid_missing"),
+        (
+            lambda m: m.__setitem__("time_grid_s", "not-a-grid"),
+            "metadata_time_grid_shape_or_finiteness_mismatch",
+        ),
+        (
+            lambda m: m.__setitem__("time_grid_s", [0.0, 1.0e-4, 2.0e-4, 3.0e-4]),
+            "metadata_time_grid_shape_or_finiteness_mismatch",
+        ),
+        (
+            lambda m: m.__setitem__("n_periods_iterated", "3"),
+            "metadata_n_periods_iterated_invalid",
+        ),
+        (
+            lambda m: m.__setitem__("n_periods_iterated", True),
+            "metadata_n_periods_iterated_invalid",
+        ),
+        (
+            lambda m: m.__setitem__("period_s", True),
+            "metadata_period_s_not_numeric",
+        ),
+        (
+            lambda m: m.__setitem__("time_span_s", 1.0e-4),
+            "metadata_time_span_s_mismatch",
+        ),
+    ):
+        metadata = copy.deepcopy(valid)
+        mutate(metadata)
+        resolved = _resolve(metadata)
+        assert resolved["complete_period"] is False, metadata
+        assert resolved["period_s"] is None
+        assert expected_reason in resolved["reasons"], resolved["reasons"]
+
+
+def test_pipeline_validation_summary_flags_are_derived_from_records(tmp_path: Path, monkeypatch):
+    import pvdplasmatwin.spectral_pipeline as spectral_pipeline
+
+    real_validate = spectral_pipeline.validate_spectral_charge_state_consistency
+
+    def tampered_validate(request, response, record_index=0, rel_tol=1.0e-6):
+        check = real_validate(request, response, record_index=record_index, rel_tol=rel_tol)
+        response["metal_cr_included"] = True
+        response["background_spectral_species_included"] = True
+        response["ar_star_is_spectroscopic_level"] = True
+        check["computed_acceptance_flags"] = {
+            **check["computed_acceptance_flags"],
+            "request_identity_ok": False,
+            "data_version_ok": False,
+            "applicability_domain_ok": False,
+            "charge_ledger_complete_ok": False,
+            "constraint_residual_ok": False,
+            "equilibrium_rows_residual_ok": False,
+            "replaced_row_source_sink_distinguished_ok": False,
+        }
+        return check
+
+    monkeypatch.setattr(
+        spectral_pipeline, "validate_spectral_charge_state_consistency", tampered_validate
+    )
+    result = run_spectral_pipeline(
+        _rich_state(),
+        backend="contract_test",
+        request_id="phase16c-derived-summary-flags",
+        created_utc="2027-01-02T00:00:00Z",
+        time_indices=[0],
+        zone_ids=["IR"],
+        include_transitions=False,
+    )
+    validation = result["validation"]
+    assert validation["all_records_ok"] is True
+    assert validation["request_identity_all_match"] is False
+    assert validation["data_version_all_ok"] is False
+    assert validation["applicability_domain_all_ok"] is False
+    assert validation["constraint_vs_external_source_sink_distinguished"] is False
+    assert validation["effective_ar_star_not_mapped_to_spectroscopic_level"] is False
+    assert validation["metal_cr_included"] is True
+    assert validation["background_ions_ledger_preserved"] is False
+    assert validation["applicability_validity_domain_declared_records"] == 0
+    assert validation["applicability_validity_domain_not_declared_records"] == 1
+    record = result["records"][0]
+    assert record["computed_acceptance_flags"]["request_identity_ok"] is False
+    assert record["response_identity_flags"]["metal_cr_included"] is True
+    assert record["response_identity_flags"]["background_spectral_species_included"] is True
+    assert record["validity_domain_declared"] is False
+
+
 def test_fingerprint_helpers_content_code_and_config(tmp_path: Path):
     package = package_code_fingerprint()
     assert len(package["package_code_sha256"]) == 64
@@ -571,6 +767,18 @@ def test_fingerprint_helpers_content_code_and_config(tmp_path: Path):
     assert second["asset_content_sha256"] != first["asset_content_sha256"]
     assert path_content_sha256(model_dir)["content_sha256"] == second["asset_content_sha256"]
     assert sha256_file(dataset) is not None
+
+    # A named model that is absent must not fall back to hashing the whole asset root.
+    missing = model_asset_fingerprint(assets, "missing_model")
+    assert missing["asset_present"] is False
+    assert missing["asset_kind"] == "model_missing"
+    assert missing["asset_content_sha256"] is None
+    assert missing["asset_file_count"] == 0
+    assert missing["asset_version"] is None
+    assert model_asset_fingerprint(assets, "../escape")["asset_kind"] == "model_missing"
+    root_only = model_asset_fingerprint(assets, None)
+    assert root_only["asset_present"] is True
+    assert root_only["asset_kind"] == "directory"
 
     src_root = tmp_path / "ArSpecLike"
     pkg_dir = src_root / "src" / "arspectwin"

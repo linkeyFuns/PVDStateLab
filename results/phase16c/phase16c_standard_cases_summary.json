@@ -24,8 +24,15 @@
       "condition_config_file": "condition_pure_ar_steady_v0.1.json",
       "condition_config_sha256": "36ee95500c882e2f5cb15c7169b82d75bc7b1961baf991a3fa050e55a80c1d74",
       "condition_config_fingerprint": "b0dd24f0cad37dc802077d1c6762abe7016a19ad26f620c1348f669ef305aa4f",
+      "expected_condition_config_fingerprint": "b0dd24f0cad37dc802077d1c6762abe7016a19ad26f620c1348f669ef305aa4f",
+      "device_config_file": "device_standard_dcms_v0.1.json",
+      "device_config_sha256": "6ace99ae80ff8383233f1851a6c45fce28435423044f02a34e0c1a5dd4eed174",
       "device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "expected_device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "config_provenance_matches_current_configs": true,
       "reused_existing_state": false,
+      "stale_state_rerun": false,
+      "stale_state_reason": [],
       "state": {
         "state_id": "phase6-pure-ar-config",
         "schema_version": "0.2.0",
@@ -67,13 +74,13 @@
         },
         "state_applicability_status": "synthetic_benchmark",
         "device_validation_eligible": false,
-        "state_manifest_sha256": "cfa4d6c06c1884721edbe7038b6a04d141bdb1746094b0aeb9b4c028978fcdf5"
+        "state_manifest_sha256": "6a8123667277e08f201ba51949bd259a215ac81ab7f27f1d22e1c5d485cc6f7a"
       },
       "expected_complete_period": false,
       "pipeline": {
         "ok": true,
         "request_id": "phase16b-spectral-contract_test-phase6-pure-ar-config",
-        "request_content_sha256": "e37c6425432bea39e97621ea567dbc20711d232396a8b9758bb9a3db4d8b71e9",
+        "request_content_sha256": "05bef278c67a385633c814a1fd51d8024d5ec0551346e18b708683f4d2c63489",
         "backend": {
           "name": "contract_test",
           "spectral_origin": "contract_test_synthetic_not_physical",
@@ -259,7 +266,7 @@
         "pulse_integration_reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid"
       },
       "ok": true,
-      "elapsed_s": 0.15033720000064932
+      "elapsed_s": 0.18320419999872684
     },
     {
       "schema": "pvdplasmatwin_phase16c_standard_cases",
@@ -270,8 +277,15 @@
       "condition_config_file": "condition_ar_al_dcms_mode_b_v0.1.json",
       "condition_config_sha256": "9c1ca41779fe970821d4ed7005d93b53f3974f74436ec4fab8ff103e163ad2c4",
       "condition_config_fingerprint": "5fa120b330ffbbf1df3cd0451e5be1530f1b392d89b93d8ff515adc8348224c8",
+      "expected_condition_config_fingerprint": "5fa120b330ffbbf1df3cd0451e5be1530f1b392d89b93d8ff515adc8348224c8",
+      "device_config_file": "device_standard_dcms_v0.1.json",
+      "device_config_sha256": "6ace99ae80ff8383233f1851a6c45fce28435423044f02a34e0c1a5dd4eed174",
       "device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "expected_device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "config_provenance_matches_current_configs": true,
       "reused_existing_state": false,
+      "stale_state_rerun": false,
+      "stale_state_reason": [],
       "state": {
         "state_id": "phase6-ar-al-dcms-config",
         "schema_version": "0.2.0",
@@ -313,13 +327,13 @@
         },
         "state_applicability_status": "synthetic_benchmark",
         "device_validation_eligible": false,
-        "state_manifest_sha256": "be2fefa52474eb0412b3e1ab6c1ce230e83455c50c7df400b3d9f5c258705a0c"
+        "state_manifest_sha256": "97f7a04444d249ea49604693e8f6aa817bfde8ea9b91e903a8c173d44a9c4ba7"
       },
       "expected_complete_period": false,
       "pipeline": {
         "ok": true,
         "request_id": "phase16b-spectral-contract_test-phase6-ar-al-dcms-config",
-        "request_content_sha256": "a0b1f118acfa53b78208265112d0ad2a4d4030a46b63fa236f0fae7bd916341b",
+        "request_content_sha256": "55648fd7cb97ee82b4f7631b11897c1d632dba78fa60fed02c0a46beef37790c",
         "backend": {
           "name": "contract_test",
           "spectral_origin": "contract_test_synthetic_not_physical",
@@ -505,7 +519,7 @@
         "pulse_integration_reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid"
       },
       "ok": true,
-      "elapsed_s": 0.19875900000079127
+      "elapsed_s": 0.23182559999986552
     },
     {
       "schema": "pvdplasmatwin_phase16c_standard_cases",
@@ -516,8 +530,15 @@
       "condition_config_file": "condition_ar_cu_dcms_mode_b_v0.1.json",
       "condition_config_sha256": "fdf4458b1c015257660d1f4f585d3d4f4615e0c942de602aa1ea9724dd4bde77",
       "condition_config_fingerprint": "f1041acb996ec94fa61c50745928fa9106a91da89985f1c6ebf344d55cb3b718",
+      "expected_condition_config_fingerprint": "f1041acb996ec94fa61c50745928fa9106a91da89985f1c6ebf344d55cb3b718",
+      "device_config_file": "device_standard_dcms_v0.1.json",
+      "device_config_sha256": "6ace99ae80ff8383233f1851a6c45fce28435423044f02a34e0c1a5dd4eed174",
       "device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "expected_device_config_fingerprint": "414c9012cd5e8ee8e18e07829699467cc8e40122967c87162b1644e93cd3d645",
+      "config_provenance_matches_current_configs": true,
       "reused_existing_state": false,
+      "stale_state_rerun": false,
+      "stale_state_reason": [],
       "state": {
         "state_id": "phase6-ar-cu-dcms-config",
         "schema_version": "0.2.0",
@@ -559,13 +580,13 @@
         },
         "state_applicability_status": "synthetic_benchmark",
         "device_validation_eligible": false,
-        "state_manifest_sha256": "72f6ca7e74394d1c86c50a026f1e76add032508eec327778c05704a27a2e1639"
+        "state_manifest_sha256": "3cd4c39a132a5e4824830ae0e12fa8e265bd2f243a2b7caf83a7e5740b6a1ebd"
       },
       "expected_complete_period": false,
       "pipeline": {
         "ok": true,
         "request_id": "phase16b-spectral-contract_test-phase6-ar-cu-dcms-config",
-        "request_content_sha256": "dc3acbe3d1605c2746c9a926b5fce2338ec641da6326f21f558d438bda16849f",
+        "request_content_sha256": "049747298aaa3c2de571656c427a0b55b517d77ab310f691f78c1f0b2051c304",
         "backend": {
           "name": "contract_test",
           "spectral_origin": "contract_test_synthetic_not_physical",
@@ -751,7 +772,7 @@
         "pulse_integration_reason": "complete_period_required: selected samples are not an explicitly declared, converged complete period covering the full time grid"
       },
       "ok": true,
-      "elapsed_s": 0.22809240000060527
+      "elapsed_s": 0.25910989999829326
     },
     {
       "schema": "pvdplasmatwin_phase16c_standard_cases",
@@ -762,8 +783,15 @@
       "condition_config_file": "condition_ar_al_hipims_trapezoid_v0.1.json",
       "condition_config_sha256": "9841930035bbdb4f013ec4e75b4a51fcf4d20ef80296fdc68832178c3f304327",
       "condition_config_fingerprint": "26ffcdc217f6bccad7382574495824c1c0b5475571447dbff057b13e945593e7",
+      "expected_condition_config_fingerprint": "26ffcdc217f6bccad7382574495824c1c0b5475571447dbff057b13e945593e7",
+      "device_config_file": "device_standard_hipims_v0.1.json",
+      "device_config_sha256": "5a3555e844ad47c9412089a54cafe0572d86455c7205dff8c8b0117b248308d2",
       "device_config_fingerprint": "3e9fe788ace2ff66a6e46bef210f8c8592862635ec110062067585fb4f9bddf9",
+      "expected_device_config_fingerprint": "3e9fe788ace2ff66a6e46bef210f8c8592862635ec110062067585fb4f9bddf9",
+      "config_provenance_matches_current_configs": true,
       "reused_existing_state": false,
+      "stale_state_rerun": false,
+      "stale_state_reason": [],
       "state": {
         "state_id": "phase6-ar-al-hipims-trapezoid",
         "schema_version": "0.2.0",
@@ -880,13 +908,13 @@
         },
         "state_applicability_status": "synthetic_benchmark",
         "device_validation_eligible": false,
-        "state_manifest_sha256": "e4b5612487cd79c4efc37833a01c58c137bae2a3d57d0fa179cf205fa14a12ec"
+        "state_manifest_sha256": "5dff7cea14c686e1a2502161d7c3fca883d20bba68ed5d05d3708ae53b6d7e03"
       },
       "expected_complete_period": true,
       "pipeline": {
         "ok": true,
         "request_id": "phase16b-spectral-contract_test-phase6-ar-al-hipims-trapezoid",
-        "request_content_sha256": "4b09c7419c0b69c6d86185464cdef03b141b423615f2d379f5ed091a2c1b7afe",
+        "request_content_sha256": "dee5e206a334b9b71797ed780d9f4969ef919e578d3ba4ddddc9029e78cefd6b",
         "backend": {
           "name": "contract_test",
           "spectral_origin": "contract_test_synthetic_not_physical",
@@ -1163,10 +1191,10 @@
         "pulse_integration_reason": null
       },
       "ok": true,
-      "elapsed_s": 6.1869157000001
+      "elapsed_s": 7.819708499999251
     }
   ],
-  "elapsed_s": 6.765965399999914,
+  "elapsed_s": 8.495642300000327,
   "limitations": [
     "Public standard-case evidence defaults to the contract_test spectral backend, which is a synthetic protocol test and not a physical ArSpecTwin spectrum.",
     "Steady DC cases are single-time states with no periodic metadata; complete_period is false and pulse integration is not applicable.",

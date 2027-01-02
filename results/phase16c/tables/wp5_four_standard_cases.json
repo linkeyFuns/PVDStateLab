@@ -26,6 +26,6 @@
   },
   "backend": "contract_test",
   "physical_spectrum_public_standard_cases": false,
-  "elapsed_s": 6.765965399999914,
+  "elapsed_s": 8.495642300000327,
   "standard_cases_dir": "results/phase16c/standard_cases"
 }

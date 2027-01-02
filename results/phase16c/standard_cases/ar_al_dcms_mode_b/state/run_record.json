@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2027-01-02T13:28:05Z",
+  "created_utc": "2027-01-02T14:01:28Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_dcms_mode_b_example",
@@ -395,7 +395,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "be2fefa52474eb0412b3e1ab6c1ce230e83455c50c7df400b3d9f5c258705a0c",
+    "state_manifest_sha256": "97f7a04444d249ea49604693e8f6aa817bfde8ea9b91e903a8c173d44a9c4ba7",
     "state_arrays_sha256": "7b8d544226867768be7e85d6c6320692be8d2f5d8280a6877032e96597ff30a3",
     "state_id": "phase6-ar-al-dcms-config",
     "state_summary": {

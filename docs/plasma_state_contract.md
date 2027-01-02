@@ -161,8 +161,8 @@ n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
 ### 4.2.2 严格周期性元数据
 
 - schema：`pvdplasmatwin_periodicity_metadata 0.1.0`，存放于 `provenance["periodicity"]`（读取兼容 `applicability["periodicity"]`）：`is_periodic`、`complete_period`、`period_s`、`time_grid_s`、`time_grid_start_s`/`time_grid_end_s`/`time_span_s`、`periodic_converged`、`n_periods_iterated`、`source`、`warnings`。
-- 消费端 `periodicity.resolve_state_periodicity(state, selected_time_indices)` 仅在以下条件全部满足时返回 `complete_period=true`：元数据显式存在、`is_periodic=true`、`periodic_converged` 未为 `false`、`period_s` 有限正数且与状态非零时间跨度一致（相对容差 `1e-6`）、元数据 `time_grid_s`（若声明）与状态网格一致、选中的时间索引覆盖全部时间网格且无越界。
-- 任一条件不满足时返回 `complete_period=false`、`period_s=null` 并列出原因（`periodicity_metadata_missing`、`metadata_is_periodic_not_true`、`metadata_periodic_converged_false`、`metadata_complete_period_false`、`metadata_period_s_*`、`metadata_time_grid_*`、`state_time_span_*`、`selected_time_indices_not_full_grid:k_of_n`、`selected_time_index_out_of_range`）。普通瞬态不得推断为完整周期。
+- 消费端 `periodicity.resolve_state_periodicity(state, selected_time_indices)` 仅在以下条件全部满足时返回 `complete_period=true`：元数据显式存在且 `schema="pvdplasmatwin_periodicity_metadata"`/`schema_version="0.1.0"` 受支持；`is_periodic is true`、`complete_period is true`、`periodic_converged is true`；`period_s` 为有限正数且与状态非零时间跨度一致（相对容差 `1e-6`）；必需字段 `time_grid_s` 与状态网格形状/有限性/数值一致，且 `time_grid_start_s`/`time_grid_end_s`/`time_span_s` 均声明并与状态一致；`n_periods_iterated` 若声明必须为非负整数；选中的时间索引覆盖全部时间网格且无越界。
+- 任一条件不满足时返回 `complete_period=false`、`period_s=null` 并列出原因（`periodicity_metadata_missing`、`metadata_schema_invalid`、`metadata_schema_version_unsupported`、`metadata_is_periodic_not_true`、`metadata_periodic_converged_missing`/`_not_boolean`/`_false`、`metadata_complete_period_not_true`/`_false`、`metadata_period_s_*`、`metadata_n_periods_iterated_invalid`、`metadata_time_grid_*`、`state_time_span_*`、`selected_time_indices_not_full_grid:k_of_n`、`selected_time_index_out_of_range`）。普通瞬态不得推断为完整周期。
 
 ### 4.2.3 EEDF/电子群消费协议（不改变 PlasmaState schema）
 

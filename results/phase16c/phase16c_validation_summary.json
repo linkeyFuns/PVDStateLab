@@ -81,8 +81,8 @@
         "canonical_config_fingerprint_ok": true,
         "batch_cache_hit_with_fingerprints": true,
         "in_place_config_content_change_invalidates_cache": true,
-        "first_cache_key": "c3fc41255597861b9b5a7d633291b5ea46a3a782025df7b91744a39eec816ca5",
-        "after_config_change_cache_key": "5acc59e9ae3101957f53e5d5e915d35512d05b976aa27062bda49f405e7cd842"
+        "first_cache_key": "9ee973b008fe5d32821be2984f3629a96450146a70fea193d48759d02d7b5ceb",
+        "after_config_change_cache_key": "9dfb95d0c686e374c10cb133f91cd111e0c1e0767b4889b97a0380375c83b0f4"
       },
       "threshold": "package/model/external code/config fingerprints recorded; batch cache hit includes fingerprints; changed config content changes fingerprint/cache key and reruns",
       "evidence": "results/phase16c/tables/wp3_fingerprints_cache.json"
@@ -173,7 +173,7 @@
         },
         "backend": "contract_test",
         "physical_spectrum_public_standard_cases": false,
-        "elapsed_s": 6.765965399999914,
+        "elapsed_s": 8.495642300000327,
         "standard_cases_dir": "results/phase16c/standard_cases"
       },
       "threshold": "all 4 contract_test standard cases pass; steady DC never complete period and pulse not applicable; HiPIMS complete period with 61x2 records, normalized weights and trapezoidal pulse integration",
@@ -224,7 +224,7 @@
             "dl_unified_spectral_pulse_integrated_spectra_csv",
             "dl_unified_spectral_bundle_zip"
           ],
-          "elapsed_s": 4.302228700000342
+          "elapsed_s": 5.091529799999989
         }
       },
       "threshold": "Workbench AppTest shows ordered six modules, state metadata preview + ZIP, evolution charts, failed-task retry recovery, external EEDF policy UI, spectral periodicity/pulse/diagnostics; CLI standard-cases and rich spectral-run fields work",

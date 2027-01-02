@@ -9,6 +9,7 @@ complete-period label.
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Any, Mapping, Sequence
 
 import numpy as np
@@ -96,10 +97,12 @@ def resolve_state_periodicity(
     """Strictly resolve whether the selected state samples are a complete period.
 
     ``complete_period`` is true only with explicit, consistent metadata:
-    ``is_periodic=true``, not marked unconverged, ``period_s`` matching a
-    non-zero time-grid span, optional ``time_grid_s`` matching the state grid,
-    and all state time indices selected.  Ordinary transients without periodic
-    metadata always resolve to ``complete_period=false, period_s=None``.
+    schema/version present and supported, ``is_periodic=true``, explicit
+    boolean ``periodic_converged=true``, explicit boolean
+    ``complete_period=true``, ``period_s`` matching a non-zero time-grid span,
+    declared ``time_grid_s`` matching the state grid, and all state time
+    indices selected.  Ordinary transients without periodic metadata always
+    resolve to ``complete_period=false, period_s=None``.
     """
     n_times = int(state.n_times)
     selected = [int(index) for index in selected_time_indices]
@@ -123,22 +126,34 @@ def resolve_state_periodicity(
     declared_converged: bool | None = None
     declared_period_s: float | None = None
     grid_matches: bool | None = None
+    n_periods_iterated: int | None = None
     if metadata is not None:
+        if metadata.get("schema") != PERIODICITY_METADATA_SCHEMA:
+            reasons.append("metadata_schema_invalid")
+        if metadata.get("schema_version") != PERIODICITY_METADATA_VERSION:
+            reasons.append("metadata_schema_version_unsupported")
         declared_is_periodic = metadata.get("is_periodic") is True
         if not declared_is_periodic:
             reasons.append("metadata_is_periodic_not_true")
         raw_converged = metadata.get("periodic_converged")
         if raw_converged is None:
-            warnings.append("periodic_converged not declared in periodicity metadata")
+            reasons.append("metadata_periodic_converged_missing")
+        elif not isinstance(raw_converged, bool):
+            reasons.append("metadata_periodic_converged_not_boolean")
         else:
-            declared_converged = bool(raw_converged)
+            declared_converged = raw_converged
             if not declared_converged:
                 reasons.append("metadata_periodic_converged_false")
-        if metadata.get("complete_period") is False:
+        raw_complete = metadata.get("complete_period")
+        if raw_complete is False:
             reasons.append("metadata_complete_period_false")
+        elif raw_complete is not True:
+            reasons.append("metadata_complete_period_not_true")
         raw_period = metadata.get("period_s")
         if raw_period is None:
             reasons.append("metadata_period_s_missing")
+        elif isinstance(raw_period, bool) or not isinstance(raw_period, numbers.Real):
+            reasons.append("metadata_period_s_not_numeric")
         else:
             try:
                 declared_period_s = float(raw_period)
@@ -150,14 +165,47 @@ def resolve_state_periodicity(
             ):
                 reasons.append("metadata_period_s_invalid")
                 declared_period_s = None
+        raw_n_periods = metadata.get("n_periods_iterated")
+        if raw_n_periods is None:
+            warnings.append("n_periods_iterated not declared in periodicity metadata")
+        elif (
+            isinstance(raw_n_periods, bool)
+            or not isinstance(raw_n_periods, numbers.Integral)
+            or int(raw_n_periods) < 0
+        ):
+            reasons.append("metadata_n_periods_iterated_invalid")
+        else:
+            n_periods_iterated = int(raw_n_periods)
+        state_grid = np.asarray(state.time_s, dtype=float)
         raw_grid = metadata.get("time_grid_s")
-        state_grid = np.asarray(state.time_s, dtype=float).reshape(-1)
-        if raw_grid is not None:
+        if raw_grid is None:
+            grid_matches = False
+            reasons.append("metadata_time_grid_missing")
+        elif not isinstance(raw_grid, (list, tuple, np.ndarray)):
+            grid_matches = False
+            reasons.append("metadata_time_grid_shape_or_finiteness_mismatch")
+        else:
+            grid_array: np.ndarray | None = None
             try:
-                grid_array = np.asarray([float(value) for value in raw_grid], dtype=float)
+                if isinstance(raw_grid, np.ndarray):
+                    if raw_grid.dtype.kind not in "iuf":
+                        raise TypeError("non-numeric time_grid_s dtype")
+                    grid_array = raw_grid.astype(float)
+                else:
+                    if any(
+                        isinstance(value, bool) or not isinstance(value, numbers.Real)
+                        for value in raw_grid
+                    ):
+                        raise TypeError("non-numeric time_grid_s entry")
+                    grid_array = np.asarray([float(value) for value in raw_grid], dtype=float)
             except (TypeError, ValueError):
-                grid_array = np.asarray([], dtype=float)
-            if grid_array.shape != state_grid.shape or not np.all(np.isfinite(grid_array)):
+                grid_array = None
+            if (
+                grid_array is None
+                or grid_array.ndim != state_grid.ndim
+                or grid_array.shape != state_grid.shape
+                or not np.all(np.isfinite(grid_array))
+            ):
                 grid_matches = False
                 reasons.append("metadata_time_grid_shape_or_finiteness_mismatch")
             elif not np.allclose(
@@ -167,10 +215,27 @@ def resolve_state_periodicity(
                 reasons.append("metadata_time_grid_values_mismatch_state")
             else:
                 grid_matches = True
-        else:
-            warnings.append("time_grid_s not declared in periodicity metadata; state grid used")
+        if grid_matches and state_grid.size >= 2:
+            span = float(state_grid[-1] - state_grid[0])
+            for field_name, expected in (
+                ("time_grid_start_s", float(state_grid[0])),
+                ("time_grid_end_s", float(state_grid[-1])),
+                ("time_span_s", span),
+            ):
+                if field_name not in metadata or metadata.get(field_name) is None:
+                    reasons.append(f"metadata_{field_name}_missing")
+                    continue
+                raw_value = metadata.get(field_name)
+                if isinstance(raw_value, bool) or not isinstance(raw_value, numbers.Real):
+                    reasons.append(f"metadata_{field_name}_not_numeric")
+                    continue
+                value = float(raw_value)
+                if not math.isfinite(value) or not math.isclose(
+                    value, expected, rel_tol=_PERIOD_MATCH_RTOL, abs_tol=_PERIOD_MATCH_ATOL
+                ):
+                    reasons.append(f"metadata_{field_name}_mismatch")
 
-    state_grid = np.asarray(state.time_s, dtype=float).reshape(-1)
+    state_grid = np.asarray(state.time_s, dtype=float)
     span = float(state_grid[-1] - state_grid[0]) if state_grid.size >= 2 else 0.0
     if declared_period_s is not None:
         if span <= 0.0:
@@ -195,11 +260,7 @@ def resolve_state_periodicity(
         "metadata_source": metadata_source,
         "is_periodic_declared": bool(declared_is_periodic),
         "periodic_converged": declared_converged,
-        "n_periods_iterated": (
-            None
-            if metadata is None or metadata.get("n_periods_iterated") is None
-            else int(metadata.get("n_periods_iterated"))
-        ),
+        "n_periods_iterated": n_periods_iterated,
         "declared_period_s": declared_period_s,
         "state_time_span_s": span,
         "time_grid_matches_state": grid_matches,

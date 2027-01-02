@@ -145,7 +145,7 @@ def model_asset_fingerprint(asset_root: str | Path | None, model_id: str | None)
             "asset_total_bytes": 0,
         }
     root = Path(str(asset_root))
-    if not root.is_dir():
+    if not root.exists():
         return {
             "model_id": model_id,
             "asset_present": False,
@@ -156,25 +156,31 @@ def model_asset_fingerprint(asset_root: str | Path | None, model_id: str | None)
             "asset_total_bytes": 0,
         }
     model_name = str(model_id or "").strip()
-    candidates = []
     if model_name:
-        candidates.append(root / model_name)
-    candidates.append(root)
-    target: Path | None = None
-    for candidate in candidates:
-        if candidate.exists() and (candidate.is_file() or candidate.is_dir()):
-            target = candidate
-            break
-    if target is None:
-        return {
-            "model_id": model_id,
-            "asset_present": False,
-            "asset_kind": "model_missing",
-            "asset_version": None,
-            "asset_content_sha256": None,
-            "asset_file_count": 0,
-            "asset_total_bytes": 0,
-        }
+        relative = Path(model_name)
+        if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts):
+            return {
+                "model_id": model_id,
+                "asset_present": False,
+                "asset_kind": "model_missing",
+                "asset_version": None,
+                "asset_content_sha256": None,
+                "asset_file_count": 0,
+                "asset_total_bytes": 0,
+            }
+        target = root / relative
+        if not target.exists() or not (target.is_file() or target.is_dir()):
+            return {
+                "model_id": model_id,
+                "asset_present": False,
+                "asset_kind": "model_missing",
+                "asset_version": None,
+                "asset_content_sha256": None,
+                "asset_file_count": 0,
+                "asset_total_bytes": 0,
+            }
+    else:
+        target = root
     content = path_content_sha256(target)
     version: str | None = None
     for metadata_name in ("asset_version.json", "model_version.json", "version.json"):
@@ -196,7 +202,7 @@ def model_asset_fingerprint(asset_root: str | Path | None, model_id: str | None)
         "asset_present": True,
         "asset_kind": content["kind"],
         "asset_name": target.name,
-        "asset_version": version or (str(model_id) if model_id else None),
+        "asset_version": version,
         "asset_content_sha256": content["content_sha256"],
         "asset_file_count": content["file_count"],
         "asset_total_bytes": content["total_bytes"],

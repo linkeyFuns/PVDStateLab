@@ -2,7 +2,7 @@
   "schema": "pvdplasmatwin_spectral_pipeline_result",
   "version": "0.1.0",
   "request_id": "phase16b-spectral-contract_test-phase6-pure-ar-config",
-  "request_content_sha256": "e37c6425432bea39e97621ea567dbc20711d232396a8b9758bb9a3db4d8b71e9",
+  "request_content_sha256": "05bef278c67a385633c814a1fd51d8024d5ec0551346e18b708683f4d2c63489",
   "request_schema_version": "0.2.0",
   "source_state": {
     "state_id": "phase6-pure-ar-config",
@@ -54,7 +54,7 @@
       "validation_ok": true,
       "validation_failures": [],
       "schema_version": "0.2.0",
-      "request_content_sha256": "e37c6425432bea39e97621ea567dbc20711d232396a8b9758bb9a3db4d8b71e9",
+      "request_content_sha256": "05bef278c67a385633c814a1fd51d8024d5ec0551346e18b708683f4d2c63489",
       "species_totals_m3": {
         "ArI": 1.207161753627938e+20,
         "ArII": 4.411355144732572e+17,
@@ -116,14 +116,14 @@
       },
       "data_version": {
         "model_id": "phase16b_contract_test_backend_not_physical",
-        "dataset_sha256": "b811a1a51a259a4df12409b675499dbdf34c8d397ec7993bf5dbe8df129313b1",
+        "dataset_sha256": "bfb199660bf1545f0bee0328532498cc31c92b2730f61d6cc3d19ace2a2eb318",
         "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
         "consumer_version": "0.1.0",
         "request_schema_version": "0.2.0"
       },
       "applicability": {
         "model_id": "phase16b_contract_test_backend_not_physical",
-        "dataset_sha256": "b811a1a51a259a4df12409b675499dbdf34c8d397ec7993bf5dbe8df129313b1",
+        "dataset_sha256": "bfb199660bf1545f0bee0328532498cc31c92b2730f61d6cc3d19ace2a2eb318",
         "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
         "wavelength_range_nm": [
           300.0,
@@ -177,10 +177,25 @@
         "schema": "pvdplasmatwin_content_fingerprints_v1",
         "contract_test_backend": true,
         "physical_spectrum": false,
-        "synthetic_identity_sha256": "b811a1a51a259a4df12409b675499dbdf34c8d397ec7993bf5dbe8df129313b1",
-        "config_fingerprint": "c9adbf3c4b5ed458ae7e4f649b00ad299bb1cefea1f21b10bd385b5bda1bc65a",
+        "synthetic_identity_sha256": "bfb199660bf1545f0bee0328532498cc31c92b2730f61d6cc3d19ace2a2eb318",
+        "config_fingerprint": "1f7403eaa6aa14cbb7dd2f9fdc99028c1210a60d103de32bc3c03f285f33277c",
         "note": "contract-test synthetic fingerprints for protocol testing only; not actual dataset/model/code content hashes"
       },
+      "computed_acceptance_flags": {
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "response_identity_flags": {
+        "ar_star_is_spectroscopic_level": false,
+        "metal_cr_included": false,
+        "background_spectral_species_included": false
+      },
+      "validity_domain_declared": false,
       "external_consumer_cache_hit": false,
       "line_count": 4,
       "line_counts_by_species": {
@@ -535,7 +550,11 @@
     "max_equilibrium_normalized_residual": 0.0,
     "request_identity_all_match": true,
     "data_version_all_present": true,
+    "data_version_all_ok": true,
     "applicability_all_present": true,
+    "applicability_domain_all_ok": true,
+    "applicability_validity_domain_declared_records": 0,
+    "applicability_validity_domain_not_declared_records": 1,
     "constraint_vs_external_source_sink_distinguished": true,
     "effective_ar_star_not_mapped_to_spectroscopic_level": true,
     "metal_cr_included": false,

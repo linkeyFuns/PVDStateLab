@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2027-01-02T13:28:05Z",
+  "created_utc": "2027-01-02T14:01:28Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "pure_ar_steady_example",
@@ -223,7 +223,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "cfa4d6c06c1884721edbe7038b6a04d141bdb1746094b0aeb9b4c028978fcdf5",
+    "state_manifest_sha256": "6a8123667277e08f201ba51949bd259a215ac81ab7f27f1d22e1c5d485cc6f7a",
     "state_arrays_sha256": "bfa729031bcd08e7d8c0f0f8d4929054d4fb1d1f51f04480e6ad025a71e0f57f",
     "state_id": "phase6-pure-ar-config",
     "state_summary": {

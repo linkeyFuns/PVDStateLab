@@ -26,7 +26,12 @@ from pvdplasmatwin.spectral_pipeline import (
 )
 from pvdplasmatwin.state import PLASMA_STATE_SEMANTICS_VERSION
 from pvdplasmatwin.state.io import load_plasma_state, save_plasma_state
-from pvdplasmatwin.workflows import run_condition_config
+from pvdplasmatwin.workflows import (
+    _resolve_ref,
+    load_condition_config,
+    load_device_config,
+    run_condition_config,
+)
 
 STANDARD_CASES_SCHEMA = "pvdplasmatwin_phase16c_standard_cases"
 STANDARD_CASES_VERSION = "0.1.0"
@@ -193,6 +198,40 @@ def _pipeline_summary(result: Mapping[str, Any], case_dir: Path | None) -> dict[
     }
 
 
+def _expected_config_fingerprints(config_path: Path) -> tuple[str, str, str, str]:
+    condition = load_condition_config(config_path)
+    device_ref = _resolve_ref(condition.device_config, config_path.parent)
+    if device_ref is None:
+        raise ValueError("condition config device_config path is empty")
+    device_file = Path(device_ref)
+    if not device_file.is_file():
+        raise FileNotFoundError(f"device config not found for standard case: {device_file}")
+    device = load_device_config(device_file)
+    condition_fp = config_fingerprint(condition.to_dict())
+    device_fp = config_fingerprint(device.to_dict())
+    return condition_fp, device_fp, device_file.name, sha256_file(device_file)
+
+
+def _state_config_provenance_match(
+    state: Any,
+    expected_condition_fp: str,
+    expected_device_fp: str,
+) -> tuple[bool, list[str]]:
+    provenance = state.provenance if isinstance(state.provenance, Mapping) else {}
+    problems: list[str] = []
+    condition_snapshot = provenance.get("condition_config")
+    device_snapshot = provenance.get("device_config")
+    if not isinstance(condition_snapshot, Mapping):
+        problems.append("state provenance missing condition_config snapshot")
+    elif config_fingerprint(condition_snapshot) != expected_condition_fp:
+        problems.append("state condition_config snapshot does not match current condition config")
+    if not isinstance(device_snapshot, Mapping):
+        problems.append("state provenance missing device_config snapshot")
+    elif config_fingerprint(device_snapshot) != expected_device_fp:
+        problems.append("state device_config snapshot does not match current device config")
+    return not problems, problems
+
+
 def run_standard_case(
     case_id: str,
     output_dir: str | Path,
@@ -227,20 +266,60 @@ def run_standard_case(
     if not config_path.is_file():
         raise FileNotFoundError(f"standard case condition config not found: {config_path}")
     config_sha = sha256_file(config_path)
+    (
+        expected_condition_config_fingerprint,
+        expected_device_config_fingerprint,
+        device_config_file,
+        device_config_sha,
+    ) = _expected_config_fingerprints(config_path)
 
     state_dir = case_dir / "state"
     reused_state = False
+    stale_state_rerun = False
+    stale_state_reason: list[str] = []
+    state: Any | None = None
+    state_manifest_sha: str | None = None
     if state_path is not None:
         loaded_state_path = Path(state_path)
+        state = load_plasma_state(loaded_state_path)
+        state.validate()
+        matches, problems = _state_config_provenance_match(
+            state, expected_condition_config_fingerprint, expected_device_config_fingerprint
+        )
+        if not matches:
+            raise ValueError(
+                "explicit standard-case state_path config provenance mismatch: "
+                + "; ".join(problems)
+            )
         reused_state = True
     elif (state_dir / "plasma_state.json").is_file():
         loaded_state_path = state_dir / "plasma_state.json"
-        reused_state = True
-    else:
+        candidate_state = load_plasma_state(loaded_state_path)
+        candidate_state.validate()
+        matches, problems = _state_config_provenance_match(
+            candidate_state,
+            expected_condition_config_fingerprint,
+            expected_device_config_fingerprint,
+        )
+        if matches:
+            state = candidate_state
+            reused_state = True
+        else:
+            stale_state_rerun = True
+            stale_state_reason = problems
+    if state is None:
         condition_result = run_condition_config(config_path, output_dir=state_dir)
         loaded_state_path = state_dir / str(condition_result["outputs"]["state_manifest"])
-    state = load_plasma_state(loaded_state_path)
-    state.validate()
+        state = load_plasma_state(loaded_state_path)
+        state.validate()
+    matches, problems = _state_config_provenance_match(
+        state, expected_condition_config_fingerprint, expected_device_config_fingerprint
+    )
+    if not matches:
+        raise ValueError(
+            "standard-case state config provenance does not match current configs: "
+            + "; ".join(problems)
+        )
     state_manifest_sha = sha256_file(loaded_state_path)
 
     effective_weights = dict(zone_weights if zone_weights is not None else case["zone_weights"])
@@ -320,10 +399,22 @@ def run_standard_case(
             if isinstance(condition_snapshot, Mapping)
             else None
         ),
+        "expected_condition_config_fingerprint": expected_condition_config_fingerprint,
+        "device_config_file": device_config_file,
+        "device_config_sha256": device_config_sha,
         "device_config_fingerprint": (
             config_fingerprint(device_snapshot) if isinstance(device_snapshot, Mapping) else None
         ),
+        "expected_device_config_fingerprint": expected_device_config_fingerprint,
+        "config_provenance_matches_current_configs": bool(
+            isinstance(condition_snapshot, Mapping)
+            and config_fingerprint(condition_snapshot) == expected_condition_config_fingerprint
+            and isinstance(device_snapshot, Mapping)
+            and config_fingerprint(device_snapshot) == expected_device_config_fingerprint
+        ),
         "reused_existing_state": reused_state,
+        "stale_state_rerun": stale_state_rerun,
+        "stale_state_reason": stale_state_reason,
         "state": {
             "state_id": state.state_id,
             "schema_version": state.schema_version,

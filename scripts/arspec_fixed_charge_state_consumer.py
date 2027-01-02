@@ -163,39 +163,83 @@ def _arspectwin_code_fingerprint(arspectwin_src: Path | None) -> dict[str, Any]:
     }
 
 
+def _resolve_legacy_v01_eedf_context(policy: str) -> dict[str, Any]:
+    if policy not in EEDF_POLICIES:
+        raise SystemExit(f"unsupported eedf policy {policy!r}; allowed: {EEDF_POLICIES}")
+    if policy == "require_tabulated_eedf":
+        raise SystemExit(
+            "legacy v0.1 request has no tabulated EEDF support; "
+            "require_tabulated_eedf selected and this consumer does not consume tabulated EEDF"
+        )
+    if policy == "require_two_group_effective":
+        raise SystemExit(
+            "legacy v0.1 request has no two-group electron data; require_two_group_effective selected"
+        )
+    return {
+        "protocol_active": False,
+        "representation": "legacy_v0_1_request",
+        "tabulated_eedf_available": False,
+        "electron_groups_available": False,
+        "electron_groups_model": None,
+        "policy": policy,
+        "warnings": [
+            "legacy v0.1 request has no phase16c_v1 EEDF protocol; scalar mean-temperature "
+            f"approximation applied under policy {policy}"
+        ],
+        "explicit_approximation_acknowledged": True,
+    }
+
+
 def _validate_and_resolve_eedf_protocol(
     request: dict[str, Any],
     record: dict[str, Any],
     policy: str,
 ) -> dict[str, Any]:
     """Strictly validate EEDF/groups request fields and resolve no-silent-ignore policy."""
+    if policy not in EEDF_POLICIES:
+        raise SystemExit(f"unsupported eedf policy {policy!r}; allowed: {EEDF_POLICIES}")
     eedf = request.get("eedf")
     if not isinstance(eedf, dict):
         raise SystemExit("request eedf must be a mapping")
     protocol_active = eedf.get("protocol_version") == "phase16c_v1"
+    raw_available = eedf.get("available")
+    if raw_available is not None and not isinstance(raw_available, bool):
+        raise SystemExit("request eedf.available must be boolean")
+    tabulated_available = raw_available is True
     groups_available = False
-    tabulated_available = bool(eedf.get("available"))
     model = None
     if not protocol_active:
         if isinstance(record.get("electron_groups"), dict):
             raise SystemExit(
                 "record declares electron_groups without eedf.protocol_version='phase16c_v1'"
             )
-        if policy == "require_tabulated_eedf" and not tabulated_available:
-            raise SystemExit("request has no tabulated EEDF but eedf policy require_tabulated_eedf was selected")
+        if policy == "require_tabulated_eedf":
+            raise SystemExit(
+                "legacy request without phase16c_v1 EEDF protocol cannot satisfy require_tabulated_eedf; "
+                "this consumer does not consume tabulated EEDF samples"
+            )
         if policy == "require_two_group_effective":
             raise SystemExit(
-                "legacy request has no two-group electron protocol but require_two_group_effective was selected"
+                "legacy request without phase16c_v1 EEDF protocol has no two-group electron data; "
+                "require_two_group_effective selected"
             )
         if policy == "auto_strict" and tabulated_available:
-            # Preserve historical v0.2 request compatibility while explicitly
-            # recording that the tabulated distribution was not consumed.
+            raise SystemExit(
+                "legacy request provides tabulated EEDF support; auto_strict refuses silent "
+                "single-temperature collapse. Pass --eedf-policy "
+                "acknowledged_mean_temperature_approximation to explicitly record the approximation."
+            )
+        if tabulated_available:
             warning = (
-                "legacy request without phase16c_v1 EEDF protocol: tabulated EEDF was not consumed; "
-                "single-temperature model evaluation is an explicit mean-temperature approximation"
+                "legacy request without phase16c_v1 EEDF protocol provides tabulated EEDF support; "
+                "single-temperature model evaluation is an explicitly acknowledged "
+                "mean-temperature approximation, not consumption of the full EEDF"
             )
         else:
-            warning = "legacy request without phase16c_v1 EEDF protocol; scalar mean-temperature distribution assumed"
+            warning = (
+                "legacy request without phase16c_v1 EEDF protocol; scalar mean-temperature "
+                "distribution assumed"
+            )
         return {
             "protocol_active": False,
             "representation": "legacy_unclassified",
@@ -204,7 +248,10 @@ def _validate_and_resolve_eedf_protocol(
             "electron_groups_model": None,
             "policy": policy,
             "warnings": [warning],
-            "explicit_approximation_acknowledged": True,
+            "explicit_approximation_acknowledged": bool(
+                policy == "acknowledged_mean_temperature_approximation"
+                or not tabulated_available
+            ),
         }
     representation = eedf.get("representation")
     allowed = (
@@ -518,16 +565,7 @@ def main() -> int:
     if request_version == "0.2.0":
         eedf_context = _validate_and_resolve_eedf_protocol(request, record, args.eedf_policy)
     else:
-        eedf_context = {
-            "protocol_active": False,
-            "representation": "legacy_v0_1_request",
-            "tabulated_eedf_available": False,
-            "electron_groups_available": False,
-            "electron_groups_model": None,
-            "policy": args.eedf_policy,
-            "warnings": ["legacy v0.1 request has no phase16c_v1 EEDF protocol"],
-            "explicit_approximation_acknowledged": True,
-        }
+        eedf_context = _resolve_legacy_v01_eedf_context(args.eedf_policy)
     background_species = [
         {
             "species_id": species_id,

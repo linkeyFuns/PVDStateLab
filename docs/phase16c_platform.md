@@ -45,6 +45,7 @@ $$n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
   - `require_tabulated_eedf`：要求请求真实携带表格 EEDF，否则拒绝；
   - `require_two_group_effective`：要求真实双群电子数据，否则拒绝。
 - 响应扩展校验：`eedf_protocol` 回显协议版本、表示、策略与处理方式（`mean_temperature_approximation_acknowledged`/真实支持消费标记），与请求不匹配或策略未记录即拒绝；`contract_test` 后端显式使用非物理测试策略 `contract_test_synthetic_not_physical` 并标注 `physical_spectrum=false`。
+- 旧版/非协议请求与响应同样受约束：旧版请求 `eedf.available=true` 时消费端拒绝 `auto_strict`（禁止静默平均温度折叠），拒绝 `require_tabulated_eedf`/`require_two_group_effective`（消费端不真实读取表格 EEDF/双群），仅显式 `acknowledged_mean_temperature_approximation` 可继续并记录确认与近似告警；`spectral_consistency` 对旧版响应的 `eedf_protocol` 也执行策略白名单、确认与告警校验。
 - 边界：不新增金属 CR，不修改 ArSpecTwin；平均温度外推的物理局限显式记录，不把协议测试谱或外部模型假设结果当实验验证。
 
 ## 3. WP3 内容/代码/配置指纹与缓存失效
@@ -60,6 +61,7 @@ $$n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
 | 消费者/请求/数据集相关哈希 | 消费脚本内容哈希、请求内容哈希、数据集内容哈希与外部响应回显校验 |
 
 - 流水线在每条响应校验中要求指纹存在、schema 正确且与本地计算的脚本/模型资产/外部代码/配置指纹一致；不一致即拒绝，防止旧谱或用错模型/代码的结果被复用。
+- 缺失模型资产严格处理：指定 `model_id` 时只在 `asset_root` 内按相对路径解析，拒绝绝对路径、空路径段与 `..` 穿越；模型文件缺失时返回 `asset_kind="model_missing"`、`asset_present=false` 且不产生内容哈希，不回退为资产根目录哈希，也不把 `model_id` 冒充为 `asset_version`。
 - 外部消费缓存键包含请求内容哈希、消费脚本哈希、后端配置与模型/外部代码/资产/配置指纹；缓存命中前核对指纹，内容变化即重跑。
 - 批量任务缓存键纳入配置文件内容哈希（原地修改内容也失效）、状态内容、相关选项、模型资产与代码/配置指纹；缓存条目记录指纹并在命中前校验产物完整性。缓存版本 `BATCH_CACHE_VERSION="0.2.0"`。
 
@@ -69,20 +71,21 @@ $$n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
 
 | 字段 | 说明 |
 |---|---|
-| `is_periodic` | 显式声明是否周期状态 |
-| `complete_period` | 导出方候选声明（仍由消费端严格复核） |
+| `is_periodic` | 显式声明是否周期状态（必须为布尔 `true`） |
+| `complete_period` | 导出方候选声明（必须为布尔 `true`，仍由消费端严格复核） |
 | `period_s` | 周期长度 [s]，周期态要求有限正数且与状态时间网格跨度一致（相对容差 `1e-6`） |
-| `time_grid_s` | 状态完整时间网格；若声明必须与状态 `time_s` 一致 |
-| `time_grid_start_s` / `time_grid_end_s` / `time_span_s` | 时间网格起止与跨度 |
-| `periodic_converged` / `n_periods_iterated` | 周期收敛声明与迭代周期数 |
+| `time_grid_s` | 必需字段：状态完整时间网格，必须为数值列表/数组并与状态 `time_s` 形状、有限性、数值一致 |
+| `time_grid_start_s` / `time_grid_end_s` / `time_span_s` | 网格一致时必需，必须与状态网格起止/跨度一致 |
+| `periodic_converged` / `n_periods_iterated` | 周期收敛声明（缺失/非布尔/`false` 均拒绝）；迭代周期数（非空时必须为非负整数） |
 | `source` / `warnings` | 元数据来源与告警 |
 
 `resolve_state_periodicity(state, selected_time_indices)` 仅在元数据显式且一致、时间跨度等于声明周期且选中全部时间索引时返回 `complete_period=true`、`period_s=声明值`；否则返回 `complete_period=false`、`period_s=null` 并列出原因，包括：
 
 - `periodicity_metadata_missing`（普通瞬态或未声明元数据永不推断为完整周期）；
-- `metadata_is_periodic_not_true`、`metadata_periodic_converged_false`、`metadata_complete_period_false`；
+- `metadata_schema_invalid`、`metadata_schema_version_unsupported`、`metadata_is_periodic_not_true`、`metadata_periodic_converged_missing`/`_not_boolean`/`_false`、`metadata_complete_period_not_true`/`_false`；
 - `metadata_period_s_missing`/`metadata_period_s_not_numeric`/`metadata_period_s_invalid`；
-- `metadata_time_grid_shape_or_finiteness_mismatch`、`metadata_time_grid_values_mismatch_state`；
+- `metadata_time_grid_missing`、`metadata_time_grid_shape_or_finiteness_mismatch`、`metadata_time_grid_values_mismatch_state`、`metadata_time_grid_start_s_missing`/`_not_numeric`/`_mismatch`、`metadata_time_grid_end_s_*`、`metadata_time_span_s_*`；
+- `metadata_n_periods_iterated_invalid`；
 - `state_time_span_not_positive`、`state_time_span_does_not_match_declared_period_s`；
 - `selected_time_indices_not_full_grid:k_of_n`、`selected_time_index_out_of_range`。
 
@@ -102,6 +105,8 @@ $$n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
 | `ar_al_hipims_trapezoid` | 周期脉冲 HiPIMS | `condition_ar_al_hipims_trapezoid_v0.1.json` | `IR: 0.25, bulk: 0.75` | `true` / 梯形积分，周期 `0.001 s`，61×2=122 条记录 |
 
 输出目录包含：`state/plasma_state.json`（及 NPZ）、`spectra/arspec_request.json`、`spectra/pipeline_result.json`、逐记录 `spectra/records/record_*.json`、`time_resolved_spectra.csv`、`spatial_weighted_time_resolved_spectra.csv`、`pulse_integrated_spectra.csv`、`spatial_weighted_pulse_integrated_spectra.csv`；`summary` 汇总每算例校验指标、周期性检查、周期/区域/脉冲聚合与 CSV 路径。公开标准算例默认 `backend="contract_test"`（`physical_spectrum=false`，非物理协议测试）；可切换 `external_consumer` 只读外部物理消费，但需显式提供外部环境与适用域内状态。
+
+配置来源闭合：标准算例重新计算当前工况/设备配置指纹并要求状态 `provenance["condition_config"]`/`provenance["device_config"]` 与当前配置匹配；自动状态缓存不匹配时标记 `stale_state_rerun=true`/`stale_state_reason` 并重跑 backend；显式 `state_path` 不匹配直接拒绝（不静默复用陈旧状态/旧谱）。流水线校验摘要字段（身份/数据版本/适用域/约束与外部源汇区分/`Ar*` 不映射/金属 CR/背景离子账本）全部由逐记录校验结果派生，并统计适用域已声明/未声明记录数。
 
 空间加权与时间积分沿用 Phase 16B 定义（归一化区域权重 $w_z>0,\sum_z w_z=1$）：
 
@@ -134,4 +139,5 @@ A 线交接：`spectral-aline-handoff --handoff <json> --output-dir <dir> [--bac
 - 公开标准算例与 `contract_test` 谱为显式合成协议测试（`physical_spectrum=false`），**不是**物理/实验光谱；外部 `external_consumer` 谱为本地只读 ArSpecTwin 模型假设结果，非器件/实验验证。
 - 本地真实 A 线交接仅完成域内子集（`time_indices=[1,2]`，IR/bulk，共 4 条记录）的真实物理谱校验；因状态余辉最低 Te 约 `0.091 eV` 低于外部模型声明连续域 `[1.0, 4.5] eV`，完整 31 点周期被显式拒绝（`BLOCKED_OUT_OF_DECLARED_TE_DOMAIN`），不能给出完整周期/脉冲积分真实谱。
 - 金属 CR/Al/Cu 谱线、有效 `Ar*` 映射真实能级、多物种固定态、evaluated 数据等缺口保持原状；不修改 ArSpecTwin；真实受限状态/完整谱/缓存仅存 gitignored `data_local/phase16c/`，公开仓库只保留派生指标/哈希/相对路径，无本机绝对路径。
+- 适用域兼容说明：外部光谱数据集未声明 `validity_domain` 时保留 `validity_domain=null` + `domain_status="not_declared_by_spectral_dataset"` + 显式告警以兼容既有契约 fixture，流水线摘要显式统计已声明/未声明记录数；真实外部模型声明温度/密度边界时严格按边界拒绝域外输入。
 - 器件级物理验证保持 BLOCKED；无下一阶段自动启动，需要用户另行确认。

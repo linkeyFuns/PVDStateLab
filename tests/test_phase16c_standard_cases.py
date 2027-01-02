@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from pvdplasmatwin.standard_cases import (
     STANDARD_CASES,
     run_aline_handoff_spectral,
+    run_standard_case,
     run_standard_cases,
 )
 from test_phase16c_platform import _synthetic_handoff
@@ -165,6 +168,78 @@ def test_aline_handoff_spectral_subset_and_full_period(tmp_path: Path):
     assert full["state"]["n_zones"] == 2
     assert full["source_handoff_sha256"] is not None
     assert len(STANDARD_CASES) == 4
+
+
+def test_standard_case_revalidates_state_config_provenance(tmp_path: Path):
+    repo_config = (
+        Path(__file__).resolve().parents[1]
+        / "examples"
+        / "configs"
+        / "condition_pure_ar_steady_v0.1.json"
+    )
+    base = json.loads(repo_config.read_text(encoding="utf-8"))
+    device_path = (repo_config.parent / base["device_config"]).resolve()
+    base["device_config"] = str(device_path)
+    config_path = tmp_path / "condition_mutable.json"
+    config_path.write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8")
+
+    output_dir = tmp_path / "auto_case"
+    first = run_standard_case(
+        "pure_ar_steady",
+        output_dir,
+        condition_config=config_path,
+        include_transitions=False,
+        write_csv=False,
+    )
+    assert first["ok"] is True
+    assert first["reused_existing_state"] is False
+    assert first["stale_state_rerun"] is False
+    assert first["config_provenance_matches_current_configs"] is True
+    assert first["condition_config_fingerprint"] == first["expected_condition_config_fingerprint"]
+    assert first["device_config_fingerprint"] == first["expected_device_config_fingerprint"]
+    original_condition_fp = first["condition_config_fingerprint"]
+
+    # Same output directory, changed config content -> stale auto state is rerun.
+    base["parameters"]["power_W"] = float(base["parameters"]["power_W"]) + 7.0
+    config_path.write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8")
+    second = run_standard_case(
+        "pure_ar_steady",
+        output_dir,
+        condition_config=config_path,
+        include_transitions=False,
+        write_csv=False,
+    )
+    assert second["ok"] is True
+    assert second["reused_existing_state"] is False
+    assert second["stale_state_rerun"] is True
+    assert second["stale_state_reason"]
+    assert second["config_provenance_matches_current_configs"] is True
+    assert second["condition_config_fingerprint"] != original_condition_fp
+    assert second["condition_config_fingerprint"] == second["expected_condition_config_fingerprint"]
+
+    # Explicit state_path with stale config provenance must be rejected, not reused.
+    stale_state = output_dir / "state" / "plasma_state.json"
+    base["parameters"]["power_W"] = float(base["parameters"]["power_W"]) + 7.0
+    config_path.write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8")
+    failed = run_standard_cases(
+        tmp_path / "explicit_stale",
+        case_ids=["pure_ar_steady"],
+        condition_configs={"pure_ar_steady": config_path},
+        state_paths={"pure_ar_steady": stale_state},
+        include_transitions=False,
+        write_csv=False,
+    )
+    assert failed["all_ok"] is False
+    assert "config provenance mismatch" in failed["cases"][0]["error"]
+    with pytest.raises(ValueError, match="config provenance mismatch"):
+        run_standard_case(
+            "pure_ar_steady",
+            tmp_path / "explicit_stale_direct",
+            condition_config=config_path,
+            state_path=stale_state,
+            include_transitions=False,
+            write_csv=False,
+        )
 
 
 def test_bundled_standard_case_configs_match_examples():

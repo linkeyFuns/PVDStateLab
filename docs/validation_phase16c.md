@@ -51,6 +51,7 @@ python -m compileall -q src tests scripts
 - 策略拒绝：`auto_strict`、`require_tabulated_eedf`、`require_two_group_effective` 对不符合请求均明确拒绝（`consumer_policy_refusals` 全 `true`）。
 - `acknowledged_approximation_recorded=true`：显式确认平均温度近似时记录处理方式；`scalar_only_auto_strict_ok=true`：仅标量平均温度且声明近似时 `auto_strict` 通过。
 - `contract_test_pipeline_eedf_validation_ok=true`；`strict_response_extension_validation_ok=true`；`silent_ignore_rejected=true`；`bad_policy_mismatch_rejected=true`。
+- 旧版/非协议请求与响应闭合：旧版请求 `eedf.available=true` 时拒绝 `auto_strict`（禁止静默单温折叠）、拒绝 `require_tabulated_eedf`/`require_two_group_effective`（消费端不真实读取表格 EEDF/双群）；`acknowledged_mean_temperature_approximation` 必须显式记录确认与近似告警；`spectral_consistency` 对旧版响应的 `eedf_protocol` 同样执行策略、确认与告警校验（回归测试覆盖）。
 
 ## 4. WP3 指纹与缓存失效
 
@@ -58,7 +59,8 @@ python -m compileall -q src tests scripts
 
 - `fingerprint_schema="pvdplasmatwin_content_fingerprints_v1"`；`package_code_fingerprint_ok=true`；`model_asset_content_change_detected=true`；`external_code_content_change_detected=true`；`canonical_config_fingerprint_ok=true`。
 - 批量缓存：`batch_cache_hit_with_fingerprints=true`（第二次运行命中缓存且包含指纹）；`in_place_config_content_change_invalidates_cache=true`（原地修改配置内容后缓存键/指纹变化并重跑）。
-- 示例缓存键变化：`c3fc41255597861b9b5a7d633291b5ea46a3a782025df7b91744a39eec816ca5` → `5acc59e9ae3101957f53e5d5e915d35512d05b976aa27062bda49f405e7cd842`。
+- 缺失模型资产不再回退到资产根目录哈希：指定 `model_id` 时仅在 `asset_root` 内按相对路径解析，拒绝绝对路径/`..` 路径穿越；模型文件缺失时返回 `asset_kind="model_missing"`、`asset_present=false` 且不提供内容哈希；`asset_version` 不再用 `model_id` 冒充（回归测试覆盖）。
+- 示例缓存键变化：`9ee973b008fe5d32821be2984f3629a96450146a70fea193d48759d02d7b5ceb` → `9dfb95d0c686e374c10cb133f91cd111e0c1e0767b4889b97a0380375c83b0f4`。
 
 ## 5. WP4 严格周期性
 
@@ -76,11 +78,15 @@ python -m compileall -q src tests scripts
 
 流水线：`pipeline_missing_metadata_not_complete=true`、`pipeline_valid_complete_period_applicable=true`、`pipeline_subset_downgraded=true`。
 
+严格元数据校验补充（回归测试 `test_periodicity_resolver_rejects_malformed_metadata_strictly` 覆盖）：`schema` 必须等于 `pvdplasmatwin_periodicity_metadata`（否则 `metadata_schema_invalid`），`schema_version` 必须受支持（否则 `metadata_schema_version_unsupported`）；`is_periodic` 必须为布尔 `true`；`periodic_converged` 缺失/非布尔/`false` 分别拒绝；`complete_period` 必须显式为 `true`；`period_s` 必须为非布尔有限正数；`time_grid_s` 为必需字段且必须为数值列表/数组并与状态 `time_s` 形状/有限性/数值一致；网格一致时还校验 `time_grid_start_s`/`time_grid_end_s`/`time_span_s` 必填且与状态一致；`n_periods_iterated` 非空时必须为非负整数（拒绝布尔/字符串/负数）。
+
 ## 6. WP5 四标准算例
 
 `phase16c_standard_cases_summary.json` 与 `results/phase16c/standard_cases/`：
 
-- 4/4 通过（`all_ok=true`，`n_passed=4`，`n_failed=0`；公开运行约 6.77 s），后端 `contract_test`（`physical_spectrum=false`，非物理谱）。
+- 4/4 通过（`all_ok=true`，`n_passed=4`，`n_failed=0`；公开运行约 8.50 s），后端 `contract_test`（`physical_spectrum=false`，非物理谱）。
+- 配置来源闭合：`run_standard_case` 重新计算当前工况/设备配置指纹并要求状态 `provenance["condition_config"]`/`provenance["device_config"]` 与当前配置匹配；自动状态缓存不匹配时记录 `stale_state_rerun=true`/`stale_state_reason` 并重跑后端；显式 `state_path` 来源不匹配直接拒绝（不静默复用旧谱/旧状态）；摘要新增 `expected_condition_config_fingerprint`、`device_config_file`、`device_config_sha256`、`expected_device_config_fingerprint`、`config_provenance_matches_current_configs`、`reused_existing_state`、`stale_state_rerun`、`stale_state_reason`（回归测试 `test_standard_case_revalidates_state_config_provenance` 覆盖）。
+- 流水线校验摘要字段全部由逐记录校验结果派生（`request_identity_all_match`、`data_version_all_ok`、`applicability_domain_all_ok`、`constraint_vs_external_source_sink_distinguished`、`effective_ar_star_not_mapped_to_spectroscopic_level`、`metal_cr_included`、`background_ions_ledger_preserved`），不再硬编码为 `true`；并新增 `applicability_validity_domain_declared_records`/`..._not_declared_records` 统计（回归测试 `test_pipeline_validation_summary_flags_are_derived_from_records` 通过篡改单条记录验证摘要随之降级）。
 - 三个稳态 DC 算例（`pure_ar_steady`、`ar_al_dcms_mode_b`、`ar_cu_dcms_mode_b`）：单时间点、无周期元数据；`complete_period=false`、`pulse_integrated.applicable=false`、`steady_time_averaged_available=true`；记录校验 1/1 通过，EEDF 协议记录 1，指纹校验记录 1，`effective_ar_star_not_mapped_to_spectroscopic_level=true`、`metal_cr_included=false`。
 - `ar_al_hipims_trapezoid`：61×2=122 条记录全部校验通过（`n_failed=0`），`complete_period=true`、周期 `0.001 s`、区域权重 `{"IR":0.25,"bulk":0.75}`、梯形积分 `integration_method="trapezoidal"`、122 条记录/122 条 EEDF 协议记录/122 条指纹校验记录；区域转换计数 IR=4、bulk=4，空间加权 4 条；最高空间加权积分线为 `rad:contract:ArII:434p93`（ArII，434.929 nm，积分辐亮度 `1.0116e-5 J m^-2 sr^-1`，时间平均 `0.010116 W m^-2 sr^-1`）。
 
@@ -90,7 +96,7 @@ python -m compileall -q src tests scripts
 
 - `cli_standard_cases_ok=true`；`cli_spectral_run_new_fields_ok=true`。
 - Streamlit AppTest（`ui_ok=true`）：无异常/错误；六模块顺序 `设备与工况 / 物理求解 / 等离子体状态 / 工况空间 / 虚拟光谱 / 验证与数据`；状态元数据预览（schema 0.2.0/语义版本/周期性）与 JSON/NPZ/ZIP 下载按钮存在；Te/ne 演化图 `vega_lite_chart=2` 与演化选择框存在；失败批量任务重试按钮可用，修复规范后重试成功且失败数为 0，重跑后按钮禁用；外部 EEDF 策略选项包含 `auto_strict`、`acknowledged_mean_temperature_approximation`、`require_tabulated_eedf`、`require_two_group_effective`；`contract_test` 光谱结果含 EEDF 协议/指纹/周期性/脉冲不适用/稳态平均可用，并存在请求 JSON、pipeline JSON、四个 CSV 与 ZIP 下载。
-- 运行耗时约 4.30 s（AppTest 局部运行）。
+- 运行耗时约 5.09 s（AppTest 局部运行）。
 
 ## 8. 本地真实 A 线交接证据（LOCAL_ONLY）
 
@@ -109,7 +115,7 @@ python -m compileall -q src tests scripts
 - 公开标准算例配置随包打包（`pvdplasmatwin.data.standard_cases`，wheel 内 6 个 JSON 文件），与 `examples/configs/` 字节级同步测试通过；wheel 隔离安装后 CLI `info` 与 `standard-cases` smoke 由 CI 验证。
 - 证据卫生：公开证据不含本机绝对路径（`absolute_path_hits=[]`）；受限/本地谱与缓存仅在 `data_local/phase16c/`。
 - 实际交付前检查（2027-01-02，`PYTHONPATH=src` 指向本 worktree，使用项目 `.venv` Python 3.13）：
-  - `python -m pytest -o addopts="" -q --disable-warnings`：`337 passed, 8 skipped, 8 warnings in 142.06s`，退出码 0；新增回归覆盖当前统一语义状态保存/加载不改写 provenance、加载前后请求内容哈希一致。
+  - `python -m pytest -o addopts="" -q --disable-warnings`：`340 passed, 8 skipped, 8 warnings in 168.74s`，退出码 0；回归覆盖当前统一语义状态保存/加载不改写 provenance、加载前后请求内容哈希一致、严格周期性元数据畸形输入、缺失模型资产指纹、标准算例配置来源校验/陈旧状态重跑/显式拒绝、流水线摘要逐记录派生、旧版 EEDF 协议拒绝与一致性校验。
   - `python -m ruff check src tests scripts`：全部通过；`python -m compileall -q src tests scripts`：通过。
   - `python scripts/run_phase16c_validation.py`：退出码 0，gate `PASS_FOR_SOFTWARE_PLATFORM_AND_SYNTHETIC_BENCHMARK_SCOPE_PHYSICAL_VALIDATION_BLOCKED`，9 项检查 8 PASS + 1 `PASS_LOCAL_ONLY`、0 FAIL，`failed=[]`。
   - Phase 16B 兼容回归 `python scripts/run_phase16b_validation.py`：退出码 0，gate `PASS_FOR_SOFTWARE_AND_PROTOCOL_SCOPE_DEVICE_VALIDATION_BLOCKED`，`failed=[]`；`P16B-WP4-MULTI-TIME-DUAL-ZONE-PIPELINE-01` 在显式一致周期性元数据 fixture 下通过，`P16B-WP6-CLI-WORKBENCH-CONSISTENCY-01` 的 CLI/直接请求哈希一致（`a00b58a00b5dce0343a4b742f055493430a1a03542c3517616146237d2bed392`），UI/CLI 身份一致；本地真实周期 artifact 缺失时如实 `NOT_EVALUATED_LOCAL_ARTIFACT_ABSENT`。
@@ -118,6 +124,7 @@ python -m compileall -q src tests scripts
 ## 10. 局限与未闭合项
 
 - 公开标准算例与 `contract_test` 谱不是物理光谱；真实物理谱仅本地只读外部消费域内子集，完整周期因外部声明 Te 域阻塞。
+- 适用域兼容说明：外部光谱数据集未声明 `validity_domain` 时，协议保留 `validity_domain=null` + `domain_status="not_declared_by_spectral_dataset"` + 显式告警以兼容既有 Phase 16B 契约 fixture；流水线摘要分别统计已声明/未声明记录数（`applicability_domain_all_ok` 仍要求字段合法且告警显式）。真实外部 ArSpecTwin 模型在声明温度边界时必须严格按声明边界校验并拒绝域外输入。
 - 不构建金属 CR/Al/Cu 谱线；混合背景仅保留真实 `ne` 与完整离子电荷账本；有效 `Ar*` 永不映射真实能级。
 - 不修改 A 线物理方程/速率/阈值，不声称解决 A 线物理开放项；严格 published-fit 全周期、多物种固定态、evaluated 数据等仍开放。
 - 器件级/实验物理验证保持 BLOCKED。

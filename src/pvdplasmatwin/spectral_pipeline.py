@@ -1494,6 +1494,21 @@ def run_spectral_pipeline(
                 "solver_acceptance": validation["solver_acceptance"],
                 "eedf_protocol": validation.get("eedf_protocol", {}),
                 "fingerprints": validation.get("fingerprints", {}),
+                "computed_acceptance_flags": dict(
+                    validation.get("computed_acceptance_flags") or {}
+                ),
+                "response_identity_flags": {
+                    "ar_star_is_spectroscopic_level": response.get(
+                        "ar_star_is_spectroscopic_level"
+                    ),
+                    "metal_cr_included": response.get("metal_cr_included"),
+                    "background_spectral_species_included": response.get(
+                        "background_spectral_species_included"
+                    ),
+                },
+                "validity_domain_declared": isinstance(
+                    (validation.get("applicability") or {}).get("validity_domain"), Mapping
+                ),
                 "external_consumer_cache_hit": bool(
                     external_outcome.get("cache_hit") if external_outcome is not None else False
                 ),
@@ -1535,6 +1550,46 @@ def run_spectral_pipeline(
     contract_flags = [bool(record["contract_test_backend"]) for record in validation_records]
     physical_spectrum_all = bool(physical_flags) and all(physical_flags)
     physical_spectrum_any = any(physical_flags)
+    record_flags = [
+        record.get("computed_acceptance_flags")
+        if isinstance(record.get("computed_acceptance_flags"), Mapping)
+        else {}
+        for record in validation_records
+    ]
+
+    def _all_records_flag(key: str) -> bool:
+        return bool(validation_records) and all(flags.get(key) is True for flags in record_flags)
+
+    request_identity_all_match = _all_records_flag("request_identity_ok")
+    constraint_distinguished_all = bool(validation_records) and all(
+        flags.get("replaced_row_source_sink_distinguished_ok") is True
+        and flags.get("constraint_residual_ok") is True
+        and flags.get("equilibrium_rows_residual_ok") is True
+        for flags in record_flags
+    )
+    ar_star_not_spectroscopic_all = bool(validation_records) and all(
+        isinstance(record.get("response_identity_flags"), Mapping)
+        and record["response_identity_flags"].get("ar_star_is_spectroscopic_level") is False
+        and record.get("validation_ok") is True
+        and (record.get("computed_acceptance_flags") or {}).get("request_identity_ok") is True
+        for record in validation_records
+    )
+    metal_cr_included_any = not all(
+        isinstance(record.get("response_identity_flags"), Mapping)
+        and record["response_identity_flags"].get("metal_cr_included") is False
+        for record in validation_records
+    ) if validation_records else True
+    background_ledger_preserved_all = bool(validation_records) and all(
+        isinstance(record.get("response_identity_flags"), Mapping)
+        and record["response_identity_flags"].get("background_spectral_species_included") is False
+        and (record.get("computed_acceptance_flags") or {}).get("charge_ledger_complete_ok")
+        is True
+        and record.get("validation_ok") is True
+        for record in validation_records
+    )
+    validity_domain_declared_records = sum(
+        1 for record in validation_records if bool(record.get("validity_domain_declared"))
+    )
 
     result: dict[str, Any] = {
         "schema": PIPELINE_SCHEMA,
@@ -1616,13 +1671,18 @@ def run_spectral_pipeline(
             "max_charge_neutrality_relative_error": float(max_neutrality),
             "max_constraint_relative_error": float(max_constraint_rel),
             "max_equilibrium_normalized_residual": float(max_eq_norm),
-            "request_identity_all_match": True,
+            "request_identity_all_match": request_identity_all_match,
             "data_version_all_present": all(bool(record["data_version"]) for record in validation_records),
+            "data_version_all_ok": _all_records_flag("data_version_ok"),
             "applicability_all_present": all(bool(record["applicability"]) for record in validation_records),
-            "constraint_vs_external_source_sink_distinguished": True,
-            "effective_ar_star_not_mapped_to_spectroscopic_level": True,
-            "metal_cr_included": False,
-            "background_ions_ledger_preserved": True,
+            "applicability_domain_all_ok": _all_records_flag("applicability_domain_ok"),
+            "applicability_validity_domain_declared_records": validity_domain_declared_records,
+            "applicability_validity_domain_not_declared_records": len(validation_records)
+            - validity_domain_declared_records,
+            "constraint_vs_external_source_sink_distinguished": constraint_distinguished_all,
+            "effective_ar_star_not_mapped_to_spectroscopic_level": ar_star_not_spectroscopic_all,
+            "metal_cr_included": bool(metal_cr_included_any),
+            "background_ions_ledger_preserved": background_ledger_preserved_all,
             "eedf_protocol_records": sum(
                 1 for record in validation_records if record.get("eedf_protocol")
             ),
