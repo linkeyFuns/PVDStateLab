@@ -735,16 +735,19 @@ def test_hipims_export_records_phase15_coupling_metadata_without_changing_schema
         dense_solution=None,
     )
     state = hipims_periodic_to_plasma_state(model, solution, mode="B", state_id="phase15-export-metadata")
-    assert SCHEMA_VERSION == "0.1.0"
+    assert SCHEMA_VERSION == "0.2.0"
     coupling = state.applicability["phase15_integrated_coupling"]
     assert coupling["enabled"] is True
     assert coupling["neutral_gas_dynamic"] is True
     assert coupling["ar_star_penning"] is False
     assert coupling["two_group_electrons"] is False
     assert coupling["state_size"] == 12
-    assert coupling["extension_fields_exported_in_plasma_state"] is False
+    assert coupling["extension_fields_exported_in_plasma_state"] is True
+    assert coupling["plasma_state_schema_version"] == "0.2.0"
     assert state.provenance["phase15_integrated_coupling"] == coupling
     assert set(state.species_ids) == {"Ar", "Ar+", "Al", "Al+"}
+    assert state.gas_density_m3 is not None
+    assert state.gas_internal_energy_density_J_m3 is not None
 
 
 def test_wp4_converged_checkpoint_reuse_returns_metrics_instead_of_failure(tmp_path):

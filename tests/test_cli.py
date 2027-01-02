@@ -14,7 +14,7 @@ def test_cli_info_reports_schema_and_independence(capsys):
     assert main(["info"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["package"] == "pvdplasmatwin"
-    assert payload["plasma_state_schema"] == "0.1.0"
+    assert payload["plasma_state_schema"] == "0.2.0"
     assert payload["phase1_required_species"] == ["Ar", "Ar+"]
     assert payload["phase1_optional_species"] == ["Ar*"]
     assert "none" in payload["arspec_dependency"]

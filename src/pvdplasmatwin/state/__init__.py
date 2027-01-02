@@ -1,4 +1,4 @@
-"""PlasmaState v0.1 contract: canonical species, EEDF, state validation and JSON+NPZ I/O."""
+"""PlasmaState v0.2 contract: canonical species, EEDF, additive v0.2 fields and JSON+NPZ I/O."""
 
 from pvdplasmatwin.state.eedf import (
     EEDF,
@@ -13,6 +13,7 @@ from pvdplasmatwin.state.io import (
 )
 from pvdplasmatwin.state.plasma_state import (
     SCHEMA_VERSION,
+    SUPPORTED_LOAD_SCHEMA_VERSIONS,
     VALID_MODES,
     PlasmaState,
     Zone,
@@ -32,6 +33,7 @@ from pvdplasmatwin.state.species import (
 
 __all__ = [
     "SCHEMA_VERSION",
+    "SUPPORTED_LOAD_SCHEMA_VERSIONS",
     "VALID_MODES",
     "STATE_KIND",
     "EEDF",

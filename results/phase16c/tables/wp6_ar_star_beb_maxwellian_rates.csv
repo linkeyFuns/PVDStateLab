@@ -1,0 +1,9 @@
+﻿electron_temperature_eV,rate_m3_s,source_class,origin,redistributable,within_dataset_validity
+0.1,0.0,theoretical,external,True,True
+0.2,2.5648945723229658e-23,theoretical,external,True,True
+0.5,1.3553553256205873e-17,theoretical,external,True,True
+1.0,1.364420323292406e-15,theoretical,external,True,True
+1.5,6.904226418892119e-15,theoretical,external,True,True
+2.0,1.605377691942267e-14,theoretical,external,True,True
+3.0,3.8708225688714796e-14,theoretical,external,True,True
+5.0,8.158906710944847e-14,theoretical,external,True,True

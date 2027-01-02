@@ -1,0 +1,3 @@
+﻿outputs_per_period,converged,elapsed_s,n_periods,final_resolved_max_log_state_change,attempts,sensitivity_exploration_only
+31,True,7.713860699997895,1,9.88226584659602e-05,"[{'budget_periods': 20, 'converged': True, 'elapsed_s': 7.713858800001617, 'error': None}]",True
+61,True,5.5149169000033,1,9.88226584659602e-05,"[{'budget_periods': 20, 'converged': True, 'elapsed_s': 5.514915299998393, 'error': None}]",True

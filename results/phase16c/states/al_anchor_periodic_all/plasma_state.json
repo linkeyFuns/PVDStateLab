@@ -1,0 +1,2125 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.2.0",
+  "written_utc": "2027-01-02T15:00:05Z",
+  "state_id": "phase16c-al_anchor_periodic_all",
+  "mode": "B",
+  "arrays_file": "plasma_state.npz",
+  "zones": [
+    {
+      "id": "IR",
+      "volume_m3": 0.000424115,
+      "target_area_m2": 0.014137167,
+      "wall_loss_area_m2": null,
+      "description": "Ionization region adjacent to the target; target ion loss and sputtering source; effective_wall_loss_area_ir_m2=0"
+    },
+    {
+      "id": "bulk",
+      "volume_m3": 0.01,
+      "target_area_m2": null,
+      "wall_loss_area_m2": 0.01,
+      "description": "Bulk/drift region; Bohm wall losses, gas reservoir exchange and metal neutral sink; effective_wall_loss_area_bulk_m2=0.01"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        31
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "eV"
+    },
+    "voltage_V": {
+      "npz_key": "voltage_V",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "V"
+    },
+    "current_A": {
+      "npz_key": "current_A",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "A"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "W"
+    },
+    "gas_density_m3": {
+      "npz_key": "gas_density_m3",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    "gas_internal_energy_density_J_m3": {
+      "npz_key": "gas_internal_energy_density_J_m3",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "J m^-3"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al",
+      "npz_key": "species/Al",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al+",
+      "npz_key": "species/Al+",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar*",
+      "npz_key": "species/Ar*",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [],
+  "eedf": null,
+  "applicability": {
+    "status": "mixed_synthetic_external_sources",
+    "model": "ar_metal_hipims_irm_0d_two_zone",
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_metal_al_real_20261231",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "Local-only combination of NIFS ALADDIN Al I ionization and OPEN-ADAS ADF04 excitation data (personal research use; no redistribution)",
+            "redistributable": false,
+            "sources": [
+              {
+                "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+                "redistributable": false,
+                "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+              },
+              {
+                "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+                "redistributable": false,
+                "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+                "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+              }
+            ]
+          },
+          "manifest_path": "local://ar_metal_al_real_20261231.manifest.json",
+          "manifest_sha256": "22fe053685d2fa2b317fa51fc43d52d3bc044ec208ebac26388df6148dbf4c76",
+          "files": [
+            {
+              "path": "ar_metal_al_real_20261231.data.json",
+              "sha256": "b97b0678a17e255c1651abc7f4417172ece886acc8d9fecd8d62841b8fe2ed51",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.05,
+              5.0
+            ],
+            "notes": "Ionization from ALADDIN cross section (6.0/7.73 eV to 1 MeV, EEDF integration); ADF04 excitation rate table spans 0.05-15 eV (source Upsilon temperature grid 100 K-2e6 K for Al, 500 K-5e5 K for Cu). Maxwell EEDF and ground-term lumped excitation are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_aladdin_al1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+              "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+              "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+            },
+            {
+              "source_id": "open_adas_al1_ic_dw_20261231",
+              "version": "2026-12-31",
+              "access_date": "2026-12-31",
+              "url": "https://open.adas.ac.uk/download/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+              "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ic#al0.dat, adf04/cophps#al/dw, accessed 2026-12-31.",
+              "sha256": "4cb60bdd6a86fa27ad32c069d7d421def3ae26ed31aeabc301c916d7d89bf861",
+              "notes": "OPEN-ADAS ADF04 Al I (neutral aluminium) intermediate-coupling distorted-wave level/collision-strength dataset ic#al0.dat (cophps#al/dw); 294 levels, Upsilon(T) tabulated 100 K-2e6 K."
+            }
+          ]
+        },
+        {
+          "component": "metal_target",
+          "dataset_id": "ar_al_marcak2015_see_target_v0.1",
+          "element": "Al",
+          "origin": "external",
+          "source_class": "experimental",
+          "license": {
+            "name": "Local research digitization of AIP-archived paper figure; not redistributable",
+            "redistributable": false,
+            "notes": "Marcak et al. 2015, Rev. Sci. Instrum. 86, 106102, DOI 10.1063/1.4932309; AIP copyright; local-only."
+          },
+          "sources": [
+            {
+              "source_id": "literature-target-fits",
+              "doi": "10.1088/1361-6595/abb7bd",
+              "notes": "Al sputter fits, CC BY 4.0"
+            },
+            {
+              "source_id": "marcak2015-al-see-digitized",
+              "doi": "10.1063/1.4932309",
+              "url": "https://ep2.ruhr-uni-bochum.de/files/paper/2015/RSICorbellaSEEC_2.pdf",
+              "pdf_sha256": "29f3ae3bfdffd06949fcf9879c054e4646dee94e9d39b8330de728254bc10a38",
+              "digitized_sha256": "f8828ee07e8636b4208143280cdf35e72e6d683d1b8073cc22f5f58e9477888a",
+              "notes": "Local-only Fig.2(c) digitization; ~25% error; 400-1800 eV used."
+            }
+          ],
+          "notes": "Al target: literature sputter/self-sputter fits (CC BY 4.0) + local-only experimental Ar+ SEE anchors digitized from Marcak 2015 (AIP archive PDF; no redistribution)."
+        },
+        {
+          "component": "waveform",
+          "dataset_id": "waveform_trapezoidal",
+          "kind": "trapezoidal",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "source_file": null,
+          "source_sha256": null,
+          "license": {
+            "name": "synthetic_waveform"
+          },
+          "sources": [],
+          "metadata": {
+            "kind": "trapezoidal",
+            "synthetic_example": true
+          },
+          "notes": "Waveform source class is included conservatively in model credibility."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+          "model_id": "ar_metal_hipims_irm_0d_two_zone",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "gas_exchange_frequency_per_s": 1000.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "ir_bulk_exchange_frequency_per_s": 1000.0,
+            "electron_energy_exchange_frequency_per_s": 5000.0,
+            "rarefaction_coupling": 10.0,
+            "see_heating_efficiency": 0.7,
+            "other_heating_efficiency": 0.1,
+            "other_heating_ir_fraction": 0.5,
+            "power_deposition_model": "simplified",
+            "fast_secondary_recapture_fraction": 0.0,
+            "fast_secondary_bulk_fraction": 0.0,
+            "current_closure": "bohm_limited",
+            "self_sputter_yield_ratio": 1.2,
+            "plasma_potential_V": 0.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "metal_level_model": "lumped",
+            "include_theoretical_metal_elastic": true
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "experimental",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "model_capability": {
+      "model_id": "ar_metal_hipims_irm_0d_two_zone",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "periodic_waveform_trapezoidal",
+        "periodic_waveform_csv_import",
+        "time_resolved_two_zone_state",
+        "power_partition_diagnostics",
+        "current_closure_imposed_or_bohm_limited",
+        "power_deposition_simplified_or_two_channel",
+        "solver_event_detection_failure_snapshot_continuation",
+        "maintenance_credibility_and_afterglow_diagnostics",
+        "flux_weighted_species_target_losses",
+        "current_closure_predicted_bohm_mode",
+        "resolved_cu_level_model_dynamic_2d_qss_2p",
+        "theoretical_screened_coulomb_elastic_energy_loss",
+        "low_temperature_afterglow_rate_audit",
+        "phase12_three_case_state_to_oes_export",
+        "low_temperature_cross_section_extension_model_scope",
+        "published_vs_extended_validity_scope_separation",
+        "single_zone_irm_5state_benchmark",
+        "voltage_control_series_resistance_predicted_current",
+        "circuit_energy_budget",
+        "phase16a_integrated_periodic_neutral_gas_ar_star_two_group_ablation",
+        "phase16a_hybrid_solver_state_transform_logistic_two_group_boundary",
+        "phase16a_group_resolved_collision_rates_main_network_feedback",
+        "phase16a_full_model_waveform_config_data_fingerprint_checkpoints",
+        "phase16a_extended_36case_scan_same_target_warm_start",
+        "phase16a_periodic_state_b_line_handoff_readonly"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_rate_table": [
+          0.03,
+          15
+        ],
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "reduced two-zone IR/bulk 0D",
+        "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
+      },
+      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks + Phase 15 WP1 real-case continuation/checkpoint/conservation + WP3 integrated coupling conservation + WP4 adaptive operating-domain anchors + Phase 16A WP1 integrated periodic gas/Ar*/two-group ablations with independent dense gas energy ledger, WP2 Cu Case I full-target Ar budget, WP3 strict two-group boundary/group-rate feedback, WP4 36-case extended scan with fingerprinted checkpoints, WP5 fingerprint audit, WP7 B-line handoff validation",
+      "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope full-period real Cu Case I current continuation case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; fixed_charge_state pure-Ar Ar I/Ar II spectral loop demonstrated read-only with exact species preservation; metal/Ar* fixed-state spectra blocked; device validation BLOCKED)",
+      "known_limitations": [
+        "reduced two-zone closure not spatial/PIC",
+        "published Cu Table 1 cold-electron fits valid Te=1-7 eV and Ar 0.03-5 eV; afterglow Te min ~0.013-0.021 eV is outside strict range and flagged; low-Te ALADDIN cross-section integral audited instead of silent fit extrapolation",
+        "resolved Cu IRM couples 2S/2D5/2D3 dynamically and 2P algebraically QSS (7 ns radiative lifetime); Phase 15 optional dynamic Ar* pool with online Penning exists in main IRM with explicit effective/uncalibrated quenching/wall/stepwise rates; evaluated Ar* data remain blocked",
+        "Cu higher excited levels (4P/4D/4F,5s,5p/4d) and Shorifuddoza evaluated elastic data are unavailable; Fig.1 epsilon_c audit shows explicit -12% to -33% residuals; no reference fitting",
+        "screened-Coulomb Born Cu/Al elastic model is theoretical (not evaluated data), omits low-energy polarization/exchange/resonances",
+        "predicted-current mode without external circuit impedance/current limit is numerically unstable for Case I; waveform-constrained bohm_limited remains the stable closure",
+        "Al elastic/charge-exchange/metastable-resolved processes are missing; integrated Ar* and two-group effective parameters are model-scope assumptions, not calibrated or evaluated data",
+        "SEE/other heating efficiencies and rarefaction coupling are effective parameters; no parameter calibration to literature observables",
+        "no per-time/per-zone EEDF in PlasmaState v0.1; Phase 15 fixed-charge-state consumer preserves Ar I/Ar II species totals and charge neutrality but remains pure-Ar Ar I/Ar II scope; multi-species metal/Ar* fixed-state consumption remains BLOCKED",
+        "no metal CR/spectra; device-level physical validation remains BLOCKED",
+        "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false.",
+        "Phase 15: real Cu Case I 15%->100% continuation converges under the explicit low-Te cross-section extension model-scope approximation; published-fit full-period credible solution still not established; ArSpecTwin was not modified and no runtime dependency was added; device validation BLOCKED.",
+        "Phase 16A: dynamic gas, Ar* quenching/wall/stepwise/Penning and two-group exchange parameters remain explicit effective/uncalibrated model-scope assumptions; group-resolved rates use the same datasets at cold/hot group temperatures and are not a self-consistent EEDF.",
+        "Phase 16A: evaluated Ar* quenching/Penning, Cu high-lying transition rates (Bogaerts levels 6-8 scheme only locally) and full resolved Al network remain BLOCKED; public Ar* BEB stepwise ionization layer is theoretical and separate from evaluated data.",
+        "Phase 16A: full model/waveform/config/data/version fingerprint checkpoints reject legacy/tampered/stale checkpoints; B-line periodic-state handoff is read-only additive negotiation and does not change PlasmaState v0.1 schema or B-line UI; device validation remains BLOCKED."
+      ],
+      "excluded_features": [
+        "first-principles gas heating/expansion",
+        "N2 chemistry",
+        "self-sputter ion energy deposition",
+        "arbitrary nonperiodic waveforms"
+      ]
+    },
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope full-period real Cu Case I current continuation case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; fixed_charge_state pure-Ar Ar I/Ar II spectral loop demonstrated read-only with exact species preservation; metal/Ar* fixed-state spectra blocked; device validation BLOCKED)"
+    },
+    "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
+    "afterglow_extrapolation_flagged": true,
+    "discharge_credibility": {
+      "numerical_convergence": true,
+      "periodic_convergence": true,
+      "max_closure_relative": 5.316314821574344e-07,
+      "pulse_energy_imbalance_relative": 4.196342628675053e-07,
+      "within_rates_validity_full_period": false,
+      "within_rates_validity_active_phase": false,
+      "within_rates_validity_high_current_phase": false,
+      "within_rates_validity_main_current_phase": false,
+      "within_rates_validity_afterglow": true,
+      "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+      "within_rates_validity_fraction_afterglow": 1.0,
+      "within_rates_validity_fraction_high_current_phase": 0.08441558441558442,
+      "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+      "main_current_phase_definition": "input current >= 25% of peak input current",
+      "high_current_phase_definition": "input current >= 10% of peak input current",
+      "rates_validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "current_closure_mode": "bohm_limited",
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_high_current_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "current_maintenance_criterion": "predicted-current mode: nonzero self-consistent Bohm target current over active waveform samples; imposed/bohm_limited modes: min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples, independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows.",
+      "predicted_current_mode": false,
+      "current_supply_sufficient_fraction_active_phase": 1.0,
+      "current_supply_deficit_fraction_active_phase": 0.0,
+      "current_limited_fraction_active_phase": 0.0,
+      "current_supply_sufficient_fraction_high_current_phase": 1.0,
+      "current_supply_deficit_fraction_high_current_phase": 0.0,
+      "current_supply_sufficient_fraction_main_current_phase": 1.0,
+      "current_supply_deficit_fraction_main_current_phase": 0.0,
+      "nonphysical_condition_detected": false,
+      "physical_validity_status": "rate_extrapolation_main_current_phase",
+      "status_flags": [
+        "outside_rates_validity_active_phase",
+        "outside_rates_validity_high_current_phase",
+        "outside_rates_validity_main_current_phase"
+      ],
+      "warnings": [
+        "outside_rates_validity_active_phase",
+        "outside_rates_validity_high_current_phase",
+        "outside_rates_validity_main_current_phase"
+      ],
+      "credible_for_main_current_phase_analysis": false,
+      "credible_for_active_phase_analysis": false,
+      "credible_for_full_period_analysis": false,
+      "low_temperature_rate_model": "published_only",
+      "low_temperature_extension_floor_eV": 0.01,
+      "published_rates_validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "within_published_rates_validity_full_period": false,
+      "within_published_rates_validity_fraction_active_phase": 0.09615384615384616,
+      "within_published_rates_validity_fraction_afterglow": 1.0,
+      "credible_for_full_period_published_fit_scope": false,
+      "low_te_extension_scope_note": null,
+      "device_validation_eligible": false
+    },
+    "physical_validity_status": "rate_extrapolation_main_current_phase",
+    "status_flags": [
+      "outside_rates_validity_active_phase",
+      "outside_rates_validity_high_current_phase",
+      "outside_rates_validity_main_current_phase"
+    ],
+    "warnings": [
+      "outside_rates_validity_active_phase",
+      "outside_rates_validity_high_current_phase",
+      "outside_rates_validity_main_current_phase"
+    ],
+    "credible_for_main_current_phase_analysis": false,
+    "credible_for_active_phase_analysis": false,
+    "credible_for_full_period_analysis": false,
+    "device_validation_eligible": false,
+    "low_temperature_rate_model": "published_only",
+    "low_temperature_extension_floor_eV": 0.01,
+    "published_rates_validity_electron_temperature_eV": [
+      0.05,
+      5.0
+    ],
+    "within_published_rates_validity_full_period": false,
+    "credible_for_full_period_published_fit_scope": false,
+    "current_closure": "bohm_limited",
+    "power_deposition_model": "simplified",
+    "current_maintained_full_waveform": true,
+    "current_maintained_during_active_phase": true,
+    "current_maintained_during_main_current_phase": true,
+    "current_supply_deficit_fraction_during_active_current": 0.0,
+    "within_rates_validity_active_phase": false,
+    "within_rates_validity_main_current_phase": false,
+    "within_rates_validity_afterglow": true,
+    "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+    "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+    "within_rates_validity_fraction_afterglow": 1.0,
+    "afterglow": {
+      "afterglow_time_s": 0.0009217695576105973,
+      "active_current_time_s": 7.773056735816047e-05,
+      "afterglow_time_fraction": 0.9217695576105972,
+      "active_current_time_fraction": 0.07773056735816047,
+      "residual_Te_ir_eV": 0.09118582941433616,
+      "residual_Te_bulk_eV": 0.48327687553579973,
+      "residual_ne_ir_m3": 1.0141517475197617e+18,
+      "residual_ne_bulk_m3": 1.3734420254576835e+17,
+      "residual_metal_ion_fraction_ir": 0.349376772307184,
+      "pulse_end_Te_ir_eV": 1.259347046524625,
+      "pulse_end_ne_ir_m3": 2.2939088671105705e+18,
+      "afterglow_min_Te_ir_eV": 0.09108611605021052,
+      "afterglow_min_ne_ir_m3": 1.0124016458019226e+18,
+      "afterglow_ne_retention_fraction": 0.44210638097284,
+      "afterglow_electron_loss_fraction": 0.55789361902716,
+      "reignition_time_to_Te_1eV_s": 3.4991252186953267e-06,
+      "reignition_ne_recovery_factor": 2.265809105133928,
+      "afterglow_integrated_ionization_source_m3": 32045237190255.348,
+      "afterglow_integrated_electron_loss_m3": 999924693936701.5,
+      "afterglow_wall_loss_fraction_of_electron_loss": 1.0,
+      "afterglow_target_loss_fraction_of_electron_loss": 0.0,
+      "afterglow_net_electron_loss_fraction_of_pulse_end_count": 0.34988727253776375
+    },
+    "chemistry": "Ar/Ar+/Ar*/Al/Al+/e",
+    "zones": [
+      "IR",
+      "bulk"
+    ],
+    "target_element": "Al",
+    "target_closure_origin": "external",
+    "target_source_class": "experimental",
+    "eedf": "not_stored_for_time_and_zone_resolved_output",
+    "ar_rates_origin": "external",
+    "ar_rates_dataset_id": "ar_nifs_ieej_20261224",
+    "metal_rates_origin": "external",
+    "metal_rates_dataset_id": "ar_metal_al_real_20261231",
+    "within_rates_validity": false,
+    "within_rates_validity_fraction_all_zones": 0.9295352323838081,
+    "rates_validity_electron_temperature_eV": [
+      0.05,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      0.09118582941433616,
+      2.330340954513563
+    ],
+    "validated_domain": null,
+    "metal_spectra_or_cr_included": false,
+    "metal_level_model": "lumped",
+    "phase15_integrated_coupling": {
+      "enabled": true,
+      "neutral_gas_dynamic": true,
+      "ar_star_penning": true,
+      "two_group_electrons": true,
+      "state_size": 16,
+      "state_names": [
+        "ir_ground_ar_density_m3",
+        "ir_ar_ion_density_m3",
+        "ir_metal_neutral_density_m3",
+        "ir_metal_ion_density_m3",
+        "ir_electron_energy_density_J_m3",
+        "bulk_ground_ar_density_m3",
+        "bulk_ar_ion_density_m3",
+        "bulk_metal_neutral_density_m3",
+        "bulk_metal_ion_density_m3",
+        "bulk_electron_energy_density_J_m3",
+        "ir_gas_internal_energy_density_J_m3",
+        "bulk_gas_internal_energy_density_J_m3",
+        "ir_ar_star_density_m3",
+        "bulk_ar_star_density_m3",
+        "ir_hot_electron_energy_density_J_m3",
+        "bulk_hot_electron_energy_density_J_m3"
+      ],
+      "plasma_state_schema_version": "0.2.0",
+      "extension_fields_exported_in_plasma_state": true,
+      "exported_extension_fields": {
+        "dynamic_neutral_gas": true,
+        "ar_star_effective_pool": true,
+        "two_group_electrons": true,
+        "resolved_metal_level_populations": false
+      },
+      "note": "Phase 15 optional extension states are exported through additive PlasmaState v0.2 fields when enabled: dynamic gas_temperature_K/gas_pressure_Pa/gas_density_m3/gas_internal_energy_density_J_m3, Ar* as an effective lumped non-spectroscopic species, electron_groups (hot+cold closes to electron_density_m3 without double counting), species_totals_m3 and resolved Cu level_populations_m3. When disabled the base fields remain backward compatible with v0.1 semantics."
+    },
+    "time_resolved_periodic": true,
+    "notes": "Reduced two-zone HiPIMS IRM periodic steady-state output. Not device or experimental validation; rate-validity windows (full period, active current, main current, afterglow), current-maintenance capability and model-scope credibility are carried explicitly in discharge_credibility/status_flags, and device_validation_eligible is false. PlasmaState v0.2 stores no per-time/per-zone EEDF (eedf=None); Ar* remains an effective lumped non-spectroscopic pool; metal CR/spectra are out of scope.",
+    "phase16c_standardized_state": true,
+    "physical_validation_status": "not_validated"
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.2.0",
+    "created_utc": "2027-01-02T15:00:05Z",
+    "model": "ar_metal_hipims_irm_0d_two_zone",
+    "model_kind": "periodic",
+    "mode": "B",
+    "phase15_integrated_coupling": {
+      "enabled": true,
+      "neutral_gas_dynamic": true,
+      "ar_star_penning": true,
+      "two_group_electrons": true,
+      "state_size": 16,
+      "state_names": [
+        "ir_ground_ar_density_m3",
+        "ir_ar_ion_density_m3",
+        "ir_metal_neutral_density_m3",
+        "ir_metal_ion_density_m3",
+        "ir_electron_energy_density_J_m3",
+        "bulk_ground_ar_density_m3",
+        "bulk_ar_ion_density_m3",
+        "bulk_metal_neutral_density_m3",
+        "bulk_metal_ion_density_m3",
+        "bulk_electron_energy_density_J_m3",
+        "ir_gas_internal_energy_density_J_m3",
+        "bulk_gas_internal_energy_density_J_m3",
+        "ir_ar_star_density_m3",
+        "bulk_ar_star_density_m3",
+        "ir_hot_electron_energy_density_J_m3",
+        "bulk_hot_electron_energy_density_J_m3"
+      ],
+      "plasma_state_schema_version": "0.2.0",
+      "extension_fields_exported_in_plasma_state": true,
+      "exported_extension_fields": {
+        "dynamic_neutral_gas": true,
+        "ar_star_effective_pool": true,
+        "two_group_electrons": true,
+        "resolved_metal_level_populations": false
+      },
+      "note": "Phase 15 optional extension states are exported through additive PlasmaState v0.2 fields when enabled: dynamic gas_temperature_K/gas_pressure_Pa/gas_density_m3/gas_internal_energy_density_J_m3, Ar* as an effective lumped non-spectroscopic species, electron_groups (hot+cold closes to electron_density_m3 without double counting), species_totals_m3 and resolved Cu level_populations_m3. When disabled the base fields remain backward compatible with v0.1 semantics."
+    },
+    "chemistry": "Ar/Ar+/Ar*/Al/Al+/e",
+    "eedf": "not_stored_for_time_and_zone_resolved_output",
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_areas_and_edge_to_center_ratio",
+    "transport_closure": "ir_bulk_density_exchange_conserving_particles_and_electron_energy",
+    "target_closure": "bohm_limited_effective_target_ion_flux: I_eff=min(I_input, e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM))",
+    "electrical_export_semantics": {
+      "current_A_field": "actual effective target current from diagnostics.effective_current_A",
+      "voltage_V_field": "applied target voltage from diagnostics.voltage_V",
+      "input_waveform_current_A_time_series": [
+        0.0,
+        2.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "effective_current_A_time_series": [
+        0.0,
+        2.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bohm_supply_current_A_time_series": [
+        0.0,
+        9.445978095763552,
+        12.204311497312839,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "electrical_power_W_time_series": [
+        0.0,
+        1200.0,
+        1200.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "absorbed_power_W_time_series": [
+        0.0,
+        174.5656192236599,
+        174.5656192236599,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "supply_voltage_V_time_series": [
+        -0.0,
+        -600.0,
+        -600.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "electrical_power_from_supply_W_time_series": [
+        0.0,
+        1200.0,
+        1200.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "series_resistor_loss_W_time_series": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "note": "current_A is effective target current; input waveform current, supply voltage and circuit losses are retained separately for imposed/bohm_limited/predicted distinction."
+    },
+    "target_current_closure": "I_eff = min(I_input, I_Bohm_supply) with current-limited flag per sample (Phase 10)",
+    "current_closure": {
+      "mode": "bohm_limited",
+      "current_limited_any": false,
+      "current_limited_fraction_during_active_current": 0.0,
+      "mean_current_maintenance_ratio_during_active_current": 9.905994524075615,
+      "min_current_maintenance_ratio_during_active_current": 2.6064780696724217,
+      "min_current_maintenance_ratio_during_main_current_phase": 2.6064780696724217,
+      "current_supply_deficit_fraction_during_active_current": 0.0,
+      "peak_bohm_supply_current_A": 12.75409462840393,
+      "current_maintained_full_waveform": true,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "criterion": "predicted-current mode: nonzero self-consistent Bohm target current over active waveform samples; imposed/bohm_limited modes: min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples, independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows."
+    },
+    "discharge_credibility": {
+      "numerical_convergence": true,
+      "periodic_convergence": true,
+      "max_closure_relative": 5.316314821574344e-07,
+      "pulse_energy_imbalance_relative": 4.196342628675053e-07,
+      "within_rates_validity_full_period": false,
+      "within_rates_validity_active_phase": false,
+      "within_rates_validity_high_current_phase": false,
+      "within_rates_validity_main_current_phase": false,
+      "within_rates_validity_afterglow": true,
+      "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+      "within_rates_validity_fraction_afterglow": 1.0,
+      "within_rates_validity_fraction_high_current_phase": 0.08441558441558442,
+      "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+      "main_current_phase_definition": "input current >= 25% of peak input current",
+      "high_current_phase_definition": "input current >= 10% of peak input current",
+      "rates_validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "current_closure_mode": "bohm_limited",
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_high_current_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "current_maintenance_criterion": "predicted-current mode: nonzero self-consistent Bohm target current over active waveform samples; imposed/bohm_limited modes: min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples, independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows.",
+      "predicted_current_mode": false,
+      "current_supply_sufficient_fraction_active_phase": 1.0,
+      "current_supply_deficit_fraction_active_phase": 0.0,
+      "current_limited_fraction_active_phase": 0.0,
+      "current_supply_sufficient_fraction_high_current_phase": 1.0,
+      "current_supply_deficit_fraction_high_current_phase": 0.0,
+      "current_supply_sufficient_fraction_main_current_phase": 1.0,
+      "current_supply_deficit_fraction_main_current_phase": 0.0,
+      "nonphysical_condition_detected": false,
+      "physical_validity_status": "rate_extrapolation_main_current_phase",
+      "status_flags": [
+        "outside_rates_validity_active_phase",
+        "outside_rates_validity_high_current_phase",
+        "outside_rates_validity_main_current_phase"
+      ],
+      "warnings": [
+        "outside_rates_validity_active_phase",
+        "outside_rates_validity_high_current_phase",
+        "outside_rates_validity_main_current_phase"
+      ],
+      "credible_for_main_current_phase_analysis": false,
+      "credible_for_active_phase_analysis": false,
+      "credible_for_full_period_analysis": false,
+      "low_temperature_rate_model": "published_only",
+      "low_temperature_extension_floor_eV": 0.01,
+      "published_rates_validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "within_published_rates_validity_full_period": false,
+      "within_published_rates_validity_fraction_active_phase": 0.09615384615384616,
+      "within_published_rates_validity_fraction_afterglow": 1.0,
+      "credible_for_full_period_published_fit_scope": false,
+      "low_te_extension_scope_note": null,
+      "device_validation_eligible": false
+    },
+    "power_input": "mode_B_periodic_waveform_eta_see_eta_other",
+    "power_deposition_model": "simplified",
+    "heating_partition": {
+      "P_elec": "abs(V) I_eff",
+      "P_sheath_total": "I_eff * E_i",
+      "P_ion_target": "I_eff * E_i / (1 + gamma)",
+      "P_see_sheath": "I_eff * E_i * gamma / (1 + gamma)",
+      "P_plasma_potential": "V_plasma * I_eff",
+      "P_fast_secondary_recapture": "r_recapture * P_see_sheath_external (two_channel only)",
+      "P_see_heating": "(1-r_recapture) * eta_see * P_see_sheath_external; split fast_ir/fast_bulk (simplified: all IR)",
+      "P_other_heating": "eta_other * (P_elec - P_see_sheath_external), split by other_heating_ir_fraction",
+      "P_abs": "P_see_heating + P_other_heating <= P_elec"
+    },
+    "secondary_electron_heating": {
+      "power_deposition_model": "simplified",
+      "see_heating_efficiency": 0.7,
+      "other_heating_efficiency": 0.1,
+      "other_heating_ir_fraction": 0.5,
+      "fast_secondary_recapture_fraction": 0.0,
+      "fast_secondary_bulk_fraction": 0.0,
+      "plasma_potential_V": 0.0
+    },
+    "gas_rarefaction_closure": {
+      "form": "nu_rarefy = rarefaction_coupling * S_M / n_res; IR Ar loss matched by bulk gain",
+      "rarefaction_coupling": 10.0,
+      "effective_closure": true
+    },
+    "self_sputtering_closure": {
+      "form": "Y_eff = (1-f_M) Y_M(E_i) + f_M * self_sputter_yield_ratio * Y_M(E_i)",
+      "self_sputter_yield_ratio": 1.2
+    },
+    "resolved_metal_levels": {
+      "enabled": false,
+      "model": "lumped",
+      "levels": null,
+      "peak_2D5_ir_m3": 2.0782476186261567,
+      "peak_2D3_ir_m3": 2.8807124796266366,
+      "peak_2P_ir_m3": null,
+      "zones": [
+        "IR",
+        "bulk"
+      ],
+      "time_s": [
+        0.0,
+        3.3333333333333335e-05,
+        6.666666666666667e-05,
+        0.0001,
+        0.00013333333333333334,
+        0.0001666666666666667,
+        0.0002,
+        0.00023333333333333333,
+        0.0002666666666666667,
+        0.00030000000000000003,
+        0.0003333333333333334,
+        0.00036666666666666667,
+        0.0004,
+        0.00043333333333333337,
+        0.00046666666666666666,
+        0.0005,
+        0.0005333333333333334,
+        0.0005666666666666667,
+        0.0006000000000000001,
+        0.0006333333333333334,
+        0.0006666666666666668,
+        0.0007,
+        0.0007333333333333333,
+        0.0007666666666666667,
+        0.0008,
+        0.0008333333333333334,
+        0.0008666666666666667,
+        0.0009000000000000001,
+        0.0009333333333333333,
+        0.0009666666666666667,
+        0.001
+      ],
+      "time_series": null,
+      "note": "PlasmaState v0.2 species registry keeps canonical Cu = ground-state 2S1/2 and Cu+; resolved neutral Cu level populations are also exported in level_populations_m3['Cu'] and total neutral/ion Cu in species_totals_m3, while this provenance time_series is retained."
+    },
+    "parameters": {
+      "volume_ir_m3": 0.000424115,
+      "volume_bulk_m3": 0.01,
+      "target_area_m2": 0.014137167,
+      "effective_wall_loss_area_bulk_m2": 0.01,
+      "effective_wall_loss_area_ir_m2": 0.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 1000.0,
+      "metal_loss_frequency_per_s": 200.0,
+      "ir_bulk_exchange_frequency_per_s": 1000.0,
+      "electron_energy_exchange_frequency_per_s": 5000.0,
+      "rarefaction_coupling": 10.0,
+      "see_heating_efficiency": 0.7,
+      "other_heating_efficiency": 0.1,
+      "other_heating_ir_fraction": 0.5,
+      "power_deposition_model": "simplified",
+      "fast_secondary_bulk_fraction": 0.0,
+      "fast_secondary_recapture_fraction": 0.0,
+      "self_sputter_yield_ratio": 1.2,
+      "plasma_potential_V": 0.0,
+      "current_closure": "bohm_limited",
+      "edge_to_center_ratio": 0.5,
+      "target_edge_to_center_ratio": 1.0,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "elastic_process_id": "ar_elastic_momentum_transfer",
+      "ionization_process_id": "ar_ionization",
+      "excitation_process_id": "ar_excitation_lumped",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "rate_table_points": 300,
+      "rate_table_te_min_eV": 0.01,
+      "rate_table_te_max_eV": 15.0,
+      "metal_level_model": "lumped",
+      "include_theoretical_metal_elastic": true,
+      "low_te_collision_model": "published_only",
+      "low_te_extension_floor_eV": 0.01,
+      "control_mode": "auto",
+      "circuit_model": "ideal_waveform",
+      "series_resistance_ohm": 0.0,
+      "couple_neutral_gas_dynamic": true,
+      "neutral_gas_refill_frequency_per_s": 1000.0,
+      "neutral_gas_pressure_exchange_volume_flow_m3_s": 0.0001,
+      "neutral_gas_sputter_wind_thermalization_efficiency": 0.05,
+      "neutral_gas_sputter_wind_speed_m_s": 10000.0,
+      "neutral_gas_wall_energy_loss_frequency_per_s": 0.0,
+      "couple_ar_star_penning": true,
+      "ar_star_quenching_frequency_per_s": 100000.0,
+      "ar_star_wall_loss_frequency_per_s": 20000.0,
+      "ar_star_stepwise_rate_m3_s": 1e-15,
+      "ar_star_penning_rate_m3_s": 4.2e-15,
+      "ar_star_excitation_energy_eV": 11.55,
+      "ar_star_initial_density_m3": 1000000000000000.0,
+      "ar_star_stepwise_extra_energy_eV": 0.0,
+      "couple_two_group_electrons": true,
+      "two_group_hot_fraction": 0.05,
+      "two_group_input_hot_fraction": 0.5,
+      "two_group_intergroup_exchange_frequency_per_s": 1000.0,
+      "two_group_cold_ionization_rate_m3_s": 1e-16,
+      "two_group_hot_ionization_rate_m3_s": 1e-15,
+      "two_group_cold_excitation_rate_m3_s": 0.0,
+      "two_group_hot_excitation_rate_m3_s": 0.0
+    },
+    "target": {
+      "element": "Al",
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 20.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.5490068882608209,
+      "sputter_exponent": 0.512,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 400.0,
+      "gamma_see_ref": 0.053,
+      "gamma_see_max": 0.3,
+      "origin": "external",
+      "source_class": "experimental",
+      "dataset_id": "ar_al_marcak2015_see_target_v0.1",
+      "license": {
+        "name": "Local research digitization of AIP-archived paper figure; not redistributable",
+        "redistributable": false,
+        "notes": "Marcak et al. 2015, Rev. Sci. Instrum. 86, 106102, DOI 10.1063/1.4932309; AIP copyright; local-only."
+      },
+      "sources": [
+        {
+          "source_id": "literature-target-fits",
+          "doi": "10.1088/1361-6595/abb7bd",
+          "notes": "Al sputter fits, CC BY 4.0"
+        },
+        {
+          "source_id": "marcak2015-al-see-digitized",
+          "doi": "10.1063/1.4932309",
+          "url": "https://ep2.ruhr-uni-bochum.de/files/paper/2015/RSICorbellaSEEC_2.pdf",
+          "pdf_sha256": "29f3ae3bfdffd06949fcf9879c054e4646dee94e9d39b8330de728254bc10a38",
+          "digitized_sha256": "f8828ee07e8636b4208143280cdf35e72e6d683d1b8073cc22f5f58e9477888a",
+          "notes": "Local-only Fig.2(c) digitization; ~25% error; 400-1800 eV used."
+        }
+      ],
+      "sputter_model": "power_law_fit",
+      "sputter_fit_a": 0.0296,
+      "sputter_fit_b": 0.512,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": 0.1042,
+      "self_sputter_fit_b": 0.37,
+      "self_sputter_ion": "Al+",
+      "see_fit_note": "Local-only coarse digitization of Marcak et al. 2015 Fig.2(c) clean Al (400-1800 eV; ~25% stated error; Ei<250 eV excluded due oscillations). Linear interpolation/clamped endpoints; not Al2O3 and not a full curve.",
+      "excitation_process_id": null,
+      "see_model": "table",
+      "see_table_energy_eV": [
+        400.0,
+        500.0,
+        600.0,
+        800.0,
+        1000.0,
+        1200.0,
+        1400.0,
+        1600.0,
+        1800.0
+      ],
+      "see_table_yield": [
+        0.053,
+        0.078,
+        0.082,
+        0.072,
+        0.067,
+        0.072,
+        0.085,
+        0.112,
+        0.131
+      ],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "Al+->Al SEE not measured in Marcak 2015 (Ar+ beam only); equal-yield assumption is flagged unless explicit self_see_yield_ratio is supplied.",
+      "notes": "Al target: literature sputter/self-sputter fits (CC BY 4.0) + local-only experimental Ar+ SEE anchors digitized from Marcak 2015 (AIP archive PDF; no redistribution)."
+    },
+    "waveform": {
+      "period_s": 0.001,
+      "n_samples": 36,
+      "peak_abs_voltage_V": 600.0,
+      "peak_current_A": 2.0,
+      "peak_electrical_power_W": 1200.0,
+      "time_averaged_electrical_power_W": 87.60000000000001,
+      "on_time_fraction_current": 0.07400000000000001,
+      "import_metadata": {
+        "kind": "trapezoidal",
+        "source_class": "synthetic",
+        "synthetic_example": true
+      }
+    },
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_metal_al_real_20261231",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "Local-only combination of NIFS ALADDIN Al I ionization and OPEN-ADAS ADF04 excitation data (personal research use; no redistribution)",
+            "redistributable": false,
+            "sources": [
+              {
+                "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+                "redistributable": false,
+                "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+              },
+              {
+                "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+                "redistributable": false,
+                "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+                "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+              }
+            ]
+          },
+          "manifest_path": "local://ar_metal_al_real_20261231.manifest.json",
+          "manifest_sha256": "22fe053685d2fa2b317fa51fc43d52d3bc044ec208ebac26388df6148dbf4c76",
+          "files": [
+            {
+              "path": "ar_metal_al_real_20261231.data.json",
+              "sha256": "b97b0678a17e255c1651abc7f4417172ece886acc8d9fecd8d62841b8fe2ed51",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.05,
+              5.0
+            ],
+            "notes": "Ionization from ALADDIN cross section (6.0/7.73 eV to 1 MeV, EEDF integration); ADF04 excitation rate table spans 0.05-15 eV (source Upsilon temperature grid 100 K-2e6 K for Al, 500 K-5e5 K for Cu). Maxwell EEDF and ground-term lumped excitation are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_aladdin_al1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+              "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+              "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+            },
+            {
+              "source_id": "open_adas_al1_ic_dw_20261231",
+              "version": "2026-12-31",
+              "access_date": "2026-12-31",
+              "url": "https://open.adas.ac.uk/download/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+              "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ic#al0.dat, adf04/cophps#al/dw, accessed 2026-12-31.",
+              "sha256": "4cb60bdd6a86fa27ad32c069d7d421def3ae26ed31aeabc301c916d7d89bf861",
+              "notes": "OPEN-ADAS ADF04 Al I (neutral aluminium) intermediate-coupling distorted-wave level/collision-strength dataset ic#al0.dat (cophps#al/dw); 294 levels, Upsilon(T) tabulated 100 K-2e6 K."
+            }
+          ]
+        },
+        {
+          "component": "metal_target",
+          "dataset_id": "ar_al_marcak2015_see_target_v0.1",
+          "element": "Al",
+          "origin": "external",
+          "source_class": "experimental",
+          "license": {
+            "name": "Local research digitization of AIP-archived paper figure; not redistributable",
+            "redistributable": false,
+            "notes": "Marcak et al. 2015, Rev. Sci. Instrum. 86, 106102, DOI 10.1063/1.4932309; AIP copyright; local-only."
+          },
+          "sources": [
+            {
+              "source_id": "literature-target-fits",
+              "doi": "10.1088/1361-6595/abb7bd",
+              "notes": "Al sputter fits, CC BY 4.0"
+            },
+            {
+              "source_id": "marcak2015-al-see-digitized",
+              "doi": "10.1063/1.4932309",
+              "url": "https://ep2.ruhr-uni-bochum.de/files/paper/2015/RSICorbellaSEEC_2.pdf",
+              "pdf_sha256": "29f3ae3bfdffd06949fcf9879c054e4646dee94e9d39b8330de728254bc10a38",
+              "digitized_sha256": "f8828ee07e8636b4208143280cdf35e72e6d683d1b8073cc22f5f58e9477888a",
+              "notes": "Local-only Fig.2(c) digitization; ~25% error; 400-1800 eV used."
+            }
+          ],
+          "notes": "Al target: literature sputter/self-sputter fits (CC BY 4.0) + local-only experimental Ar+ SEE anchors digitized from Marcak 2015 (AIP archive PDF; no redistribution)."
+        },
+        {
+          "component": "waveform",
+          "dataset_id": "waveform_trapezoidal",
+          "kind": "trapezoidal",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "source_file": null,
+          "source_sha256": null,
+          "license": {
+            "name": "synthetic_waveform"
+          },
+          "sources": [],
+          "metadata": {
+            "kind": "trapezoidal",
+            "synthetic_example": true
+          },
+          "notes": "Waveform source class is included conservatively in model credibility."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+          "model_id": "ar_metal_hipims_irm_0d_two_zone",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "gas_exchange_frequency_per_s": 1000.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "ir_bulk_exchange_frequency_per_s": 1000.0,
+            "electron_energy_exchange_frequency_per_s": 5000.0,
+            "rarefaction_coupling": 10.0,
+            "see_heating_efficiency": 0.7,
+            "other_heating_efficiency": 0.1,
+            "other_heating_ir_fraction": 0.5,
+            "power_deposition_model": "simplified",
+            "fast_secondary_recapture_fraction": 0.0,
+            "fast_secondary_bulk_fraction": 0.0,
+            "current_closure": "bohm_limited",
+            "self_sputter_yield_ratio": 1.2,
+            "plasma_potential_V": 0.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "metal_level_model": "lumped",
+            "include_theoretical_metal_elastic": true
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "experimental",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "model_capability": {
+      "model_id": "ar_metal_hipims_irm_0d_two_zone",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "periodic_waveform_trapezoidal",
+        "periodic_waveform_csv_import",
+        "time_resolved_two_zone_state",
+        "power_partition_diagnostics",
+        "current_closure_imposed_or_bohm_limited",
+        "power_deposition_simplified_or_two_channel",
+        "solver_event_detection_failure_snapshot_continuation",
+        "maintenance_credibility_and_afterglow_diagnostics",
+        "flux_weighted_species_target_losses",
+        "current_closure_predicted_bohm_mode",
+        "resolved_cu_level_model_dynamic_2d_qss_2p",
+        "theoretical_screened_coulomb_elastic_energy_loss",
+        "low_temperature_afterglow_rate_audit",
+        "phase12_three_case_state_to_oes_export",
+        "low_temperature_cross_section_extension_model_scope",
+        "published_vs_extended_validity_scope_separation",
+        "single_zone_irm_5state_benchmark",
+        "voltage_control_series_resistance_predicted_current",
+        "circuit_energy_budget",
+        "phase16a_integrated_periodic_neutral_gas_ar_star_two_group_ablation",
+        "phase16a_hybrid_solver_state_transform_logistic_two_group_boundary",
+        "phase16a_group_resolved_collision_rates_main_network_feedback",
+        "phase16a_full_model_waveform_config_data_fingerprint_checkpoints",
+        "phase16a_extended_36case_scan_same_target_warm_start",
+        "phase16a_periodic_state_b_line_handoff_readonly"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_rate_table": [
+          0.03,
+          15
+        ],
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "reduced two-zone IR/bulk 0D",
+        "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
+      },
+      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks + Phase 15 WP1 real-case continuation/checkpoint/conservation + WP3 integrated coupling conservation + WP4 adaptive operating-domain anchors + Phase 16A WP1 integrated periodic gas/Ar*/two-group ablations with independent dense gas energy ledger, WP2 Cu Case I full-target Ar budget, WP3 strict two-group boundary/group-rate feedback, WP4 36-case extended scan with fingerprinted checkpoints, WP5 fingerprint audit, WP7 B-line handoff validation",
+      "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope full-period real Cu Case I current continuation case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; fixed_charge_state pure-Ar Ar I/Ar II spectral loop demonstrated read-only with exact species preservation; metal/Ar* fixed-state spectra blocked; device validation BLOCKED)",
+      "known_limitations": [
+        "reduced two-zone closure not spatial/PIC",
+        "published Cu Table 1 cold-electron fits valid Te=1-7 eV and Ar 0.03-5 eV; afterglow Te min ~0.013-0.021 eV is outside strict range and flagged; low-Te ALADDIN cross-section integral audited instead of silent fit extrapolation",
+        "resolved Cu IRM couples 2S/2D5/2D3 dynamically and 2P algebraically QSS (7 ns radiative lifetime); Phase 15 optional dynamic Ar* pool with online Penning exists in main IRM with explicit effective/uncalibrated quenching/wall/stepwise rates; evaluated Ar* data remain blocked",
+        "Cu higher excited levels (4P/4D/4F,5s,5p/4d) and Shorifuddoza evaluated elastic data are unavailable; Fig.1 epsilon_c audit shows explicit -12% to -33% residuals; no reference fitting",
+        "screened-Coulomb Born Cu/Al elastic model is theoretical (not evaluated data), omits low-energy polarization/exchange/resonances",
+        "predicted-current mode without external circuit impedance/current limit is numerically unstable for Case I; waveform-constrained bohm_limited remains the stable closure",
+        "Al elastic/charge-exchange/metastable-resolved processes are missing; integrated Ar* and two-group effective parameters are model-scope assumptions, not calibrated or evaluated data",
+        "SEE/other heating efficiencies and rarefaction coupling are effective parameters; no parameter calibration to literature observables",
+        "no per-time/per-zone EEDF in PlasmaState v0.1; Phase 15 fixed-charge-state consumer preserves Ar I/Ar II species totals and charge neutrality but remains pure-Ar Ar I/Ar II scope; multi-species metal/Ar* fixed-state consumption remains BLOCKED",
+        "no metal CR/spectra; device-level physical validation remains BLOCKED",
+        "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false.",
+        "Phase 15: real Cu Case I 15%->100% continuation converges under the explicit low-Te cross-section extension model-scope approximation; published-fit full-period credible solution still not established; ArSpecTwin was not modified and no runtime dependency was added; device validation BLOCKED.",
+        "Phase 16A: dynamic gas, Ar* quenching/wall/stepwise/Penning and two-group exchange parameters remain explicit effective/uncalibrated model-scope assumptions; group-resolved rates use the same datasets at cold/hot group temperatures and are not a self-consistent EEDF.",
+        "Phase 16A: evaluated Ar* quenching/Penning, Cu high-lying transition rates (Bogaerts levels 6-8 scheme only locally) and full resolved Al network remain BLOCKED; public Ar* BEB stepwise ionization layer is theoretical and separate from evaluated data.",
+        "Phase 16A: full model/waveform/config/data/version fingerprint checkpoints reject legacy/tampered/stale checkpoints; B-line periodic-state handoff is read-only additive negotiation and does not change PlasmaState v0.1 schema or B-line UI; device validation remains BLOCKED."
+      ],
+      "excluded_features": [
+        "first-principles gas heating/expansion",
+        "N2 chemistry",
+        "self-sputter ion energy deposition",
+        "arbitrary nonperiodic waveforms"
+      ]
+    },
+    "rate_validity_and_extrapolation": {
+      "validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "within_rates_validity": false,
+      "within_rates_validity_fraction_all_zones": 0.9295352323838081,
+      "within_rates_validity_active_phase": false,
+      "within_rates_validity_main_current_phase": false,
+      "within_rates_validity_afterglow": true,
+      "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+      "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+      "within_rates_validity_fraction_afterglow": 1.0,
+      "afterglow": {
+        "afterglow_time_s": 0.0009217695576105973,
+        "active_current_time_s": 7.773056735816047e-05,
+        "afterglow_time_fraction": 0.9217695576105972,
+        "active_current_time_fraction": 0.07773056735816047,
+        "residual_Te_ir_eV": 0.09118582941433616,
+        "residual_Te_bulk_eV": 0.48327687553579973,
+        "residual_ne_ir_m3": 1.0141517475197617e+18,
+        "residual_ne_bulk_m3": 1.3734420254576835e+17,
+        "residual_metal_ion_fraction_ir": 0.349376772307184,
+        "pulse_end_Te_ir_eV": 1.259347046524625,
+        "pulse_end_ne_ir_m3": 2.2939088671105705e+18,
+        "afterglow_min_Te_ir_eV": 0.09108611605021052,
+        "afterglow_min_ne_ir_m3": 1.0124016458019226e+18,
+        "afterglow_ne_retention_fraction": 0.44210638097284,
+        "afterglow_electron_loss_fraction": 0.55789361902716,
+        "reignition_time_to_Te_1eV_s": 3.4991252186953267e-06,
+        "reignition_ne_recovery_factor": 2.265809105133928,
+        "afterglow_integrated_ionization_source_m3": 32045237190255.348,
+        "afterglow_integrated_electron_loss_m3": 999924693936701.5,
+        "afterglow_wall_loss_fraction_of_electron_loss": 1.0,
+        "afterglow_target_loss_fraction_of_electron_loss": 0.0,
+        "afterglow_net_electron_loss_fraction_of_pulse_end_count": 0.34988727253776375
+      },
+      "note": "Te outside the declared rate validity range is evaluated by time/zone rate-table extrapolation (cold-limit zero below the table floor) and flagged; it is not supported by evaluated atomic data. Phase-scoped fractions are reported separately."
+    },
+    "rates": {
+      "ar": {
+        "dataset_id": "ar_nifs_ieej_20261224",
+        "origin": "external",
+        "source_class": "evaluated",
+        "redistributable": false,
+        "license": {
+          "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+          "redistributable": false,
+          "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+        },
+        "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+        "files": [
+          {
+            "path": "ar_nifs_ieej_20261224.data.json",
+            "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
+            "redistributable": false
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            0.03,
+            5.0
+          ],
+          "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+        },
+        "sources": [
+          {
+            "source_id": "nifs_ieej_ar_20261224",
+            "version": "2026-12-24",
+            "access_date": "2026-12-24",
+            "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+            "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+            "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+            "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+          }
+        ]
+      },
+      "metal": {
+        "dataset_id": "ar_metal_al_real_20261231",
+        "origin": "external",
+        "source_class": "evaluated",
+        "redistributable": false,
+        "license": {
+          "name": "Local-only combination of NIFS ALADDIN Al I ionization and OPEN-ADAS ADF04 excitation data (personal research use; no redistribution)",
+          "redistributable": false,
+          "sources": [
+            {
+              "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+              "redistributable": false,
+              "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+            },
+            {
+              "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+              "redistributable": false,
+              "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+              "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+            }
+          ]
+        },
+        "manifest_path": "local://ar_metal_al_real_20261231.manifest.json",
+        "files": [
+          {
+            "path": "ar_metal_al_real_20261231.data.json",
+            "sha256": "b97b0678a17e255c1651abc7f4417172ece886acc8d9fecd8d62841b8fe2ed51",
+            "redistributable": false
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            0.05,
+            5.0
+          ],
+          "notes": "Ionization from ALADDIN cross section (6.0/7.73 eV to 1 MeV, EEDF integration); ADF04 excitation rate table spans 0.05-15 eV (source Upsilon temperature grid 100 K-2e6 K for Al, 500 K-5e5 K for Cu). Maxwell EEDF and ground-term lumped excitation are model assumptions."
+        },
+        "sources": [
+          {
+            "source_id": "nifs_aladdin_al1_ionization_20261230",
+            "version": "2026-12-30",
+            "access_date": "2026-12-30",
+            "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+            "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+            "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+            "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+          },
+          {
+            "source_id": "open_adas_al1_ic_dw_20261231",
+            "version": "2026-12-31",
+            "access_date": "2026-12-31",
+            "url": "https://open.adas.ac.uk/download/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+            "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ic#al0.dat, adf04/cophps#al/dw, accessed 2026-12-31.",
+            "sha256": "4cb60bdd6a86fa27ad32c069d7d421def3ae26ed31aeabc301c916d7d89bf861",
+            "notes": "OPEN-ADAS ADF04 Al I (neutral aluminium) intermediate-coupling distorted-wave level/collision-strength dataset ic#al0.dat (cophps#al/dw); 294 levels, Upsilon(T) tabulated 100 K-2e6 K."
+          }
+        ]
+      }
+    },
+    "solution": {
+      "converged": true,
+      "n_periods_iterated": 6,
+      "period_s": 0.001,
+      "time_samples": 31,
+      "period_metrics": {
+        "converged": true,
+        "n_periods_iterated": 6,
+        "periodic_tolerance": 0.0001,
+        "closure_tolerance": 1e-05,
+        "last_iteration_max_log_state_change": 9.980719236618811e-05,
+        "final_resolved_max_log_state_change": 9.932375471502923e-05,
+        "nfev_iterations": 16617,
+        "nfev_final_period": 2847,
+        "rtol_iteration": 1e-06,
+        "rtol_final_period": 1e-06,
+        "acceleration_mode": "none",
+        "acceleration_periods_applied": 0,
+        "acceleration_fallbacks": 0,
+        "acceleration_resolved_retries": 0,
+        "electron_particle_closure_relative": 3.810675414958033e-07,
+        "argon_nuclei_closure_relative": 3.061390909095473e-09,
+        "metal_nuclei_closure_relative": 5.316314821574344e-07,
+        "electron_energy_closure_relative": 4.539167160085397e-07,
+        "max_closure_relative": 5.316314821574344e-07,
+        "pulse_energy_input_J": 0.012547532896504659,
+        "pulse_energy_loss_J": 0.012547527631129941,
+        "pulse_energy_delta_stored_J": -4.301602085600084e-10,
+        "pulse_energy_imbalance_relative": 4.196342628675053e-07,
+        "pulse_energy_closure_relative": 4.539167160085397e-07,
+        "final_period_message": "The solver successfully reached the end of the integration interval."
+      },
+      "summary": {
+        "period_s": 0.001,
+        "current_closure": "bohm_limited",
+        "predicted_current_mode": false,
+        "current_limited_any": false,
+        "current_limited_fraction_during_active_current": 0.0,
+        "current_clipped_by_closure_fraction_active": 0.0,
+        "peak_input_current_A": 2.0,
+        "peak_effective_current_A": 2.0,
+        "peak_bohm_supply_current_A": 12.75409462840393,
+        "min_current_maintenance_ratio_during_active_current": 2.6064780696724217,
+        "mean_current_maintenance_ratio_during_active_current": 9.905994524075615,
+        "max_current_maintenance_ratio_during_active_current": 1285.3485473400647,
+        "current_supply_deficit_fraction_during_active_current": 0.0,
+        "min_current_maintenance_ratio_during_high_current_phase": 2.6064780696724217,
+        "mean_current_maintenance_ratio_during_high_current_phase": 5.487848283585242,
+        "max_current_maintenance_ratio_during_high_current_phase": 50.5282893923829,
+        "min_current_maintenance_ratio_during_main_current_phase": 2.6064780696724217,
+        "mean_current_maintenance_ratio_during_main_current_phase": 5.188941890645145,
+        "max_current_maintenance_ratio_during_main_current_phase": 21.432049887578422,
+        "current_maintained_during_high_current_phase": true,
+        "current_maintained_during_main_current_phase": true,
+        "within_rates_validity_fraction_high_current_phase": 0.08441558441558442,
+        "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+        "outputs_per_period": 31,
+        "summary_diagnostics_grid_points": 4002,
+        "summary_peak_values_source": "dense_fused_period_diagnostics",
+        "peak_Te_ir_eV": 2.6739384476012344,
+        "min_Te_ir_eV": 0.09108611605021052,
+        "peak_Te_bulk_eV": 2.10049497284461,
+        "min_Te_bulk_eV": 0.4828092045198477,
+        "peak_ne_ir_m3": 2.2963226183800602e+18,
+        "peak_ne_bulk_m3": 1.795102324886624e+17,
+        "peak_metal_ion_fraction_ir": 0.3602121824230948,
+        "peak_metal_ion_fraction_bulk": 0.24611996484981483,
+        "min_ir_argon_depletion_fraction": 0.07556301322018688,
+        "max_ir_argon_depletion_fraction": 0.19217328106985987,
+        "peak_self_sputter_fraction": 0.4473643878725881,
+        "peak_effective_sputter_yield": 0.8446878990607526,
+        "peak_secondary_electron_yield": 0.08200000000000002,
+        "peak_electrical_power_W": 1200.0,
+        "peak_absorbed_heating_power_W": 174.5656192236599,
+        "peak_see_heating_power_W": 63.65988909426988,
+        "peak_ion_target_power_W": 1109.0573012939,
+        "peak_target_ion_flux_m2_s": 8.160747729870303e+20,
+        "peak_rarefaction_frequency_per_s": 1903.441413154125,
+        "electrical_energy_per_pulse_J": 0.08638688867460265,
+        "electrical_energy_from_supply_per_pulse_J": 0.08638688867460265,
+        "series_resistor_energy_per_pulse_J": 0.0,
+        "peak_series_resistor_loss_W": 0.0,
+        "peak_electrical_power_from_supply_W": 1200.0,
+        "max_circuit_kcl_relative_residual": 0.0,
+        "max_circuit_voltage_residual_V": 0.0,
+        "circuit_voltage_limited_sample_count": 0,
+        "circuit_model": "ideal_waveform",
+        "series_resistance_ohm": 0.0,
+        "control_mode": "auto",
+        "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+        "other_heating_energy_per_pulse_J": 0.007987143457978175,
+        "see_heating_energy_per_pulse_J": 0.004560817866374605,
+        "see_sheath_energy_per_pulse_J": 0.006515454094820864,
+        "ion_target_energy_per_pulse_J": 0.07987143457978177,
+        "plasma_potential_energy_per_pulse_J": 0.0,
+        "absorbed_fraction_of_electrical_energy": 0.14525307621180508,
+        "see_heating_fraction_of_absorbed_energy": 0.3634708259359295,
+        "see_sheath_fraction_of_electrical_energy": 0.07542179368634187,
+        "ion_target_fraction_of_electrical_energy": 0.924578206313658,
+        "plasma_potential_fraction_of_electrical_energy": 0.0,
+        "within_rates_validity_fraction_all_zones": 0.9295352323838081,
+        "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+        "within_rates_validity_fraction_afterglow": 1.0,
+        "power_deposition_model": "simplified",
+        "peak_fast_secondary_heating_power_W": 63.65988909426988,
+        "peak_bulk_thermal_heating_power_W": 55.45286506469502,
+        "peak_ir_thermal_heating_power_W": 55.45286506469502,
+        "min_ne_ir_m3": 9.915756209908841e+17,
+        "min_ne_bulk_m3": 1.371057913826458e+17,
+        "current_maintained_full_waveform": true,
+        "current_maintained_during_active_phase": true,
+        "current_supply_sufficient_fraction_active_phase": 1.0,
+        "nonphysical_condition_detected": false,
+        "time_averaged_absorbed_power_W": 12.54796132435278,
+        "time_averaged_electrical_power_W": 86.38688867460264,
+        "waveform": {
+          "period_s": 0.001,
+          "n_samples": 36,
+          "peak_abs_voltage_V": 600.0,
+          "peak_current_A": 2.0,
+          "peak_electrical_power_W": 1200.0,
+          "time_averaged_electrical_power_W": 87.60000000000001,
+          "on_time_fraction_current": 0.07400000000000001,
+          "import_metadata": {
+            "kind": "trapezoidal",
+            "source_class": "synthetic",
+            "synthetic_example": true
+          }
+        },
+        "wall_time_s": 19.944358900000225,
+        "nfev_total": 19464,
+        "within_rates_validity": false,
+        "within_rates_validity_active_phase": false,
+        "within_rates_validity_high_current_phase": false,
+        "within_rates_validity_main_current_phase": false,
+        "within_rates_validity_afterglow": true,
+        "credible_for_main_current_phase_analysis": false,
+        "credible_for_active_phase_analysis": false,
+        "credible_for_full_period_analysis": false,
+        "low_temperature_rate_model": "published_only",
+        "low_temperature_extension_floor_eV": 0.01,
+        "published_rates_validity_electron_temperature_eV": [
+          0.05,
+          5.0
+        ],
+        "within_published_rates_validity_full_period": false,
+        "credible_for_full_period_published_fit_scope": false,
+        "afterglow_extrapolation_flagged": false,
+        "energy_integration_grid_points": 4002,
+        "ode_pulse_energy_input_J": 0.012547532896504659,
+        "ode_pulse_energy_loss_J": 0.012547527631129941,
+        "fine_grid_vs_ode_input_relative_difference": 3.414322351235384e-05,
+        "afterglow": {
+          "afterglow_time_s": 0.0009217695576105973,
+          "active_current_time_s": 7.773056735816047e-05,
+          "afterglow_time_fraction": 0.9217695576105972,
+          "active_current_time_fraction": 0.07773056735816047,
+          "residual_Te_ir_eV": 0.09118582941433616,
+          "residual_Te_bulk_eV": 0.48327687553579973,
+          "residual_ne_ir_m3": 1.0141517475197617e+18,
+          "residual_ne_bulk_m3": 1.3734420254576835e+17,
+          "residual_metal_ion_fraction_ir": 0.349376772307184,
+          "pulse_end_Te_ir_eV": 1.259347046524625,
+          "pulse_end_ne_ir_m3": 2.2939088671105705e+18,
+          "afterglow_min_Te_ir_eV": 0.09108611605021052,
+          "afterglow_min_ne_ir_m3": 1.0124016458019226e+18,
+          "afterglow_ne_retention_fraction": 0.44210638097284,
+          "afterglow_electron_loss_fraction": 0.55789361902716,
+          "reignition_time_to_Te_1eV_s": 3.4991252186953267e-06,
+          "reignition_ne_recovery_factor": 2.265809105133928,
+          "afterglow_integrated_ionization_source_m3": 32045237190255.348,
+          "afterglow_integrated_electron_loss_m3": 999924693936701.5,
+          "afterglow_wall_loss_fraction_of_electron_loss": 1.0,
+          "afterglow_target_loss_fraction_of_electron_loss": 0.0,
+          "afterglow_net_electron_loss_fraction_of_pulse_end_count": 0.34988727253776375
+        },
+        "credibility": {
+          "numerical_convergence": true,
+          "periodic_convergence": true,
+          "max_closure_relative": 5.316314821574344e-07,
+          "pulse_energy_imbalance_relative": 4.196342628675053e-07,
+          "within_rates_validity_full_period": false,
+          "within_rates_validity_active_phase": false,
+          "within_rates_validity_high_current_phase": false,
+          "within_rates_validity_main_current_phase": false,
+          "within_rates_validity_afterglow": true,
+          "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+          "within_rates_validity_fraction_afterglow": 1.0,
+          "within_rates_validity_fraction_high_current_phase": 0.08441558441558442,
+          "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+          "main_current_phase_definition": "input current >= 25% of peak input current",
+          "high_current_phase_definition": "input current >= 10% of peak input current",
+          "rates_validity_electron_temperature_eV": [
+            0.05,
+            5.0
+          ],
+          "current_closure_mode": "bohm_limited",
+          "current_maintained_during_active_phase": true,
+          "current_maintained_during_high_current_phase": true,
+          "current_maintained_during_main_current_phase": true,
+          "current_maintenance_criterion": "predicted-current mode: nonzero self-consistent Bohm target current over active waveform samples; imposed/bohm_limited modes: min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples, independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows.",
+          "predicted_current_mode": false,
+          "current_supply_sufficient_fraction_active_phase": 1.0,
+          "current_supply_deficit_fraction_active_phase": 0.0,
+          "current_limited_fraction_active_phase": 0.0,
+          "current_supply_sufficient_fraction_high_current_phase": 1.0,
+          "current_supply_deficit_fraction_high_current_phase": 0.0,
+          "current_supply_sufficient_fraction_main_current_phase": 1.0,
+          "current_supply_deficit_fraction_main_current_phase": 0.0,
+          "nonphysical_condition_detected": false,
+          "physical_validity_status": "rate_extrapolation_main_current_phase",
+          "status_flags": [
+            "outside_rates_validity_active_phase",
+            "outside_rates_validity_high_current_phase",
+            "outside_rates_validity_main_current_phase"
+          ],
+          "warnings": [
+            "outside_rates_validity_active_phase",
+            "outside_rates_validity_high_current_phase",
+            "outside_rates_validity_main_current_phase"
+          ],
+          "credible_for_main_current_phase_analysis": false,
+          "credible_for_active_phase_analysis": false,
+          "credible_for_full_period_analysis": false,
+          "low_temperature_rate_model": "published_only",
+          "low_temperature_extension_floor_eV": 0.01,
+          "published_rates_validity_electron_temperature_eV": [
+            0.05,
+            5.0
+          ],
+          "within_published_rates_validity_full_period": false,
+          "within_published_rates_validity_fraction_active_phase": 0.09615384615384616,
+          "within_published_rates_validity_fraction_afterglow": 1.0,
+          "credible_for_full_period_published_fit_scope": false,
+          "low_te_extension_scope_note": null,
+          "device_validation_eligible": false
+        }
+      },
+      "message": "The solver successfully reached the end of the integration interval."
+    },
+    "integrated_extension_state_export": {
+      "plasma_state_schema_version": "0.2.0",
+      "extension_enabled": true,
+      "dynamic_neutral_gas": {
+        "gas_density_m3_semantics": "ground Ar density n_g per zone used by ideal-gas closure",
+        "gas_pressure_closure": "P = gas_density_m3 * k_B * gas_temperature_K",
+        "gas_internal_energy_closure": "u = 1.5 * gas_density_m3 * k_B * gas_temperature_K",
+        "fixed_parameters_not_used_for_dynamic_cases": {
+          "params_gas_pressure_Pa": 0.5,
+          "params_gas_temperature_K": 300.0
+        },
+        "gas_temperature_K_range": [
+          899.4077896074343,
+          1144.1474654690169
+        ],
+        "gas_pressure_Pa_range": [
+          1.3287848126844917,
+          1.9204749864177575
+        ]
+      },
+      "ar_star_effective_pool": {
+        "species_id": "Ar*",
+        "effective_lumped": true,
+        "is_spectroscopic_level": false,
+        "range_m3": [
+          0.0,
+          2.8780497805251037e+17
+        ]
+      },
+      "two_group_electrons": {
+        "model": "two_group_effective",
+        "closure": "cold_density = electron_density - hot_density; cold_energy = total_energy - hot_energy; no extra electron population added",
+        "hot_density_range_m3": [
+          6867210127288418.0,
+          1.134359648734641e+17
+        ],
+        "hot_temperature_eV_range": [
+          0.09140800525141286,
+          5.747320925109769
+        ],
+        "cold_temperature_eV_range": [
+          0.09117413594922688,
+          2.1504999034295524
+        ]
+      },
+      "level_populations": null,
+      "species_totals_keys": [
+        "Al_total_ion",
+        "Al_total_neutral",
+        "Ar_total",
+        "Ar_total_ion",
+        "Ar_total_neutral",
+        "metal_total_ion",
+        "metal_total_neutral"
+      ]
+    },
+    "assumptions": [
+      "Reduced 0D two-zone model (IR + bulk), no spatial resolution or PIC-MCC",
+      "Quasineutrality per zone: n_e,z = n_Ar+,z + n_M+,z; electron energy density evolved per zone",
+      "Periodic target waveform V(t), I(t) treated as ion-dominated DC target current with secondary-electron multiplication (1+gamma_see) at each sample",
+      "Secondary electrons accelerated across the target sheath heat IR electrons with effective efficiency eta_see; remaining effective electron heating is split between IR and bulk",
+      "Sputter yield and secondary-electron yield are effective synthetic closures; self-sputtering uses an effective yield ratio",
+      "Gas rarefaction is a reduced effective closure expelling Ar from IR to bulk proportional to sputtered metal source; not first-principles gas heating/expansion",
+      "Metal ionization energy loss and Ar inelastic/elastic losses are included; metal elastic/excitation, charge exchange, self-sputter ion energy deposition and surface chemistry are omitted",
+      "Bulk ground Ar exchanges with a reservoir; metal neutrals are removed in bulk with an effective loss frequency",
+      "PlasmaState v0.2 stores one EEDF per state; time/zone resolved output has eedf=None (ADR-0005)",
+      "Ar* remains an effective lumped pool and is never mapped to a spectroscopic level",
+      "Metal CR and optical emission spectra are out of scope (separate task); no ArSpecTwin coupling"
+    ],
+    "data_sources": [
+      {
+        "source_id": "nifs_ieej_ar_20261224",
+        "version": "2026-12-24",
+        "access_date": "2026-12-24",
+        "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+        "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+        "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+        "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+      },
+      {
+        "source_id": "nifs_aladdin_al1_ionization_20261230",
+        "version": "2026-12-30",
+        "access_date": "2026-12-30",
+        "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+        "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+        "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+        "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+      },
+      {
+        "source_id": "open_adas_al1_ic_dw_20261231",
+        "version": "2026-12-31",
+        "access_date": "2026-12-31",
+        "url": "https://open.adas.ac.uk/download/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+        "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ic#al0.dat, adf04/cophps#al/dw, accessed 2026-12-31.",
+        "sha256": "4cb60bdd6a86fa27ad32c069d7d421def3ae26ed31aeabc301c916d7d89bf861",
+        "notes": "OPEN-ADAS ADF04 Al I (neutral aluminium) intermediate-coupling distorted-wave level/collision-strength dataset ic#al0.dat (cophps#al/dw); 294 levels, Upsilon(T) tabulated 100 K-2e6 K."
+      }
+    ],
+    "phase16c_wp4": {
+      "standardized_schema": "PlasmaState v0.2",
+      "source_config": "all",
+      "source_strict_gate": {
+        "converged": true,
+        "final_resolved_within_tolerance": true,
+        "last_iteration_within_tolerance": true,
+        "max_closure_relative_within_tolerance": true,
+        "pulse_energy_imbalance_within_tolerance": true
+      },
+      "consumer_repository": "ArSpecTwin/B-line",
+      "runtime_dependency_on_arspec": false
+    }
+  },
+  "electron_groups": {
+    "model": "two_group_effective",
+    "fields": {
+      "hot_density_m3": {
+        "npz_key": "electron_groups/hot_density_m3",
+        "shape": [
+          31,
+          2
+        ],
+        "unit": "m^-3"
+      },
+      "cold_density_m3": {
+        "npz_key": "electron_groups/cold_density_m3",
+        "shape": [
+          31,
+          2
+        ],
+        "unit": "m^-3"
+      },
+      "hot_temperature_eV": {
+        "npz_key": "electron_groups/hot_temperature_eV",
+        "shape": [
+          31,
+          2
+        ],
+        "unit": "eV"
+      },
+      "cold_temperature_eV": {
+        "npz_key": "electron_groups/cold_temperature_eV",
+        "shape": [
+          31,
+          2
+        ],
+        "unit": "eV"
+      },
+      "hot_energy_density_J_m3": {
+        "npz_key": "electron_groups/hot_energy_density_J_m3",
+        "shape": [
+          31,
+          2
+        ],
+        "unit": "J m^-3"
+      },
+      "cold_energy_density_J_m3": {
+        "npz_key": "electron_groups/cold_energy_density_J_m3",
+        "shape": [
+          31,
+          2
+        ],
+        "unit": "J m^-3"
+      }
+    }
+  },
+  "species_totals": [
+    {
+      "label": "Al_total_neutral",
+      "npz_key": "species_totals/Al_total_neutral",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "label": "Al_total_ion",
+      "npz_key": "species_totals/Al_total_ion",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "label": "Ar_total_neutral",
+      "npz_key": "species_totals/Ar_total_neutral",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "label": "Ar_total_ion",
+      "npz_key": "species_totals/Ar_total_ion",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "label": "Ar_total",
+      "npz_key": "species_totals/Ar_total",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "label": "metal_total_neutral",
+      "npz_key": "species_totals/metal_total_neutral",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "label": "metal_total_ion",
+      "npz_key": "species_totals/metal_total_ion",
+      "shape": [
+        31,
+        2
+      ],
+      "unit": "m^-3"
+    }
+  ]
+}

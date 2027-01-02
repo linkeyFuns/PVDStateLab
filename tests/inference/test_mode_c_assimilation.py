@@ -234,7 +234,7 @@ def test_surrogate_assisted_fit_profiles_uq_heldout_and_mode_c_export(obs_model)
     )
     state.validate()
     assert state.mode == "C"
-    assert state.schema_version == "0.1.0"
+    assert state.schema_version == "0.2.0"
     assert set(state.uncertainty) == {"electron_density_m3", "electron_temperature_eV", "species/Al", "species/Al+"}
     assert all(float(np.asarray(v).reshape(-1)[0]) > 0.0 for v in state.uncertainty.values())
     assert state.provenance["power_input"] == "mode_C_assimilated_absorbed_power"

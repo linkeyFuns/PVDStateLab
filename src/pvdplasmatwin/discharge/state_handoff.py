@@ -420,8 +420,8 @@ def validate_handoff_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
             "iteration log state change exceeds tolerance",
         )
         check(
-            math.isfinite(tolerance) and math.isfinite(max_log) and max_log <= 10.0 * tolerance,
-            "final resolved log state change is inconsistent with periodic convergence",
+            math.isfinite(tolerance) and math.isfinite(max_log) and max_log <= tolerance,
+            "final resolved log state change exceeds periodic tolerance",
         )
     else:
         check(

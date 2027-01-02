@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "roundtrip_boundary_ok": true,
+  "analytic_derivative_ok": true,
+  "invalid_domain_rejections": {
+    "hot_zero": true,
+    "hot_equal_total_ir": true,
+    "hot_equal_total_bulk": true,
+    "negative_ar_star": true
+  },
+  "group_rate_identity_ok": true,
+  "energy_rhs_identity_ok": true,
+  "interzone_hot_exchange_ir_W_m3": 75.10202971874999,
+  "interzone_hot_exchange_bulk_W_m3": 8.344669968749999,
+  "interzone_hot_exchange_volume_weighted_residual_W": 0.0,
+  "solver_transform_signature": {
+    "name": "phase16a_hybrid_solver_state_transform",
+    "version": "1.0.0",
+    "ar_star_shifted_log": true,
+    "ar_star_offset_m3": 1e-06,
+    "two_group_logistic_fraction": true,
+    "two_group_fraction_eps": 1e-12,
+    "two_group_group_resolved_collision_rates": true
+  },
+  "state_size": 16,
+  "extension_slices": {
+    "neutral_gas_energy": [
+      10,
+      12
+    ],
+    "ar_star": [
+      12,
+      14
+    ],
+    "two_group_hot": [
+      14,
+      16
+    ]
+  },
+  "expected_rate_m3_s": 2.6575998155217377e-15,
+  "rates_cold_m3_s": 1.4170914830806132e-19,
+  "rates_hot_m3_s": 5.3149303836616896e-14,
+  "group_averaged_rate_ratio_ir": 18753.904368576015,
+  "hot_temperature_ir_eV": 25.0,
+  "cold_temperature_ir_eV": 1.3157894736842106,
+  "hot_temperature_bulk_eV": 12.5,
+  "cold_temperature_bulk_eV": 1.9736842105263162
+}
