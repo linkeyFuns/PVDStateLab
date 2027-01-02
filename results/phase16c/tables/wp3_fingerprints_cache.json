@@ -1,0 +1,11 @@
+{
+  "fingerprint_schema": "pvdplasmatwin_content_fingerprints_v1",
+  "package_code_fingerprint_ok": true,
+  "model_asset_content_change_detected": true,
+  "external_code_content_change_detected": true,
+  "canonical_config_fingerprint_ok": true,
+  "batch_cache_hit_with_fingerprints": true,
+  "in_place_config_content_change_invalidates_cache": true,
+  "first_cache_key": "9ee973b008fe5d32821be2984f3629a96450146a70fea193d48759d02d7b5ceb",
+  "after_config_change_cache_key": "9dfb95d0c686e374c10cb133f91cd111e0c1e0767b4889b97a0380375c83b0f4"
+}

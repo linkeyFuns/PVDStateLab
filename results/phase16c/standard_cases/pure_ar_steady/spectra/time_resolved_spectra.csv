@@ -1,0 +1,5 @@
+zone_id,time_s,transition_id,species,wavelength_nm,radiance_W_m2_sr
+chamber,0.0,rad:contract:ArII:434p93,ArII,434.92857895810477,0.004369797097764075
+chamber,0.0,rad:contract:ArII:480p74,ArII,480.7363410436666,0.0027092742009937267
+chamber,0.0,rad:contract:ArI:750p59,ArI,750.5934312306978,0.0004424420961625011
+chamber,0.0,rad:contract:ArI:811p75,ArI,811.7542274493547,0.001195789447385138

@@ -1,0 +1,536 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.2.0",
+  "plasma_state_semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+  "species_totals_semantics": {
+    "semantics_version": "0.2.0-unified-effective-lumped-neutral-inclusive",
+    "element_total_neutral": "sum of all neutral species of the element including effective lumped Ar*; resolved Cu level_populations_m3 replace the neutral sum when present",
+    "element_total_ion": "sum of charge * density over all ions of the element",
+    "element_total": "element_total_neutral + element_total_ion",
+    "effective_ar_star_in_neutral_total": true,
+    "effective_ar_star_in_element_total": true,
+    "effective_ar_star_in_level_populations": false,
+    "metal_total_neutral": "sum of non-Ar element_total_neutral",
+    "metal_total_ion": "sum of non-Ar element_total_ion"
+  },
+  "written_utc": "2027-01-02T14:01:28Z",
+  "state_id": "phase6-pure-ar-config",
+  "mode": "A",
+  "arrays_file": "plasma_state.npz",
+  "zones": [
+    {
+      "id": "chamber",
+      "volume_m3": 0.01,
+      "target_area_m2": null,
+      "wall_loss_area_m2": 0.05,
+      "description": "0D global-model zone; wall_loss_area_m2 is the effective loss area (edge_to_center_ratio=0.5)"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        1
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "W"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [],
+  "eedf": {
+    "npz_key_energy_eV": "eedf/energy_eV",
+    "npz_key_probability_per_eV": "eedf/probability_per_eV",
+    "n_points": 600,
+    "source": "maxwellian",
+    "description": "Maxwellian EEDF, Te=2.45312 eV, constructed by pvdplasmatwin",
+    "normalization": "integral probability_per_eV d(energy_eV) = 1"
+  },
+  "applicability": {
+    "status": "synthetic_benchmark",
+    "model": "pure_ar_0d_global_model",
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "redistributable": true,
+          "license": {
+            "name": "synthetic-internal",
+            "redistributable": true,
+            "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+          },
+          "manifest_path": "package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json",
+          "manifest_sha256": "694fcb0002b6ab0023cbd204fb19bae0b64e4b69350dad7b520299c306c9370b",
+          "files": [
+            {
+              "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+              "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
+              "redistributable": true
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              1.0,
+              5.0
+            ],
+            "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+          },
+          "sources": [
+            {
+              "source_id": "pvdplasmatwin-builtin-synthetic",
+              "version": "0.1",
+              "access_date": "2026-12-30",
+              "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+            }
+          ]
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "pure_ar_0d_global_model_effective_closures",
+          "model_id": "pure_ar_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "volume_m3": 0.01,
+            "effective_wall_loss_area_m2": 0.05,
+            "absorbed_power_W": 200.0,
+            "gas_pressure_Pa": 0.5,
+            "gas_temperature_K": 300.0,
+            "gas_exchange_frequency_per_s": 50.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "include_excited_pool": false,
+            "star_quench_frequency_per_s": 0.0,
+            "stepwise_ionization_process_id": null,
+            "elastic_process_id": "ar_elastic_momentum_transfer",
+            "ionization_process_id": "ar_ionization",
+            "excitation_process_id": "ar_excitation_lumped",
+            "neutral_molar_mass_kg_mol": 0.039948,
+            "eedf_n_points": 600,
+            "rate_derivative_rel_step": 0.001
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": false,
+      "all_synthetic": true,
+      "status": "synthetic_benchmark",
+      "support_level": "synthetic_only",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+      ]
+    },
+    "model_capability": {
+      "model_id": "pure_ar_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
+    },
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (no real Ar data/device)"
+    },
+    "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
+    "chemistry": "Ar/Ar+/e",
+    "eedf": "maxwellian",
+    "rates_origin": "synthetic",
+    "rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+    "within_rates_validity": true,
+    "rates_validity_electron_temperature_eV": [
+      1.0,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      2.4531183800829566,
+      2.4531183800829566
+    ],
+    "validated_domain": null,
+    "notes": "Phase 1 pure-Ar 0D global-model output. No real-device quantitative validation; synthetic/collisional data are not evaluated experimental data."
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.2.0",
+    "created_utc": "2027-01-02T14:01:28Z",
+    "model": "pure_ar_0d_global_model",
+    "model_kind": "steady",
+    "mode": "A",
+    "chemistry": "Ar/Ar+/e",
+    "eedf": "maxwellian",
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
+    "neutral_gas_closure": "linear_reservoir_exchange",
+    "power_input": "mode_A_direct_absorbed_power",
+    "power_coupling_efficiency": null,
+    "parameters": {
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.05,
+      "absorbed_power_W": 200.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 50.0,
+      "edge_to_center_ratio": 0.5,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "include_excited_pool": false,
+      "star_quench_frequency_per_s": 0.0,
+      "stepwise_ionization_process_id": null,
+      "elastic_process_id": "ar_elastic_momentum_transfer",
+      "ionization_process_id": "ar_ionization",
+      "excitation_process_id": "ar_excitation_lumped",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "rate_derivative_rel_step": 0.001
+    },
+    "rates": {
+      "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+      "origin": "synthetic",
+      "source_class": "synthetic",
+      "redistributable": true,
+      "license": {
+        "name": "synthetic-internal",
+        "redistributable": true,
+        "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+      },
+      "manifest_path": "package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json",
+      "files": [
+        {
+          "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+          "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
+          "redistributable": true
+        }
+      ],
+      "validity": {
+        "electron_temperature_eV": [
+          1.0,
+          5.0
+        ],
+        "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+      },
+      "sources": [
+        {
+          "source_id": "pvdplasmatwin-builtin-synthetic",
+          "version": "0.1",
+          "access_date": "2026-12-30",
+          "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+        }
+      ]
+    },
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "redistributable": true,
+          "license": {
+            "name": "synthetic-internal",
+            "redistributable": true,
+            "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+          },
+          "manifest_path": "package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json",
+          "manifest_sha256": "694fcb0002b6ab0023cbd204fb19bae0b64e4b69350dad7b520299c306c9370b",
+          "files": [
+            {
+              "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+              "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
+              "redistributable": true
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              1.0,
+              5.0
+            ],
+            "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+          },
+          "sources": [
+            {
+              "source_id": "pvdplasmatwin-builtin-synthetic",
+              "version": "0.1",
+              "access_date": "2026-12-30",
+              "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+            }
+          ]
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "pure_ar_0d_global_model_effective_closures",
+          "model_id": "pure_ar_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "volume_m3": 0.01,
+            "effective_wall_loss_area_m2": 0.05,
+            "absorbed_power_W": 200.0,
+            "gas_pressure_Pa": 0.5,
+            "gas_temperature_K": 300.0,
+            "gas_exchange_frequency_per_s": 50.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "include_excited_pool": false,
+            "star_quench_frequency_per_s": 0.0,
+            "stepwise_ionization_process_id": null,
+            "elastic_process_id": "ar_elastic_momentum_transfer",
+            "ionization_process_id": "ar_ionization",
+            "excitation_process_id": "ar_excitation_lumped",
+            "neutral_molar_mass_kg_mol": 0.039948,
+            "eedf_n_points": 600,
+            "rate_derivative_rel_step": 0.001
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": false,
+      "all_synthetic": true,
+      "status": "synthetic_benchmark",
+      "support_level": "synthetic_only",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+      ]
+    },
+    "model_capability": {
+      "model_id": "pure_ar_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
+    },
+    "solution": {
+      "solver_kind": "steady",
+      "relative_residual": 1.8186651138821723e-09,
+      "residual_tolerance": 1e-08,
+      "nfev": 28,
+      "stable": true,
+      "max_real_eigenvalue_per_s": -50.01026927062134,
+      "message": "`gtol` termination condition is satisfied.; 5 candidate guess(es) queued"
+    },
+    "assumptions": [
+      "0D well-mixed plasma; quasineutrality n_i = n_e (Ar+ density equals electron density)",
+      "Maxwellian EEDF; rate coefficients from the referenced W1 dataset",
+      "Ions lost to walls recombine into ground-state Ar; electrons carry the effective wall energy",
+      "Ground Ar exchanges linearly with a reservoir at gas_pressure_Pa / (kB gas_temperature_K)",
+      "Absorbed power is deposited in the electron system; secondary electron/ohmic heating are not resolved separately",
+      "Ar* (if present) is an effective lumped pool, not a spectroscopic level density"
+    ],
+    "data_sources": [
+      {
+        "source_id": "pvdplasmatwin-builtin-synthetic",
+        "version": "0.1",
+        "access_date": "2026-12-30",
+        "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+      }
+    ],
+    "condition_config": {
+      "condition_config_version": "0.1.0",
+      "condition_id": "pure_ar_steady_example",
+      "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+      "model": "pure_ar_global",
+      "task": "steady",
+      "device_config": "device_standard_dcms_v0.1.json",
+      "surface_case": "al_n2_synthetic",
+      "data": {
+        "target_element": "Al",
+        "ar_rate_manifest": null,
+        "metal_rate_manifest": null,
+        "target_manifest": null,
+        "allow_restricted_local": false
+      },
+      "parameters": {
+        "mode": "A",
+        "power_W": 200.0,
+        "state_id": "phase6-pure-ar-config"
+      },
+      "export": {},
+      "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+    },
+    "device_config": {
+      "device_config_version": "0.1.0",
+      "config_id": "standard_dcms_synthetic_v0.1",
+      "description": "Standardized DCMS device/condition example (synthetic benchmark geometry; not a real device record)",
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.05,
+      "target_area_m2": 0.005,
+      "gas_temperature_K": 300.0,
+      "pressure_Pa": 0.5,
+      "gas_exchange_frequency_per_s": 50.0,
+      "metal_loss_frequency_per_s": 200.0,
+      "edge_to_center_ratio": 0.5,
+      "target_edge_to_center_ratio": 0.92,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "plasma_potential_V": 0.0,
+      "volume_ir_m3": 0.001,
+      "volume_bulk_m3": 0.009,
+      "effective_wall_loss_area_ir_m2": 0.0,
+      "effective_wall_loss_area_bulk_m2": 0.05,
+      "ir_bulk_exchange_frequency_per_s": 1000.0,
+      "electron_energy_exchange_frequency_per_s": 5000.0,
+      "rarefaction_coupling": 10.0,
+      "see_heating_efficiency": 0.7,
+      "other_heating_efficiency": 0.1,
+      "other_heating_ir_fraction": 0.5,
+      "power_deposition_model": "simplified",
+      "fast_secondary_recapture_fraction": 0.0,
+      "fast_secondary_bulk_fraction": 0.0,
+      "current_closure": "imposed",
+      "metal_level_model": "lumped",
+      "include_theoretical_metal_elastic": false,
+      "low_te_collision_model": "published_only",
+      "low_te_extension_floor_eV": 0.01,
+      "control_mode": "auto",
+      "circuit_model": "ideal_waveform",
+      "series_resistance_ohm": 0.0,
+      "self_sputter_yield_ratio": 1.2,
+      "notes": "Values are synthetic example geometry/closure parameters for reproducible workflows, not measured device data."
+    }
+  }
+}

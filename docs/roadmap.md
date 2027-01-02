@@ -1,6 +1,6 @@
-# 开发路线图（Phase 0–16B）
+# 开发路线图（Phase 0–16C）
 
-更新：2027-01-02。当前状态：**Phase 0–16B 已交付（Phase 1–5 合成基准范围；Phase 6 数值/软件与合成基准范围、物理验证 BLOCKED；Phase 7–16B 软件/协议/模块级真实数据/模型范围；器件级验证保持 BLOCKED）：Phase 1 纯 Ar 0D 全局模型、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与 PlasmaState 双向耦合、Phase 5 模式 C 合成多观测同化/UQ/受限域代理/工艺窗口优化、Phase 6 数据可信度/物理审查/标准配置与 CSV 波形/统一科研工作台/ArSpec 文件适配/工程收口、Phase 7–15 真实物理数据/独立基准/可信度与碰撞网络/跨仓库固定电荷态光谱/自适应有效工况域（见各阶段记录），Phase 16B PVD 光谱与工艺工作台（PlasmaState v0.2 加法契约与动态气体导出、固定电荷态光谱 v0.2 严格协议与混合 Ar–Al/Cu 背景、多时间点双区光谱流水线、批量编排/缓存/恢复、Workbench 六模块与 CLI/UI 一致性）；无下一阶段自动启动，器件级验证与后续扩展需用户另行确认**。
+更新：2027-01-02。当前状态：**Phase 0–16C 已交付（Phase 1–5 合成基准范围；Phase 6–16C 软件/协议/模块级真实数据/模型/平台范围；器件级验证保持 BLOCKED）：Phase 1 纯 Ar 0D 全局模型、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与 PlasmaState 双向耦合、Phase 5 模式 C 合成多观测同化/UQ/受限域代理/工艺窗口优化、Phase 6 数据可信度/物理审查/标准配置与 CSV 波形/统一科研工作台/ArSpec 文件适配/工程收口、Phase 7–15 真实物理数据/独立基准/可信度与碰撞网络/跨仓库固定电荷态光谱/自适应有效工况域（见各阶段记录），Phase 16B PVD 光谱与工艺工作台（PlasmaState v0.2 加法契约与动态气体导出、固定电荷态光谱 v0.2 严格协议与混合 Ar–Al/Cu 背景、多时间点双区光谱流水线、批量编排/缓存/恢复、Workbench 六模块与 CLI/UI 一致性），Phase 16C Platform（统一 PlasmaState v0.2 语义与 Phase 16A 交接迁移、EEDF/双群电子严格消费协议、内容/代码/配置指纹与缓存失效、严格周期性元数据、四标准算例时间/区域/脉冲光谱流水线、Workbench 任务恢复/诊断图/导出增强与 CI/可安装性/快速开始/端到端回归）；无下一阶段自动启动，器件级验证与后续扩展需用户另行确认**。
 
 > **边界**：Phase 1–5 所有验证均使用内置**合成**速率/靶/表面/波形/观测数据、合成 Al/Cu 靶闭合参数与合成波形/解析参考；未使用真实 Ar/Al/Cu 数据、未使用真实 HiPIMS 波形、未进行真实装置定量验证；文献范围仅用于量级/趋势合理性核对。Phase 1 G1：合成/解析基准范围通过；Phase 2 G2：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase2.md](validation_phase2.md)）；Phase 3 G3：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase3.md](validation_phase3.md)）；Phase 4 G4：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase4.md](validation_phase4.md)）。Phase 4 默认 N₂–Al/AlN (z=1) 表面参数全部为合成有效值，legacy O₂ z=2 仅作迁移回归；Phase 5 全部观测（电学电流诊断、Ar OES 代理、金属吸收密度）、OES 任意单位标定、噪声、参数与留出工况均为合成基准，代理仅受限域搜索加速并物理精修，未训练端到端黑箱；未使用真实实验数据/真实 OES 标定/真实装置验证/闭环控制；Phase 3 余辉 Te 低于 W1 合成适用域标记 1 eV 的部分为数值外推并已显式标注。开放项：真实 Ar/Al/Cu/N₂ 数据与 OES 标定、真实 HiPIMS 波形与真实装置验证、详细 N₂ 化学、脉冲分辨表面耦合、脉冲/反应溅射 Mode C 同化、金属 CR/光谱（另立任务）。
 
@@ -14,6 +14,7 @@
 6. Phase 4 将 legacy Berg 迁入 `surface/`（N₂–Al/AlN z=1 合成默认 + legacy O₂ 回归）；PlasmaState 提供离子通量/能量/IR-bulk 稀薄化并接收表面金属产额/SEE 反馈；稳态双向耦合；`PlasmaState v0.1` 不新增 N/N₂ 字段（N₂/覆盖率/反馈存于耦合 provenance/结果，ADR-0006）。
 7. Phase 5 采用模式 C 合成多观测同化（电学 + Ar OES 代理 + 金属吸收密度）、渐进融合秩/不可辨识报告、UQ、留出 DC 工况验证；代理为受限参数盒 Chebyshev 响应面（仅搜索/剖面加速，最终物理精修/校验，禁止端到端黑箱）；`PlasmaState v0.1` 扩展 mode C 导出且 schema 不变（ADR-0007）；仿真层工艺窗口优化；无真实设备/闭环。
 8. Phase 16B 采用 `PlasmaState v0.2` 纯加法契约（动态气体密度/内能、双群电子、物种总量、已分辨能级子集；旧 v0.1 可迁移加载）与固定电荷态光谱 v0.2 协议（规范化请求身份哈希、全部离子电荷账本、混合背景保留真实 `ne`、严格非有限/身份/数据版本/适用域校验、约束残差与被替换方程外部源汇分离）；不构建金属 CR、不把有效 `Ar*` 映射真实能级、不修改 ArSpecTwin 仓库（ADR-0018）。
+9. Phase 16C 统一 `PlasmaState v0.2` 语义（`Ar_total_neutral` 包含有效 `Ar*`、金属能级子集替代求和、元素总量电荷加权）与 Phase 16A 交接迁移，保持 `SCHEMA_VERSION=0.2.0` 并增加语义版本；EEDF 协议 `phase16c_v1` 严格区分真实 EEDF/双群支持与平均温度近似（策略默认 `auto_strict`）；指纹 schema `pvdplasmatwin_content_fingerprints_v1` 与缓存版本 `0.2.0`；周期性元数据 `pvdplasmatwin_periodicity_metadata 0.1.0` 仅显式一致且全网格选择时允许完整周期/脉冲积分；四个标准算例（纯 Ar/Ar–Al DCMS/Ar–Cu DCMS/Ar–Al HiPIMS）与 Workbench/CLI/CI/可安装性收口（ADR-0019）。
 5. 本项目为多 Agent 协作项目：以 `AGENTS.md`、`PlasmaState` 契约、阶段闸门与 PR 模板约束协作。
 
 ## 阶段状态
@@ -344,3 +345,20 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **WP7 验证、示例与证据**：`scripts/run_phase16b_validation.py` 7 项检查（6 PASS + 1 `PASS_LOCAL_ONLY`，0 FAIL）；`examples/spectral/batch_example_v0.1.json`；公开证据 `results/phase16b/`（报告、summary、UI inspection、tables、pipeline_contract）无本机绝对路径；真实受限/本地谱产物仅存 `data_local/phase16b/`；完整测试 322 passed/6 skipped，ruff/compileall 通过。
 
 **Phase 16B 状态**：Gate `PASS_FOR_SOFTWARE_AND_PROTOCOL_SCOPE_DEVICE_VALIDATION_BLOCKED`；PlasmaState v0.2 动态气体导出、光谱 v0.2 严格协议与混合背景、流水线、批量编排、六模块 Workbench/CLI 一致性与本地域内真实周期证据通过；`contract_test` 非物理、外部谱仅本地模型假设，器件级验证保持 BLOCKED；详见 [phase16b_pvd_spectral_workbench.md](phase16b_pvd_spectral_workbench.md) 与 [validation_phase16b.md](validation_phase16b.md)。
+
+---
+
+## Phase 16C：统一语义、EEDF 协议、内容指纹、严格周期性与四标准算例平台（软件平台/合成基准范围完成；器件级验证 BLOCKED）
+
+基线：Phase 16B PR #11 最新分支 `e387633`；分支：`feat/phase16c-platform`。
+
+- **WP1 统一 PlasmaState v0.2 语义与交接迁移**：定义语义版本 `0.2.0-unified-effective-lumped-neutral-inclusive`；`Ar_total_neutral` 包含有效 `Ar*`、元素总量为中性（含有效池/能级子集）加电荷加权离子总量、Cu 分辨能级子集替代中性求和、金属总量按元素求和、`species_totals_m3` 仅允许规范键；旧 v0.1 与旧 v0.2 仅基态 Ar 总量迁移并记录 provenance；已声明统一语义但总量陈旧/不一致直接拒绝；Phase 16A 交接只读校验/转换并迁移旧 Ar 总量，禁止有效 `Ar*` 作为光谱能级。
+- **WP2 EEDF/双群电子消费协议**：请求/响应 `eedf` 协议段 `phase16c_v1`，表示区分标量平均温度、表格 EEDF、双群有效与组合；真实支持标志必须与实际数据/表示一致，伪造表示拒绝；`mean_temperature_approximation_is_real_eedf_support=false`；策略 `auto_strict`（默认）/`acknowledged_mean_temperature_approximation`/`require_tabulated_eedf`/`require_two_group_effective`，不静默忽略电子群；`contract_test` 显式非物理策略并校验响应扩展。
+- **WP3 内容/代码/配置指纹与缓存失效**：`fingerprints.py`（`pvdplasmatwin_content_fingerprints_v1`）计算包代码、模型资产、外部 ArSpecTwin 代码、配置、消费脚本/请求/数据集内容哈希；流水线响应校验与外部消费缓存、批量缓存（`BATCH_CACHE_VERSION=0.2.0`）纳入指纹，配置内容原地修改等变化使旧缓存失效并重跑。
+- **WP4 严格周期性元数据**：`periodicity.py` 定义 `pvdplasmatwin_periodicity_metadata 0.1.0`；仅元数据显式、一致、时间跨度等于声明周期且选中全部时间索引时 `complete_period=true`；普通瞬态/缺失元数据/周期未收敛/网格不匹配/周期子集均显式降级并给出原因，脉冲积分仅完整周期可用，稳态单时间状态提供稳态时间平均且不伪称脉冲积分。
+- **WP5 四标准算例与光谱流水线**：`standard_cases.py` 与 CLI `standard-cases` 实现 `pure_ar_steady`、`ar_al_dcms_mode_b`、`ar_cu_dcms_mode_b`、`ar_al_hipims_trapezoid`（真实放电后端 + 打包配置；HiPIMS 61×2=122 条记录、区域权重 `IR=0.25/bulk=0.75`、梯形脉冲积分）；`spectral-aline-handoff` 适配 Phase 16A 交接；公开默认 `contract_test`（非物理协议测试），可切换只读 `external_consumer`；本地真实 A 线交接域内子集 4 条真实物理谱校验通过，完整 31 点周期因余辉最低 Te 约 0.091 eV 低于外部模型声明连续域 `[1.0, 4.5] eV` 显式拒绝（BLOCKED）。
+- **WP6 Workbench 与任务恢复/诊断/导出增强**：状态模块元数据预览、JSON/NPZ/ZIP 下载、Te/ne 演化图；批量模块失败任务重试（修复后仅重跑失败任务）；虚拟光谱模块 EEDF 策略、周期性/脉冲适用性、诊断谱线图（前 3 条）与 JSON/CSV/ZIP 下载；验证模块显示 Phase 16C 摘要；全部调用真实后端。
+- **WP7 CI/可安装性/CLI/快速开始与回归**：标准算例配置打包进 wheel 并与 `examples/configs/` 同步测试；`info` 增加 Phase 16C 模型/状态；CI 增加 Phase 16B/16C 验证、`standard-cases` CLI smoke 与隔离 wheel 安装 CLI 端到端 smoke；新增 `docs/quickstart.md`、`docs/phase16c_platform.md`、`docs/validation_phase16c.md` 与 ADR-0019。
+- **验证**：`scripts/run_phase16c_validation.py` 9 项检查（8 PASS + 1 `PASS_LOCAL_ONLY`，0 FAIL），gate `PASS_FOR_SOFTWARE_PLATFORM_AND_SYNTHETIC_BENCHMARK_SCOPE_PHYSICAL_VALIDATION_BLOCKED`；公开证据 `results/phase16c/` 无本机绝对路径/受限数据，完整本地状态/谱/缓存仅在 gitignored `data_local/phase16c/`。
+
+**Phase 16C 状态**：软件平台与合成基准范围通过（统一语义/迁移、EEDF 严格协议、指纹与缓存失效、严格周期性、四标准算例、Workbench/CLI 端到端、可安装性与证据卫生）；公开标准算例为 `contract_test` 非物理协议测试；本地真实 A 线交接仅域内子集真实物理谱，完整周期域外 BLOCKED；不修改 A 线物理方程、不构建金属 CR、不修改 ArSpecTwin、器件级验证保持 BLOCKED；详见 [phase16c_platform.md](phase16c_platform.md) 与 [validation_phase16c.md](validation_phase16c.md)。

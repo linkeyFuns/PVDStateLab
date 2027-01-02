@@ -1,10 +1,11 @@
 # PlasmaState v0.2 接口契约
 
 - 契约版本：`0.2.0`（`pvdplasmatwin.state.plasma_state.SCHEMA_VERSION`）
-- 兼容读取：`0.1.0`、`0.2.0`（`SUPPORTED_LOAD_SCHEMA_VERSIONS`）；`0.1.0` 文件加载时按加法可选扩展迁移并记录 `provenance.schema_migrations`
+- 语义版本：`0.2.0-unified-effective-lumped-neutral-inclusive`（`PLASMA_STATE_SEMANTICS_VERSION`，Phase 16C 统一总量语义；`SCHEMA_VERSION` 保持 `0.2.0`）
+- 兼容读取：`0.1.0`、`0.2.0`（`SUPPORTED_LOAD_SCHEMA_VERSIONS`）；`0.1.0` 文件加载时按加法可选扩展迁移并记录 `provenance.schema_migrations`；旧 v0.2 仅基态 `Ar_total_neutral` 语义按统一语义迁移，已声明统一语义但不一致者拒绝
 - 实现：[src/pvdplasmatwin/state/](../src/pvdplasmatwin/state/)
 - 状态：**已实现并测试**；仅覆盖状态表示/校验/序列化，不代表已有放电求解器。
-- 独立性：本契约由 PVDPlasmaTwin 独立定义；**不依赖、不导入 ArSpecTwin**，当前不包含任何外部适配器。
+- 独立性：本契约由 PVDPlasmaTwin 独立定义；**不依赖、不导入 ArSpecTwin**；跨项目协作仅通过 `interop.py`/`spectral_consistency.py` 的版本化文件与只读子进程协议（ADR-0018、ADR-0019）。
 
 ---
 
@@ -38,7 +39,7 @@
 | `gas_density_m3` | `(n_times,n_zones)` 或 `None` | m⁻³ | 否（v0.2 新增） | 背景中性气体密度；IRM 中为逐区基态 Ar 密度；与 `gas_pressure_Pa`/`gas_temperature_K` 满足 $P=n_g k_B T$ |
 | `gas_internal_energy_density_J_m3` | `(n_times,n_zones)` 或 `None` | J·m⁻³ | 否（v0.2 新增） | 单原子气体热内能密度；当与 `gas_density_m3` 同时存在时校验 $u=\frac{3}{2}n_g k_B T$（相对容差 `1e-6`） |
 | `electron_groups` | `Mapping[str, Any]` 或 `None` | — | 否（v0.2 新增） | 扩展电子群描述（如 `model="two_group_effective"`、热/冷密度、温度、能量密度）；热+冷密度闭合到 `electron_density_m3`，密度加权温度闭合到 `electron_temperature_eV` |
-| `species_totals_m3` | `Mapping[str, (n_times,n_zones)]` | m⁻³ | 否（v0.2 新增，默认 `{}`） | 物种/元素总量（如 `Ar_total`、`metal_total_ion`）；数组形状一致、非负、有限 |
+| `species_totals_m3` | `Mapping[str, (n_times,n_zones)]` | m⁻³ | 否（v0.2 新增，默认 `{}`） | 物种/元素总量（`Ar_total_neutral`、`metal_total_ion` 等）；键仅允许规范物种 ID 或已声明总量键，数组形状一致、非负有限；存在时按 §4.2 统一语义校验，包含有效集总 `Ar*` |
 | `level_populations_m3` | `Mapping[str, Mapping[str, (n_times,n_zones)]]` 或 `None` | m⁻³ | 否（v0.2 新增） | 已分辨能级子集（如 Cu 基态/2D/2P）；键必须是规范物种且**禁止 `Ar*`/有效集总物种及 `Ar*` 开头的能级 ID**，数组非负有限 |
 | `voltage_V` | `(n_times,n_zones)` 或 `None` | V | 否 | 电压（可为负），有限 |
 | `current_A` | `(n_times,n_zones)` 或 `None` | A | 否 | 电流（可为负），有限 |
@@ -134,9 +135,38 @@ v0.2 仅新增可选字段，不改变既有字段的单位、形状或语义：
 - **动态气体状态**：Phase 15 IRM 扩展态导出 `gas_density_m3`、逐时间/逐区的 `gas_temperature_K`、`gas_pressure_Pa`（由理想气体闭合计算）与 `gas_internal_energy_density_J_m3`；不再用固定参数覆盖动态气体温度/压力。固定参数记录在 `provenance.integrated_extension_state_export.dynamic_gas_parameters` 并显式注明未用于动态工况。
 - **有效 Ar\* 池**：`species_densities_m3["Ar*"]` 表示有效集总池（`effective_lumped=true`），绝不出现在 `level_populations_m3`，且 `electron_groups`/`species_totals_m3` 不改变其有效池语义。
 - **冷热双群电子**：`electron_groups` 支持 `model="two_group_effective"`，至少包含 `hot_density_m3`、`cold_density_m3`、`hot_temperature_eV`、`cold_temperature_eV`，可选成对 `hot_energy_density_J_m3`/`cold_energy_density_J_m3`；校验非负、密度闭合（相对容差 `1e-6`）、温度闭合及能量闭合（与 `1.5 e n T` 相对容差 `1e-6`）。双群电子不再在 `species_densities_m3` 中重复计数。
-- **物种总量**：`species_totals_m3` 记录 `Ar_total`、`metal_total_neutral`、`metal_total_ion` 等；键必须为规范物种或已声明的总量名，数组必须非负有限且形状为 `(n_times,n_zones)`。
+- **物种总量**：`species_totals_m3` 记录 `Ar_total_neutral`、`metal_total_neutral`、`metal_total_ion` 等；键必须是规范物种或已声明的总量名，数组必须非负有限且形状为 `(n_times,n_zones)`；其统一语义与校验见 §4.2。
 - **能级子集**：`level_populations_m3` 只允许已分辨的真实能级（如 `Cu: 2S1_2_ground, 2D5_2, 2D3_2, 2P`）；有效 `Ar*` 禁止映射为真实能级。
 - **旧版本迁移**：加载 `0.1.0` 时按 `strategy="additive_optional_extensions_absent_in_source"` 迁移到 `0.2.0`，在 `provenance["schema_migrations"]` 记录源/目标版本与 UTC 时间，并设置 `provenance["migrated_from_schema_version"]`/`provenance["migrated_to_schema_version"]`；旧字段原样读取，不伪造新增字段。
+
+## 4.2 Phase 16C 统一 v0.2 语义、迁移与周期性元数据（ADR-0019）
+
+`SCHEMA_VERSION` 保持 `0.2.0`；新增语义版本 `PLASMA_STATE_SEMANTICS_VERSION="0.2.0-unified-effective-lumped-neutral-inclusive"`，写入 manifest 顶层 `plasma_state_semantics_version` 与 `species_totals_semantics`；消费端在 provenance 未显式记录时按当前统一语义版本解释，旧语义迁移/Phase 16A 适配在 provenance 中记录来源与策略。
+
+### 4.2.1 统一总量语义
+
+- 对元素 $E$：
+
+$$n_{\mathrm{neutral}}(E)=\sum_{s\in E,\ z_s=0} n_s\quad(\text{包含有效集总 }\mathtt{Ar^*}),\qquad
+n_{\mathrm{ion}}(E)=\sum_{s\in E,\ z_s>0} z_s n_s,\qquad
+n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
+
+- 若存在元素 $E$ 的已分辨中性能级子集 `level_populations_m3[E]`（当前为 Cu），则该元素中性总量由该子集全部能级布居之和替代中性物种求和：$n_{\mathrm{neutral}}(E)=\sum_{\ell\in E} n_{E,\ell}$（`species_densities_m3["Cu"]` 约定为基态，能级子集包含基态与激发态，不重复叠加）。
+- `metal_total_neutral`/`metal_total_ion` 为 Al 与 Cu 对应总量之和。`species_totals_m3` 允许键仅限规范物种 ID（值与 `species_densities_m3` 对应项一致）与已声明总量键（`Ar_total_neutral/ion/total`、`Al_*`、`Cu_*`、`metal_total_neutral/ion`）；未知聚合键报错。
+- 存在 `species_totals_m3` 时，`_validate_species_totals_semantics` 逐时/逐区校验（相对容差 `1e-6`，`atol=1e-12`）；声明统一语义但不一致的 manifest 直接拒绝，不静默改写。
+- 有效 `Ar*` 仍是 `effective_lumped=true` 中性池（包含在元素中性/总核总量中），但绝不进入 `level_populations_m3`，也不映射为任何真实光谱能级；`level_populations_m3` 拒绝 `Ar*`、所有 `effective_lumped` 物种及 `Ar*` 前缀能级 ID。
+- 旧 v0.2 manifest 未声明统一语义且 `Ar_total_neutral` 仅闭合到基态 Ar（不含有效 `Ar*`）时，加载器按统一语义重算总量并在 `provenance["plasma_state_semantics"]` 记录 `from_semantics_version`/`to_semantics_version`/`strategy`/差异，同时追加 `schema_migrations`；不再满足旧式仅基态数值的旧 manifest 仅作 metadata-only 标记迁移，不伪造总量。已声明当前统一语义版本的 manifest 加载时不再改写 `provenance`（不注入带时间戳的迁移记录），保证保存/加载前后规范化请求身份与缓存键确定一致。
+- Phase 16A 周期交接文件（`pvdplasmatwin_phase16a_periodic_state_handoff 0.1.0`）由 `interop.validate_phase16a_handoff` / `load_phase16a_handoff` 严格只读校验（指纹哈希、双区/时间网格、`Ar*` 守卫），`phase16a_handoff_to_plasma_state` 转换为统一 v0.2 状态并重算总量、写入周期性元数据；不导入 A 线代码。
+
+### 4.2.2 严格周期性元数据
+
+- schema：`pvdplasmatwin_periodicity_metadata 0.1.0`，存放于 `provenance["periodicity"]`（读取兼容 `applicability["periodicity"]`）：`is_periodic`、`complete_period`、`period_s`、`time_grid_s`、`time_grid_start_s`/`time_grid_end_s`/`time_span_s`、`periodic_converged`、`n_periods_iterated`、`source`、`warnings`。
+- 消费端 `periodicity.resolve_state_periodicity(state, selected_time_indices)` 仅在以下条件全部满足时返回 `complete_period=true`：元数据显式存在且 `schema="pvdplasmatwin_periodicity_metadata"`/`schema_version="0.1.0"` 受支持；`is_periodic is true`、`complete_period is true`、`periodic_converged is true`；`period_s` 为有限正数且与状态非零时间跨度一致（相对容差 `1e-6`）；必需字段 `time_grid_s` 与状态网格形状/有限性/数值一致，且 `time_grid_start_s`/`time_grid_end_s`/`time_span_s` 均声明并与状态一致；`n_periods_iterated` 若声明必须为非负整数；选中的时间索引覆盖全部时间网格且无越界。
+- 任一条件不满足时返回 `complete_period=false`、`period_s=null` 并列出原因（`periodicity_metadata_missing`、`metadata_schema_invalid`、`metadata_schema_version_unsupported`、`metadata_is_periodic_not_true`、`metadata_periodic_converged_missing`/`_not_boolean`/`_false`、`metadata_complete_period_not_true`/`_false`、`metadata_period_s_*`、`metadata_n_periods_iterated_invalid`、`metadata_time_grid_*`、`state_time_span_*`、`selected_time_indices_not_full_grid:k_of_n`、`selected_time_index_out_of_range`）。普通瞬态不得推断为完整周期。
+
+### 4.2.3 EEDF/电子群消费协议（不改变 PlasmaState schema）
+
+`state.electron_groups` 与 `state.eedf` 在光谱请求中映射到 `phase16c_v1` 协议（详见 [phase16c_platform.md](phase16c_platform.md) 与 ADR-0019）：表示 `scalar_mean_temperature_only`/`tabulated_eedf`/`two_group_effective`/`tabulated_eedf_plus_two_group_effective` 必须与真实支持标志及数据一致；平均温度近似不是真实 EEDF 支持；消费策略默认 `auto_strict`，禁止静默忽略电子群。
 
 ## 5. 校验规则汇总
 
@@ -150,7 +180,8 @@ v0.2 仅新增可选字段，不改变既有字段的单位、形状或语义：
 - 可选电学数组形状一致；`absorbed_power_W ≥ 0`；
 - `uncertainty` 每项形状一致且非负；
 - `eedf` 若存在必须是合法 `EEDF`；
-- v0.2 扩展字段：气体密度/内能闭合、`electron_groups` 双群密度/温度/能量闭合、`species_totals_m3` 形状与非负有限、`level_populations_m3` 规范物种且禁止有效集总/`Ar*` 能级。
+- v0.2 扩展字段：气体密度/内能闭合、`electron_groups` 双群密度/温度/能量闭合、`species_totals_m3` 形状/键集合与非负有限、统一总量语义校验（有效 `Ar*` 计入中性/元素总量、能级子集替代中性求和、电荷加权离子总量）、`level_populations_m3` 规范物种且禁止有效集总/`Ar*` 能级。
+- v0.2 迁移与周期性：旧 v0.1 加法迁移；旧 v0.2 仅基态 `Ar_total_neutral` 语义迁移或 metadata-only 标记；已声明统一语义但总量不一致拒绝；周期性元数据 schema 与字段由 `periodicity.py` 生成/解析（§4.2）。
 ---
 
 ## 6. 序列化布局（JSON manifest + NPZ）
@@ -169,9 +200,9 @@ v0.2 仅新增可选字段，不改变既有字段的单位、形状或语义：
   - `uncertainty/<name>`（如 `uncertainty/electron_density_m3`、`uncertainty/species/Ar+`）
   - `eedf/energy_eV`、`eedf/probability_per_eV`（若有 EEDF）
   - 可选 v0.2：`electron_groups/<key>`、`species_totals/<label>`、`level_populations/<species>/<level>`
-- manifest 包含：`kind: "PlasmaState"`、`schema_version`、`written_utc`、`state_id`、`mode`、`arrays_file`、`zones`、`fields`（每字段的 NPZ 键/形状/单位）、`species`（ID/NPZ 键/形状/单位）、`uncertainty`、`eedf`（键/来源/归一化说明）、`applicability`、`provenance`。
-- 读取：`load_plasma_state(path)` 使用严格 JSON 解析（拒绝 `NaN`/`Infinity` 常量），校验 `kind`/`schema_version`、数组文件存在性、每个数组键与形状，使用 `np.load(..., allow_pickle=False)`，并重新构造 `PlasmaState` 触发完整校验。
-- `0.1.0` 文件按 §4.1 加法迁移并记录迁移 provenance；不兼容的 `schema_version` / `kind` 明确报错；不使用静默猜测式迁移。
+- manifest 包含：`kind: "PlasmaState"`、`schema_version`、`written_utc`、`state_id`、`mode`、`arrays_file`、`zones`、`fields`（每字段的 NPZ 键/形状/单位）、`species`（ID/NPZ 键/形状/单位）、`uncertainty`、`eedf`（键/来源/归一化说明）、`applicability`、`provenance`；v0.2 manifest 另含 `plasma_state_semantics_version` 与 `species_totals_semantics`（统一语义声明）。周期性状态在 `provenance.periodicity`（或 `applicability.periodicity`）携带 `pvdplasmatwin_periodicity_metadata 0.1.0`。
+- 读取：`load_plasma_state(path)` 使用严格 JSON 解析（拒绝 `NaN`/`Infinity` 常量），校验 `kind`/`schema_version`、数组文件存在性、每个数组键与形状，使用 `np.load(..., allow_pickle=False)`，检查统一总量语义，并重新构造 `PlasmaState` 触发完整校验。
+- `0.1.0` 文件按 §4.1 加法迁移并记录迁移 provenance；未声明统一语义的旧 v0.2 文件按 §4.2 迁移仅基态 `Ar_total_neutral` 或标记 metadata-only 迁移；已声明统一语义但总量不一致或不兼容的 `schema_version`/`kind` 明确报错；不使用静默猜测式迁移。
 
 示例（截断）：
 
@@ -200,8 +231,9 @@ v0.2 仅新增可选字段，不改变既有字段的单位、形状或语义：
 
 ```python
 from pvdplasmatwin.state import (
-    SCHEMA_VERSION, PlasmaState, Zone, EEDF, maxwellian_eedf,
-    save_plasma_state, load_plasma_state,
+    SCHEMA_VERSION, PLASMA_STATE_SEMANTICS_VERSION, SPECIES_TOTALS_SEMANTICS,
+    PlasmaState, Zone, EEDF, maxwellian_eedf,
+    save_plasma_state, load_plasma_state, recompute_unified_species_totals,
     canonical_species_id, phase1_species_issues,
 )
 ```
@@ -230,8 +262,8 @@ python -m pvdplasmatwin.cli validate-state out/plasma_state.json
 
 ## 9. 尚未包含 / 后续接口（非当前承诺）
 
-- **W4 已提供有限导出**：`pvdplasmatwin.export.steady_to_plasma_state` / `transient_to_plasma_state` 将纯 Ar 全局模型结果映射为 PlasmaState v0.1（模式 A/B、物种/EEDF/适用域/来源），映射细节见 [export_and_ui.md](export_and_ui.md)。这是本仓库内部导出，不是外部 CR 适配器。
-- **无 ArSpecTwin 适配器**：Phase 1 独立开发，不导入/调用 ArSpecTwin。未来若对接，另立任务定义“状态 → 外部请求”的版本化文件映射（例如 `electron_temperature_eV`、`electron_density_m3`、`total_ar_m3`、压力/气温/几何），且不得反向依赖本包。
-- **无观测/波形容器**：电学 V/I 仅作为 `PlasmaState` 可选字段；波形文件格式与实验观测 schema 在 Phase 2/3 另定。
-- **无逐时间/逐分区 EEDF**：需 schema 升版。
-- **无金属 CR/光谱字段**：`Al/Al+/Cu/Cu+` 为预留物种，光谱支持另立任务。
+- **W4 已提供有限导出**：`pvdplasmatwin.export.steady_to_plasma_state` / `transient_to_plasma_state` 将纯 Ar/金属/HiPIMS 结果映射为 PlasmaState v0.2（模式 A/B/C、物种/EEDF/适用域/来源/周期性元数据），映射细节见 [export_and_ui.md](export_and_ui.md)、[phase16b_pvd_spectral_workbench.md](phase16b_pvd_spectral_workbench.md) 与 [phase16c_platform.md](phase16c_platform.md)。
+- **跨仓库文件适配**：`interop.py` 提供 `arspec_cr_request v0.2` 文件适配与 Phase 16A 交接适配，`spectral_consistency.py` 校验固定电荷态响应，`spectral_pipeline.py` 以只读子进程调用外部消费脚本；本包仍不导入、不修改 ArSpecTwin，不引入运行期依赖（ADR-0018、ADR-0019）。
+- **无观测/波形容器**：电学 V/I 仅作为 `PlasmaState` 可选字段；波形 CSV 通过 `discharge/waveform_io.py` 导入为求解器输入。
+- **无逐时间/逐分区 EEDF 数组**：状态最多一个 `eedf` 对象；双群电子以 `electron_groups` 扩展描述，不重复计数；更一般逐时/逐区分布需后续 schema 演进。
+- **无金属 CR/光谱字段**：`Al/Al+/Cu/Cu+` 为金属放电/混合背景电荷账本物种；不构建金属 CR/Al/Cu 谱线，光谱支持另立任务。

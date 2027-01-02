@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 import tempfile
 from typing import Any
+import zipfile
 
 import numpy as np
 import pandas as pd
@@ -59,8 +61,9 @@ from pvdplasmatwin.export import (
     transient_to_plasma_state,
 )
 from pvdplasmatwin.interop import build_arspec_cr_request
+from pvdplasmatwin.periodicity import resolve_state_periodicity
 from pvdplasmatwin.spectral_pipeline import run_spectral_pipeline
-from pvdplasmatwin.state import load_plasma_state, save_plasma_state
+from pvdplasmatwin.state import PLASMA_STATE_SEMANTICS_VERSION, load_plasma_state, save_plasma_state
 from pvdplasmatwin.surface import (
     CASE_INFO,
     DEFAULT_NOISE,
@@ -83,6 +86,7 @@ def _artifact(state) -> dict[str, Any]:
         return {
             "state_id": state.state_id,
             "summary": state.summary(),
+            "metadata_preview": _state_metadata_preview(state),
             "manifest_name": manifest.name,
             "manifest_bytes": manifest.read_bytes(),
             "npz_name": npz.name,
@@ -96,6 +100,77 @@ def _set_result(state_key: str, artifact_key: str, state, extra: dict[str, Any] 
     if extra:
         for key, value in extra.items():
             st.session_state[key] = value
+
+
+def _zip_bytes(entries: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+def _state_metadata_preview(state) -> dict[str, Any]:
+    provenance = state.provenance if isinstance(state.provenance, dict) else {}
+    applicability = state.applicability if isinstance(state.applicability, dict) else {}
+    return {
+        "state_id": state.state_id,
+        "schema_version": state.schema_version,
+        "plasma_state_semantics_version": (
+            provenance.get("plasma_state_semantics_version")
+            or PLASMA_STATE_SEMANTICS_VERSION
+        ),
+        "mode": state.mode,
+        "n_times": state.n_times,
+        "n_zones": state.n_zones,
+        "zone_ids": list(state.zone_ids),
+        "electron_groups": (
+            None
+            if state.electron_groups is None
+            else {
+                "model": state.electron_groups.get("model"),
+                "fields": sorted(
+                    key for key in state.electron_groups.keys() if key != "model"
+                ),
+            }
+        ),
+        "has_eedf": state.eedf is not None,
+        "eedf_source": state.eedf.source if state.eedf is not None else None,
+        "species_totals_keys": sorted(state.species_totals_m3.keys()),
+        "level_resolved_species": (
+            sorted(state.level_populations_m3.keys())
+            if state.level_populations_m3 is not None
+            else []
+        ),
+        "periodicity": resolve_state_periodicity(state, list(range(state.n_times))),
+        "applicability_status": applicability.get("status"),
+        "device_validation_eligible": bool(
+            (applicability.get("model_capability") or {}).get("device_validation_eligible", False)
+            if isinstance(applicability.get("model_capability"), dict)
+            else False
+        ),
+        "provenance_keys": sorted(provenance.keys()),
+    }
+
+
+def _batch_result_payload(result: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "batch_id": result.get("batch_id"),
+        "output_root": result.get("output_root"),
+        "status_path": result.get("status_path"),
+        "counts": result.get("counts"),
+        "tasks": {
+            task_id: {
+                "task_id": entry.get("task_id"),
+                "kind": entry.get("kind"),
+                "status": entry.get("status"),
+                "cache_hit": entry.get("cache_hit"),
+                "attempts_total": entry.get("attempts_total"),
+                "error": entry.get("error"),
+            }
+            for task_id, entry in (result.get("tasks") or {}).items()
+        },
+    }
 
 
 def _parse_float_list(text: str) -> list[float]:
@@ -925,11 +1000,28 @@ def _render_evolution_tab() -> None:
     choice = st.selectbox("选择状态", sorted(available), key="unified_evolution_choice")
     analysis = analyze_state_species_evolution(available[choice])
     summary = analysis["summary"]
+    state_obj = available[choice]
+    periodicity = resolve_state_periodicity(state_obj, list(range(state_obj.n_times)))
     st.caption(
         f"state_id={summary['state_id']} · n_times={summary['n_times']} · zones={summary['zone_ids']} · "
-        f"峰值 Te={summary['peak_electron_temperature_eV']:.3f} eV · 峰值 ne={summary['peak_electron_density_m3']:.3e} m^-3"
+        f"峰值 Te={summary['peak_electron_temperature_eV']:.3f} eV · 峰值 ne={summary['peak_electron_density_m3']:.3e} m^-3 · "
+        f"完整周期={periodicity['complete_period']} · 周期性元数据={periodicity['metadata_present']}"
     )
-    st.dataframe(analysis["frame"], width="stretch", hide_index=True, height=280)
+    frame = analysis["frame"]
+    chart_cols = st.columns(2)
+    with chart_cols[0]:
+        st.write("**电子温度时间演化 (eV)**")
+        te_chart = frame.pivot_table(
+            index="time_s", columns="zone_id", values="electron_temperature_eV", aggfunc="first"
+        )
+        st.line_chart(te_chart)
+    with chart_cols[1]:
+        st.write("**电子密度时间演化 (m^-3)**")
+        ne_chart = frame.pivot_table(
+            index="time_s", columns="zone_id", values="electron_density_m3", aggfunc="first"
+        )
+        st.line_chart(ne_chart)
+    st.dataframe(frame, width="stretch", hide_index=True, height=280)
 
 
 def _render_inversion_tab() -> None:
@@ -1056,10 +1148,20 @@ def _render_export_tab(assets: dict[str, Any]) -> None:
         mime="application/octet-stream",
         key="dl_unified_state_npz",
     )
+    with st.expander("状态元数据预览（语义版本 / EEDF / 周期性 / 指纹字段）", expanded=False):
+        st.json(artifact.get("metadata_preview"))
+    overwrite_state_fields = artifact.get("metadata_preview") or {}
+    st.caption(
+        f"统一语义版本=`{overwrite_state_fields.get('plasma_state_semantics_version')}` · "
+        f"EEDF={'有' if overwrite_state_fields.get('has_eedf') else '无'} · "
+        f"双群电子={'有' if overwrite_state_fields.get('electron_groups') else '无'} · "
+        f"完整周期={((overwrite_state_fields.get('periodicity') or {}).get('complete_period'))}"
+    )
     state_obj = None
     for key in ("unified_ar_state", "unified_dcms_state", "unified_hipims_state", "unified_berg_state", "unified_condition_state"):
         if st.session_state.get(key) is not None:
             state_obj = st.session_state.get(key)
+    request_bytes: bytes | None = None
     if state_obj is not None:
         try:
             request_payload = build_arspec_cr_request(state_obj)
@@ -1078,6 +1180,19 @@ def _render_export_tab(assets: dict[str, Any]) -> None:
             )
         except Exception as exc:  # noqa: BLE001
             st.warning(f"当前状态无法生成 ArSpec 请求：{exc}")
+    zip_entries = {
+        artifact["manifest_name"]: artifact["manifest_bytes"],
+        artifact["npz_name"]: artifact["npz_bytes"],
+    }
+    if request_bytes is not None:
+        zip_entries["arspec_cr_request.json"] = request_bytes
+    st.download_button(
+        "下载状态结果包 ZIP（JSON+NPZ+ArSpec 请求）",
+        data=_zip_bytes(zip_entries),
+        file_name=f"{artifact['state_id']}_bundle.zip",
+        mime="application/zip",
+        key="dl_unified_state_bundle_zip",
+    )
     if st.button("执行回读校验（load_plasma_state）", key="btn_unified_validate_export"):
         try:
             with tempfile.TemporaryDirectory() as directory:
@@ -1256,23 +1371,7 @@ def _render_condition_space_module(assets: dict[str, Any]) -> None:
                 only_tasks=only_tasks,
                 max_retries_override=max_retries_value if max_retries_override else None,
             )
-            st.session_state["unified_batch_result"] = {
-                "batch_id": result.get("batch_id"),
-                "output_root": result.get("output_root"),
-                "status_path": result.get("status_path"),
-                "counts": result.get("counts"),
-                "tasks": {
-                    task_id: {
-                        "task_id": entry.get("task_id"),
-                        "kind": entry.get("kind"),
-                        "status": entry.get("status"),
-                        "cache_hit": entry.get("cache_hit"),
-                        "attempts_total": entry.get("attempts_total"),
-                        "error": entry.get("error"),
-                    }
-                    for task_id, entry in (result.get("tasks") or {}).items()
-                },
-            }
+            st.session_state["unified_batch_result"] = _batch_result_payload(result)
         except Exception as exc:  # noqa: BLE001
             st.error(f"批量任务运行失败：{exc}")
     if b[2].button("刷新持久化状态", key="btn_unified_batch_status"):
@@ -1281,6 +1380,42 @@ def _render_condition_space_module(assets: dict[str, Any]) -> None:
             st.session_state["unified_batch_status"] = load_batch_status(output_root)
         except Exception as exc:  # noqa: BLE001
             st.error(f"读取批次状态失败：{exc}")
+    previous_status = st.session_state.get("unified_batch_status") or {}
+    previous_result = st.session_state.get("unified_batch_result") or {}
+    failed_task_ids = sorted(
+        {
+            task_id
+            for task_id, entry in (previous_status.get("tasks") or {}).items()
+            if entry.get("status") == "failed"
+        }
+        | {
+            task_id
+            for task_id, entry in (previous_result.get("tasks") or {}).items()
+            if entry.get("status") == "failed"
+        }
+    )
+    if st.button(
+        f"仅重试失败任务（{len(failed_task_ids)} 个失败）",
+        key="btn_unified_batch_retry_failed",
+        disabled=not bool(failed_task_ids),
+    ):
+        try:
+            if not failed_task_ids:
+                raise ValueError("没有失败任务可重试")
+            spec_path = Path(spec_path_text.strip())
+            if not spec_path.is_absolute():
+                spec_path = (repo_root / spec_path).resolve()
+            output_root = Path(output_dir_text.strip()).resolve() if output_dir_text.strip() else None
+            result = run_batch(
+                spec_path,
+                output_dir=output_root,
+                resume=True,
+                only_tasks=failed_task_ids,
+                max_retries_override=max_retries_value if max_retries_override else max(1, max_retries_value),
+            )
+            st.session_state["unified_batch_result"] = _batch_result_payload(result)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"失败任务重试失败：{exc}")
     validation = st.session_state.get("unified_batch_validation")
     if validation:
         compat = validation["compatibility"]
@@ -1417,6 +1552,30 @@ def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
         arspec_src = e2[0].text_input("ArSpecTwin src 路径（可选，PYTHONPATH）", value="", key="unified_spectral_arspectwin_src")
         consumer_script = e2[1].text_input("独立消费脚本路径（可选）", value="", key="unified_spectral_consumer_script")
         cache_dir = e2[2].text_input("响应缓存目录（可选）", value="", key="unified_spectral_cache_dir")
+        e3 = st.columns(4)
+        eedf_policy = e3[0].selectbox(
+            "EEDF 消费策略",
+            [
+                "auto_strict",
+                "acknowledged_mean_temperature_approximation",
+                "require_tabulated_eedf",
+                "require_two_group_effective",
+            ],
+            key="unified_spectral_eedf_policy",
+            help=(
+                "auto_strict 拒绝静默忽略双群/表格 EEDF；"
+                "acknowledged_mean_temperature_approximation 显式确认以平均温度近似。"
+            ),
+        )
+        temperature_policy = e3[1].text_input(
+            "temperature_policy（可选）", value="", key="unified_spectral_temperature_policy"
+        )
+        min_nm = e3[2].number_input(
+            "min_nm（可选，0=默认）", min_value=0.0, value=0.0, key="unified_spectral_min_nm"
+        )
+        max_nm = e3[3].number_input(
+            "max_nm（可选，0=默认）", min_value=0.0, value=0.0, key="unified_spectral_max_nm"
+        )
         for key, value in (
             ("model_id", model_id),
             ("python_executable", python_exec),
@@ -1424,9 +1583,16 @@ def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
             ("arspectwin_src", arspec_src),
             ("consumer_script", consumer_script),
             ("cache_dir", cache_dir),
+            ("eedf_policy", eedf_policy),
         ):
             if value.strip():
                 backend_config[key] = value.strip()
+        if temperature_policy.strip():
+            backend_config["temperature_policy"] = temperature_policy.strip()
+        if min_nm > 0.0:
+            backend_config["min_nm"] = float(min_nm)
+        if max_nm > 0.0:
+            backend_config["max_nm"] = float(max_nm)
     if st.button("运行虚拟光谱流水线", key="btn_unified_spectral_run", type="primary"):
         try:
             if source == "file":
@@ -1504,12 +1670,27 @@ def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
             f"backend={backend_info.get('name')} · 物理光谱标记={backend_info.get('physical_spectrum')} · "
             "ArSpecTwin 仓库修改=False"
         )
+        m2 = st.columns(4)
+        m2[0].metric("EEDF 协议记录", str(validation.get("eedf_protocol_records", 0)))
+        m2[1].metric("指纹校验记录", str(validation.get("fingerprints_verified_records", 0)))
         agg = result.get("aggregation") or {}
+        pulse_info = agg.get("pulse_integrated") or {}
+        m2[2].metric("完整周期", "是" if agg.get("complete_period") else "否")
+        m2[3].metric("脉冲积分适用", "是" if pulse_info.get("applicable") else "否")
         st.caption(
             f"时间索引={agg.get('selected_time_indices')} · 区域={agg.get('selected_zone_ids')} · "
             f"区域权重={agg.get('zone_weights_normalized')} · 积分方法={agg.get('integration_method')} · "
-            f"完整周期={agg.get('complete_period')} · 积分跨度={agg.get('integration_span_s')}"
+            f"完整周期={agg.get('complete_period')} · 积分跨度={agg.get('integration_span_s')} · "
+            f"周期={agg.get('period_s')}"
         )
+        if not agg.get("complete_period"):
+            reasons = ((result.get("periodicity") or {}).get("reasons")) or []
+            st.info(
+                "当前选择未构成完整周期：普通瞬态/稳态或时间子集不会被标为完整周期。"
+                f"原因={reasons}"
+            )
+        if not pulse_info.get("applicable"):
+            st.caption(f"脉冲积分不可用：{pulse_info.get('reason')}")
         top = agg.get("top_integrated_lines") or {}
         zones = top.get("zones")
         if isinstance(zones, dict):
@@ -1522,6 +1703,28 @@ def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
             st.write("**空间加权积分光谱**")
             st.dataframe(pd.DataFrame(spatial_rows), width="stretch", hide_index=True)
         artifacts = stored.get("artifacts") or {}
+        time_resolved_entry = artifacts.get("time_resolved_spectra_csv")
+        if time_resolved_entry is not None:
+            try:
+                tr_frame = pd.read_csv(io.BytesIO(time_resolved_entry[1]))
+                if not tr_frame.empty and "transition_id" in tr_frame.columns:
+                    top_ids = (
+                        tr_frame.groupby("transition_id")["radiance_W_m2_sr"]
+                        .max()
+                        .nlargest(3)
+                        .index.tolist()
+                    )
+                    plot_frame = tr_frame[tr_frame["transition_id"].isin(top_ids)]
+                    pivot = plot_frame.pivot_table(
+                        index="time_s",
+                        columns="transition_id",
+                        values="radiance_W_m2_sr",
+                        aggfunc="mean",
+                    )
+                    st.write("**时间分辨光谱诊断图（前 3 条跃迁，线性辐射亮度 W m^-2 sr^-1）**")
+                    st.line_chart(pivot)
+            except Exception as exc:  # noqa: BLE001
+                st.warning(f"时间分辨光谱诊断图生成失败：{exc}")
         if artifacts:
             cols = st.columns(min(4, len(artifacts)))
             for idx, (artifact_name, (file_name, file_bytes)) in enumerate(artifacts.items()):
@@ -1533,6 +1736,21 @@ def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
                         mime="text/csv",
                         key=f"dl_unified_spectral_{artifact_name}",
                     )
+                elif file_name.endswith(".json"):
+                    cols[idx % len(cols)].download_button(
+                        f"下载 {file_name}",
+                        data=file_bytes,
+                        file_name=file_name,
+                        mime="application/json",
+                        key=f"dl_unified_spectral_{artifact_name}",
+                    )
+            st.download_button(
+                "下载虚拟光谱结果包 ZIP（CSV+JSON）",
+                data=_zip_bytes({file_name: data for file_name, data in artifacts.values()}),
+                file_name=f"{result.get('request_id')}_spectral_bundle.zip",
+                mime="application/zip",
+                key="dl_unified_spectral_bundle_zip",
+            )
         with st.expander("最近一次虚拟光谱结果摘要", expanded=False):
             st.json(
                 {
@@ -1540,6 +1758,8 @@ def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
                     "source_state": result.get("source_state"),
                     "backend": backend_info,
                     "selection": result.get("selection"),
+                    "periodicity": result.get("periodicity"),
+                    "fingerprints": result.get("fingerprints"),
                     "validation": validation,
                     "limitations": result.get("limitations"),
                 }
@@ -1565,10 +1785,28 @@ def _render_validation_data_module(assets: dict[str, Any]) -> None:
                 st.warning(f"无法读取 Phase 16B 验证摘要：{exc}")
         else:
             st.info("尚无 Phase 16B 公共验证摘要；运行 scripts/run_phase16b_validation.py 后显示。")
+    phase16c_summary_path = (
+        Path(__file__).resolve().parents[3] / "results" / "phase16c" / "phase16c_validation_summary.json"
+    )
+    with st.expander("Phase 16C 平台验证摘要", expanded=False):
+        if phase16c_summary_path.is_file():
+            try:
+                phase16c_summary = json.loads(phase16c_summary_path.read_text(encoding="utf-8"))
+                st.caption(
+                    f"gate=`{phase16c_summary.get('gate_status')}` · "
+                    f"checks={phase16c_summary.get('n_checks', len(phase16c_summary.get('checks') or []))} · "
+                    f"failed={phase16c_summary.get('failed_check_ids', [])} · "
+                    f"blocked={phase16c_summary.get('blocked_check_ids', [])}"
+                )
+                st.json(phase16c_summary.get("headline", {}))
+            except Exception as exc:  # noqa: BLE001
+                st.warning(f"无法读取 Phase 16C 验证摘要：{exc}")
+        else:
+            st.info("尚无 Phase 16C 公共验证摘要；运行 scripts/run_phase16c_validation.py 后显示。")
 
 
 def render_unified_workbench() -> None:
-    st.title("PVDPlasmaTwin — 统一科研工作台（Phase 6 界面 / Phase 16B 六模块）")
+    st.title("PVDPlasmaTwin — 统一科研工作台（Phase 6 界面 / Phase 16C 平台）")
     st.caption(
         "六大模块：设备与工况 → 物理求解 → 等离子体状态 → 工况空间 → 虚拟光谱 → 验证与数据。"
         "所有计算调用真实后端接口；内置数据、contract_test 光谱与示例为合成/协议测试基准，非真实实验验证。"

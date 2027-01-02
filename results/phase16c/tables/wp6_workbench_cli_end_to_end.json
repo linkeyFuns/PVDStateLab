@@ -1,0 +1,42 @@
+{
+  "cli_standard_cases_ok": true,
+  "cli_spectral_run_new_fields_ok": true,
+  "ui_ok": true,
+  "ui": {
+    "ui_exception_or_error": false,
+    "six_module_labels_ordered": true,
+    "module_labels": [
+      "设备与工况",
+      "物理求解",
+      "等离子体状态",
+      "工况空间",
+      "虚拟光谱",
+      "验证与数据"
+    ],
+    "state_export_metadata_preview_ok": true,
+    "state_bundle_zip_download_present": true,
+    "evolution_chart_count": 2,
+    "evolution_charts_and_selectbox_ok": true,
+    "batch_failed_retry_enabled": true,
+    "batch_failed_retry_recovered": true,
+    "batch_failed_retry_disabled_after_recovery": true,
+    "external_eedf_policy_options": [
+      "auto_strict",
+      "acknowledged_mean_temperature_approximation",
+      "require_tabulated_eedf",
+      "require_two_group_effective"
+    ],
+    "spectral_eedf_policy_ui_ok": true,
+    "spectral_periodicity_pulse_and_diagnostics_ok": true,
+    "spectral_download_button_keys": [
+      "dl_unified_spectral_request_json",
+      "dl_unified_spectral_spatial_weighted_pulse_integrated_csv",
+      "dl_unified_spectral_time_resolved_spectra_csv",
+      "dl_unified_spectral_pipeline_result_json",
+      "dl_unified_spectral_spatial_weighted_time_resolved_csv",
+      "dl_unified_spectral_pulse_integrated_spectra_csv",
+      "dl_unified_spectral_bundle_zip"
+    ],
+    "elapsed_s": 5.091529799999989
+  }
+}

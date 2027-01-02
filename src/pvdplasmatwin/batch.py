@@ -34,6 +34,13 @@ from pvdplasmatwin.capabilities import (
     CapabilityError,
     capability_reference,
 )
+from pvdplasmatwin.fingerprints import (
+    PIPELINE_FINGERPRINT_SCHEMA,
+    arspectwin_code_fingerprint,
+    model_asset_fingerprint,
+    package_code_fingerprint,
+    sha256_file as fingerprint_sha256_file,
+)
 from pvdplasmatwin.interop import (
     ArspecAdapterError,
     build_arspec_cr_request,
@@ -60,7 +67,7 @@ BATCH_SPEC_VERSION = "0.1.0"
 BATCH_STATUS_SCHEMA = "pvdplasmatwin_batch_status"
 BATCH_STATUS_VERSION = "0.1.0"
 BATCH_CACHE_SCHEMA = "pvdplasmatwin_batch_cache_entry"
-BATCH_CACHE_VERSION = "0.1.0"
+BATCH_CACHE_VERSION = "0.2.0"
 TASK_KINDS = ("condition", "spectral")
 _TASK_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 _PATH_KEYS = ("python_executable", "asset_root", "consumer_script", "arspectwin_src", "cache_dir", "response_dir")
@@ -655,16 +662,67 @@ def _normalize_state_manifest_for_cache(value: Any) -> Any:
     return value
 
 
-def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path | None) -> str:
+def _external_options_fingerprint(options: Mapping[str, Any], pipeline_kwargs: Mapping[str, Any]) -> dict[str, Any]:
+    backend = pipeline_kwargs.get("backend")
+    if backend != "external_consumer":
+        return {}
+    model_id = str(options.get("model_id") or "")
+    asset_root = options.get("asset_root")
+    arspectwin_src = options.get("arspectwin_src")
+    asset_fp = model_asset_fingerprint(asset_root, model_id)
+    arspec_fp = arspectwin_code_fingerprint(arspectwin_src)
+    dataset_sha = None
+    dataset_rel = None
+    if asset_root:
+        root = Path(str(asset_root))
+        for candidate in (
+            root / model_id / "dataset.json" if model_id else None,
+            root / "dataset.json",
+        ):
+            if candidate is not None and candidate.is_file():
+                dataset_sha = fingerprint_sha256_file(candidate)
+                try:
+                    dataset_rel = candidate.resolve().relative_to(root.resolve()).as_posix()
+                except ValueError:
+                    dataset_rel = candidate.name
+                break
+    consumer_script = options.get("consumer_script") or str(DEFAULT_CONSUMER_SCRIPT)
+    script_sha = (
+        fingerprint_sha256_file(Path(str(consumer_script)))
+        if Path(str(consumer_script)).is_file()
+        else None
+    )
+    return {
+        "model_id": model_id or None,
+        "model_asset_fingerprint": asset_fp,
+        "model_asset_version": asset_fp.get("asset_version"),
+        "model_asset_content_sha256": asset_fp.get("asset_content_sha256"),
+        "dataset_sha256_actual": dataset_sha,
+        "dataset_file_relative_path": dataset_rel,
+        "consumer_script_sha256": script_sha,
+        "arspectwin_code_fingerprint": arspec_fp,
+        "arspectwin_code_version": arspec_fp.get("version"),
+        "arspectwin_code_sha256": arspec_fp.get("code_sha256"),
+        "eedf_policy": options.get("eedf_policy", "auto_strict"),
+    }
+
+
+def _task_cache_material(
+    task: Mapping[str, Any], *, spec_dir: Path, state_path: Path | None
+) -> dict[str, Any]:
     material: dict[str, Any] = {
         "producer_version": __version__,
         "batch_spec_version": BATCH_SPEC_VERSION,
+        "batch_cache_version": BATCH_CACHE_VERSION,
         "task_id": str(task["task_id"]),
         "kind": str(task["kind"]),
     }
     if task["kind"] == "condition":
         config_path = _resolve_relative(task["config_path"], spec_dir)
         material["condition_config_sha256"] = _sha256_file(config_path) if config_path.is_file() else None
+        material["condition_config_content_sha256"] = (
+            fingerprint_sha256_file(config_path) if config_path.is_file() else None
+        )
         if config_path.is_file():
             try:
                 condition = load_condition_config(config_path)
@@ -693,6 +751,7 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
                 manifest = _load_json_strict(state_path)
             except Exception as exc:  # noqa: BLE001
                 material["state_manifest_sha256"] = _sha256_file(state_path)
+                material["state_manifest_content_sha256"] = fingerprint_sha256_file(state_path)
                 material["state_manifest_error"] = str(exc)
             else:
                 if isinstance(manifest, Mapping):
@@ -707,6 +766,7 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
                         material["state_arrays_file"] = None
                 else:
                     material["state_manifest_sha256"] = _sha256_file(state_path)
+                    material["state_manifest_content_sha256"] = fingerprint_sha256_file(state_path)
                     material["state_arrays_file"] = None
             material["state_arrays_sha256"] = (
                 _sha256_file(arrays_path) if arrays_path is not None and arrays_path.is_file() else None
@@ -719,6 +779,9 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
         script_for_cache = options.get("consumer_script") or str(DEFAULT_CONSUMER_SCRIPT)
         if Path(str(script_for_cache)).is_file():
             material["consumer_script_sha256"] = _sha256_file(Path(str(script_for_cache)))
+        external_fp = _external_options_fingerprint(options, pipeline_kwargs)
+        if external_fp:
+            material["external_consumer_fingerprints"] = external_fp
         if pipeline_kwargs["backend"] == "precomputed":
             response_files = []
             if options.get("response_dir"):
@@ -728,7 +791,41 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
             material["precomputed_response_hashes"] = {
                 str(p): _sha256_file(p) if p.is_file() else None for p in response_files
             }
-    return _sha256_json(material)
+    config_fingerprint = _sha256_json(material)
+    material["config_fingerprint"] = config_fingerprint
+    material["package_code_fingerprint"] = package_code_fingerprint()
+    return material
+
+
+def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path | None) -> str:
+    return _sha256_json(_task_cache_material(task, spec_dir=spec_dir, state_path=state_path))
+
+
+def _task_cache_fingerprints(material: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": PIPELINE_FINGERPRINT_SCHEMA,
+        "cache_entry_version": BATCH_CACHE_VERSION,
+        "config_fingerprint": material.get("config_fingerprint"),
+        "package_code_fingerprint": material.get("package_code_fingerprint"),
+        "state_manifest_sha256": material.get("state_manifest_sha256"),
+        "state_manifest_content_sha256": material.get("state_manifest_content_sha256"),
+        "state_arrays_sha256": material.get("state_arrays_sha256"),
+        "request_path_sha256": material.get("request_path_sha256"),
+        "consumer_script_sha256": material.get("consumer_script_sha256"),
+        "condition_config_sha256": material.get("condition_config_sha256"),
+        "device_config_sha256": material.get("device_config_sha256"),
+        "external_consumer_fingerprints": material.get("external_consumer_fingerprints"),
+    }
+
+
+def _task_cache_key_and_fingerprints(
+    task: Mapping[str, Any], *, spec_dir: Path, state_path: Path | None
+) -> tuple[str, dict[str, Any]]:
+    material = _task_cache_material(task, spec_dir=spec_dir, state_path=state_path)
+    key = _sha256_json(material)
+    fingerprints = _task_cache_fingerprints(material)
+    fingerprints["cache_key"] = key
+    return key, fingerprints
 
 
 def _task_output_dir(output_root: Path, task: Mapping[str, Any]) -> Path:
@@ -830,6 +927,9 @@ def _read_cache_entry(output_root: Path, cache_key: str, task_id: str) -> dict[s
         return None
     if payload.get("cache_key") != cache_key or payload.get("task_id") != task_id:
         return None
+    fingerprints = payload.get("fingerprints")
+    if not isinstance(fingerprints, Mapping) or fingerprints.get("cache_key") != cache_key:
+        return None
     return dict(payload)
 
 
@@ -867,6 +967,7 @@ def _new_status(spec: Mapping[str, Any], spec_path: Path, output_root: Path) -> 
             "attempts_total": 0,
             "cache_hit": False,
             "cache_key": None,
+            "fingerprints": None,
             "output_subdir": _validate_output_subdir(task.get("output_subdir"), task_id, f"task {task_id!r}"),
             "started_utc": None,
             "finished_utc": None,
@@ -1002,6 +1103,7 @@ def run_batch(
             "attempts_total": int((old or {}).get("attempts_total", entry.get("attempts_total", 0)) or 0),
             "cache_hit": False,
             "cache_key": None,
+            "fingerprints": None,
             "output_subdir": _validate_output_subdir(task.get("output_subdir"), task_id, f"task {task_id!r}"),
             "started_utc": None,
             "finished_utc": None,
@@ -1042,9 +1144,16 @@ def run_batch(
             state_path = _dependency_state_path(task)
             if state_path is None and task.get("state_path") is not None:
                 state_path = _resolve_relative(task["state_path"], spec_dir)
-        cache_key = None if defer_dependent_cache else _task_cache_key(task, spec_dir=spec_dir, state_path=state_path)
+        if defer_dependent_cache:
+            cache_key = None
+            cache_fingerprints = None
+        else:
+            cache_key, cache_fingerprints = _task_cache_key_and_fingerprints(
+                task, spec_dir=spec_dir, state_path=state_path
+            )
         entry = status["tasks"][task_id]
         entry["cache_key"] = cache_key
+        entry["fingerprints"] = cache_fingerprints
         entry["output_dir"] = str(task_dir)
 
         old = old_tasks.get(task_id) if isinstance(old_tasks, Mapping) else None
@@ -1064,6 +1173,7 @@ def run_batch(
                 entry["finished_utc"] = old.get("finished_utc")
                 entry["summary"] = cache_entry.get("summary") or old.get("summary")
                 entry["compatibility"] = cache_entry.get("compatibility") or old.get("compatibility")
+                entry["fingerprints"] = cache_entry.get("fingerprints") or cache_fingerprints
                 entry["error"] = None
                 entry["history"] = list(old.get("history") or entry.get("history") or [])
         if not preserve and selected_scope is not None and task_id not in selected_scope:
@@ -1073,6 +1183,7 @@ def run_batch(
                 entry["error"] = old.get("error")
                 entry["finished_utc"] = old.get("finished_utc")
                 entry["cache_hit"] = bool(old.get("cache_hit"))
+                entry["fingerprints"] = old.get("fingerprints")
                 entry["history"] = list(old.get("history") or entry.get("history") or [])
             else:
                 entry["status"] = "skipped"
@@ -1119,8 +1230,11 @@ def run_batch(
         state_path = _dependency_state_path(task) if task["kind"] == "spectral" else None
         if task["kind"] == "spectral" and state_path is None and task.get("state_path") is not None:
             state_path = _resolve_relative(task["state_path"], spec_dir)
-        cache_key = _task_cache_key(task, spec_dir=spec_dir, state_path=state_path)
+        cache_key, cache_fingerprints = _task_cache_key_and_fingerprints(
+            task, spec_dir=spec_dir, state_path=state_path
+        )
         entry["cache_key"] = cache_key
+        entry["fingerprints"] = cache_fingerprints
         compatibility = check_task_compatibility(
             task,
             spec_dir=spec_dir,
@@ -1172,6 +1286,7 @@ def run_batch(
             entry["finished_utc"] = _utc_now()
             entry["elapsed_s"] = round(time.perf_counter() - started, 4)
             entry["summary"] = cached_entry.get("summary")
+            entry["fingerprints"] = cached_entry.get("fingerprints") or cache_fingerprints
             entry["error"] = None
             entry["history"].append(
                 {
@@ -1219,6 +1334,7 @@ def run_batch(
                     "artifact_index": artifact_index,
                     "summary": summary,
                     "compatibility": compatibility,
+                    "fingerprints": cache_fingerprints,
                 }
                 _write_cache_entry(output_root, cache_key, cache_payload)
                 entry["status"] = "success"

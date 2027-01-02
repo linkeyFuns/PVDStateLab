@@ -58,6 +58,7 @@ from pvdplasmatwin.spectral_consistency import (  # noqa: E402
     validate_spectral_charge_state_consistency,
 )
 from pvdplasmatwin.spectral_pipeline import run_spectral_pipeline  # noqa: E402
+from pvdplasmatwin.periodicity import build_periodicity_metadata  # noqa: E402
 from pvdplasmatwin.state import (  # noqa: E402
     SCHEMA_VERSION,
     PlasmaState,
@@ -185,7 +186,18 @@ def _periodic_mixed_state() -> PlasmaState:
             "status": "synthetic_protocol_contract_fixture",
             "model_capability": {"device_validation_eligible": False},
         },
-        provenance={"validation": "phase16b", "fixture": "periodic_dual_zone"},
+        provenance={
+            "validation": "phase16b",
+            "fixture": "periodic_dual_zone",
+            "periodicity": build_periodicity_metadata(
+                times,
+                is_periodic=True,
+                periodic_converged=True,
+                period_s=2.0e-4,
+                n_periods_iterated=1,
+                source="phase16b_validation_fixture",
+            ),
+        },
     )
 
 

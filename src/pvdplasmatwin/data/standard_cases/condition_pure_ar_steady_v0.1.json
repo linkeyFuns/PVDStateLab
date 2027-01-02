@@ -1,0 +1,23 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "pure_ar_steady_example",
+  "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+  "model": "pure_ar_global",
+  "task": "steady",
+  "device_config": "device_standard_dcms_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": null,
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": false
+  },
+  "parameters": {
+    "mode": "A",
+    "power_W": 200.0,
+    "state_id": "phase6-pure-ar-config"
+  },
+  "export": {},
+  "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+}

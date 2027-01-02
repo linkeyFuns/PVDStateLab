@@ -11,10 +11,13 @@ import numpy as np
 
 from pvdplasmatwin.state.eedf import EEDF
 from pvdplasmatwin.state.plasma_state import (
+    PLASMA_STATE_SEMANTICS_VERSION,
     SCHEMA_VERSION,
+    SPECIES_TOTALS_SEMANTICS,
     SUPPORTED_LOAD_SCHEMA_VERSIONS,
     PlasmaState,
     Zone,
+    recompute_unified_species_totals,
 )
 
 STATE_KIND = "PlasmaState"
@@ -194,6 +197,8 @@ def save_plasma_state(state: PlasmaState, path: str | Path) -> Path:
     manifest: dict[str, Any] = {
         "kind": STATE_KIND,
         "schema_version": state.schema_version,
+        "plasma_state_semantics_version": PLASMA_STATE_SEMANTICS_VERSION,
+        "species_totals_semantics": dict(SPECIES_TOTALS_SEMANTICS),
         "written_utc": _utc_now(),
         "state_id": state.state_id,
         "mode": state.mode,
@@ -343,6 +348,72 @@ def load_plasma_state(path: str | Path) -> PlasmaState:
         provenance["schema_migrations"] = migrations
         provenance["migrated_from_schema_version"] = source_schema_version
         provenance["migrated_to_schema_version"] = SCHEMA_VERSION
+    declared_semantics = manifest.get("plasma_state_semantics_version")
+    if declared_semantics != PLASMA_STATE_SEMANTICS_VERSION:
+        semantics_migration: dict[str, Any] = {
+            "from_semantics_version": declared_semantics,
+            "to_semantics_version": PLASMA_STATE_SEMANTICS_VERSION,
+            "migrated_utc": _utc_now(),
+        }
+        if species_totals:
+            migrated_totals = False
+            # Legacy Phase 16A/B v0.2 manifests declared Ar_total_neutral as
+            # ground Ar only (excluding the effective lumped Ar* pool).  Detect
+            # that legacy convention numerically and migrate aggregate totals;
+            # never rewrite inconsistent data silently when it does not match.
+            ar_star_arr = species.get("Ar*")
+            ar_arr = species.get("Ar")
+            if (
+                ar_star_arr is not None
+                and ar_arr is not None
+                and "Ar_total_neutral" in species_totals
+            ):
+                declared_neutral = species_totals["Ar_total_neutral"]
+                ground_only = np.allclose(declared_neutral, ar_arr, rtol=1.0e-6, atol=1.0e-12)
+                inclusive = np.allclose(
+                    declared_neutral, ar_arr + ar_star_arr, rtol=1.0e-6, atol=1.0e-12
+                )
+                if ground_only and not inclusive:
+                    recomputed = recompute_unified_species_totals(
+                        species,
+                        level_populations,
+                        int(time_s.size),
+                        len(zones),
+                        element_total_elements=("Ar",),
+                        preserve_keys=list(species_totals.keys()),
+                    )
+                    for label in list(species_totals.keys()):
+                        if label in recomputed:
+                            species_totals[label] = recomputed[label]
+                    migrated_totals = True
+                    semantics_migration["strategy"] = (
+                        "unified_species_totals_effective_ar_star_inclusive"
+                    )
+                    semantics_migration["details"] = (
+                        "legacy Ar_total_neutral closed to ground Ar only; recomputed aggregate "
+                        "totals under unified semantics including effective lumped Ar*"
+                    )
+            if "strategy" not in semantics_migration:
+                semantics_migration["strategy"] = (
+                    "metadata_only_declared_semantics_matches_or_cast_additive"
+                )
+            provenance["plasma_state_semantics"] = semantics_migration
+            if migrated_totals:
+                existing = list(provenance.get("schema_migrations") or [])
+                existing.append(
+                    {
+                        "from_schema_version": source_schema_version,
+                        "to_schema_version": SCHEMA_VERSION,
+                        "strategy": "unified_species_totals_effective_ar_star_inclusive",
+                        "migrated_utc": _utc_now(),
+                    }
+                )
+                provenance["schema_migrations"] = existing
+        else:
+            semantics_migration["strategy"] = (
+                "metadata_only_species_totals_absent_in_source"
+            )
+            provenance["plasma_state_semantics"] = semantics_migration
     return PlasmaState(
         state_id=str(manifest["state_id"]),
         mode=str(manifest["mode"]),

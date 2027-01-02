@@ -12,11 +12,15 @@ from pvdplasmatwin.state.io import (
     to_jsonable,
 )
 from pvdplasmatwin.state.plasma_state import (
+    PLASMA_STATE_SEMANTICS_VERSION,
     SCHEMA_VERSION,
+    SPECIES_TOTALS_SEMANTICS,
+    SUPPORTED_ELECTRON_GROUP_MODELS,
     SUPPORTED_LOAD_SCHEMA_VERSIONS,
     VALID_MODES,
     PlasmaState,
     Zone,
+    recompute_unified_species_totals,
 )
 from pvdplasmatwin.state.species import (
     ELECTRON_SPECIES_ID,
@@ -33,6 +37,9 @@ from pvdplasmatwin.state.species import (
 
 __all__ = [
     "SCHEMA_VERSION",
+    "PLASMA_STATE_SEMANTICS_VERSION",
+    "SPECIES_TOTALS_SEMANTICS",
+    "SUPPORTED_ELECTRON_GROUP_MODELS",
     "SUPPORTED_LOAD_SCHEMA_VERSIONS",
     "VALID_MODES",
     "STATE_KIND",
@@ -40,6 +47,7 @@ __all__ = [
     "EEDF_NORMALIZATION_TOLERANCE",
     "PlasmaState",
     "Zone",
+    "recompute_unified_species_totals",
     "maxwellian_eedf",
     "load_plasma_state",
     "save_plasma_state",
