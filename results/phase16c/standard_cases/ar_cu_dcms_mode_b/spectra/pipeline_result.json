@@ -2,7 +2,7 @@
   "schema": "pvdplasmatwin_spectral_pipeline_result",
   "version": "0.1.0",
   "request_id": "phase16b-spectral-contract_test-phase6-ar-cu-dcms-config",
-  "request_content_sha256": "cad7deaf354c0ecfc7eff10711ccb8bb9052901432a0ecfd171b6896a02c7f9a",
+  "request_content_sha256": "dc3acbe3d1605c2746c9a926b5fce2338ec641da6326f21f558d438bda16849f",
   "request_schema_version": "0.2.0",
   "source_state": {
     "state_id": "phase6-ar-cu-dcms-config",
@@ -54,7 +54,7 @@
       "validation_ok": true,
       "validation_failures": [],
       "schema_version": "0.2.0",
-      "request_content_sha256": "cad7deaf354c0ecfc7eff10711ccb8bb9052901432a0ecfd171b6896a02c7f9a",
+      "request_content_sha256": "dc3acbe3d1605c2746c9a926b5fce2338ec641da6326f21f558d438bda16849f",
       "species_totals_m3": {
         "ArI": 1.2071617526733164e+20,
         "ArII": 8.736696418447433e+17,
@@ -118,14 +118,14 @@
       },
       "data_version": {
         "model_id": "phase16b_contract_test_backend_not_physical",
-        "dataset_sha256": "567befc504fb8637dfb2ea91900c9438f09e0b3d62bd867c34d326135832f2bc",
+        "dataset_sha256": "3ede4b9f30e5665ab64c28a245311676a90d476ab2cc3fd47bf4c3da2e33fdb5",
         "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
         "consumer_version": "0.1.0",
         "request_schema_version": "0.2.0"
       },
       "applicability": {
         "model_id": "phase16b_contract_test_backend_not_physical",
-        "dataset_sha256": "567befc504fb8637dfb2ea91900c9438f09e0b3d62bd867c34d326135832f2bc",
+        "dataset_sha256": "3ede4b9f30e5665ab64c28a245311676a90d476ab2cc3fd47bf4c3da2e33fdb5",
         "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
         "wavelength_range_nm": [
           300.0,
@@ -179,8 +179,8 @@
         "schema": "pvdplasmatwin_content_fingerprints_v1",
         "contract_test_backend": true,
         "physical_spectrum": false,
-        "synthetic_identity_sha256": "567befc504fb8637dfb2ea91900c9438f09e0b3d62bd867c34d326135832f2bc",
-        "config_fingerprint": "7f4a677b49f3a4e6c5f2ac20d35196da77e154f13cd791068919047ca72ffde5",
+        "synthetic_identity_sha256": "3ede4b9f30e5665ab64c28a245311676a90d476ab2cc3fd47bf4c3da2e33fdb5",
+        "config_fingerprint": "59e192f72324bb506a842360e13b9d2c9249101fca07569b3ab44f51bb560762",
         "note": "contract-test synthetic fingerprints for protocol testing only; not actual dataset/model/code content hashes"
       },
       "external_consumer_cache_hit": false,

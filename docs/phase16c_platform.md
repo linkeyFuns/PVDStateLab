@@ -6,7 +6,7 @@
 
 实现：`src/pvdplasmatwin/state/plasma_state.py`、`state/io.py`、`export.py`、`interop.py`；契约见 [plasma_state_contract.md](plasma_state_contract.md)、决策见 [ADR-0019](decisions/ADR-0019-phase16c-unified-plasma-state-eedf-fingerprints-periodicity.md)。
 
-- `SCHEMA_VERSION` 保持 `0.2.0`（字段/单位/形状/序列化兼容），新增语义版本 `PLASMA_STATE_SEMANTICS_VERSION="0.2.0-unified-effective-lumped-neutral-inclusive"`，写入 manifest 顶层 `plasma_state_semantics_version` 与 `species_totals_semantics`，并在状态 provenance/规范化请求中声明。
+- `SCHEMA_VERSION` 保持 `0.2.0`（字段/单位/形状/序列化兼容），新增语义版本 `PLASMA_STATE_SEMANTICS_VERSION="0.2.0-unified-effective-lumped-neutral-inclusive"`，写入 manifest 顶层 `plasma_state_semantics_version` 与 `species_totals_semantics`；消费端在 provenance 未显式记录时按当前统一语义版本解释，旧语义迁移/Phase 16A 适配在 provenance 中记录来源与策略。
 - 统一总量语义（`species_totals_m3` 存在时逐时/逐区校验，容差 `1e-6`）：
 
 $$n_{\mathrm{neutral}}(E)=\sum_{s\in E,\ z_s=0} n_s\quad(\text{包含有效集总 } \mathtt{Ar^*}),\qquad
@@ -16,7 +16,7 @@ $$n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
 
   - 若存在元素 $E$ 的已分辨中性能级子集 `level_populations_m3[E]`（当前为 Cu），中性总量由该子集能级布居之和替代中性物种求和：$n_{\mathrm{neutral}}(E)=\sum_{\ell\in E} n_{E,\ell}$（Cu 导出约定 `species_densities_m3["Cu"]` 为基态，子集包含基态与激发态，不重复叠加）。
   - `metal_total_neutral`/`metal_total_ion` 为 Al/Cu 对应总量之和；`species_totals_m3` 仅允许规范物种 ID 与已声明总量键（`Ar_total_neutral/ion/total`、`Al_*`、`Cu_*`、`metal_total_neutral/ion`），禁止任意未知聚合键。
-  - 旧 v0.1 加载按 Phase 16B 加法迁移；未声明统一语义的旧 v0.2 manifest 检测到旧式“仅基态 Ar”的 `Ar_total_neutral` 时重算统一总量并在 `provenance["plasma_state_semantics"]`/`schema_migrations` 记录；**已声明统一语义但总量陈旧/不一致的 manifest 直接拒绝**，不静默改写。
+  - 旧 v0.1 加载按 Phase 16B 加法迁移；未声明统一语义的旧 v0.2 manifest 检测到旧式“仅基态 Ar”的 `Ar_total_neutral` 时重算统一总量并在 `provenance["plasma_state_semantics"]`/`schema_migrations` 记录；**已声明统一语义但总量陈旧/不一致的 manifest 直接拒绝**，不静默改写；已声明当前统一语义版本的 manifest 加载不改写 provenance，确保保存/加载状态生成相同请求哈希。
 - Phase 16A 交接适配：`validate_phase16a_handoff` / `load_phase16a_handoff` / `phase16a_handoff_to_plasma_state` 只读校验 `pvdplasmatwin_phase16a_periodic_state_handoff 0.1.0`（含指纹哈希、双区/时间网格、有效 `Ar*` 守卫），转换到统一 v0.2 语义并写入显式周期性元数据；不导入 A 线代码。A 线交接的旧 `Ar_total_neutral`（仅基态 Ar）被显式迁移为包含有效 `Ar*` 的统一总量，并在 provenance 中保留源语义版本与迁移策略。
 - 有效 `Ar*` 仍只作为 `effective_lumped` 中性池，禁止出现在 `level_populations_m3` 或任何 `Ar*` 前缀的光谱能级 ID；测试覆盖 `Ar*` 作为能级被拒绝、Cu 能级子集总量替代、错配总量拒绝与 Phase 16A 适配。
 

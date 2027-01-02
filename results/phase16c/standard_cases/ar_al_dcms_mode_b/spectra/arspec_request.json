@@ -2,7 +2,7 @@
   "schema": "arspec_cr_request",
   "schema_version": "0.2.0",
   "request_id": "phase16b-spectral-contract_test-phase6-ar-al-dcms-config",
-  "created_utc": "2027-01-02T13:09:02Z",
+  "created_utc": "2027-01-02T13:28:05Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "source_state": {
@@ -1603,7 +1603,6 @@
       "model_kind",
       "neutral_gas_closure",
       "parameters",
-      "plasma_state_semantics_version",
       "power_coupling_efficiency",
       "power_input",
       "producer",
@@ -1654,5 +1653,5 @@
     "One EEDF per state in PlasmaState v0.2; per-time/per-zone EEDF remains unavailable.",
     "Physical validity of the source state follows the source state's own data credibility and model limits."
   ],
-  "request_content_sha256": "1eed4b672fcd7da0ad6a26ab0cffa146cb916bc7a734bf7e64f8f75371af2a13"
+  "request_content_sha256": "a0b1f118acfa53b78208265112d0ad2a4d4030a46b63fa236f0fae7bd916341b"
 }

@@ -13,7 +13,7 @@
     "metal_total_neutral": "sum of non-Ar element_total_neutral",
     "metal_total_ion": "sum of non-Ar element_total_ion"
   },
-  "written_utc": "2027-01-02T13:09:02Z",
+  "written_utc": "2027-01-02T13:28:05Z",
   "state_id": "phase6-ar-al-dcms-config",
   "mode": "B",
   "arrays_file": "plasma_state.npz",
@@ -350,7 +350,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2027-01-02T13:09:02Z",
+    "created_utc": "2027-01-02T13:28:05Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "B",

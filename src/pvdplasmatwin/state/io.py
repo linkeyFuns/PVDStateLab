@@ -349,14 +349,14 @@ def load_plasma_state(path: str | Path) -> PlasmaState:
         provenance["migrated_from_schema_version"] = source_schema_version
         provenance["migrated_to_schema_version"] = SCHEMA_VERSION
     declared_semantics = manifest.get("plasma_state_semantics_version")
-    semantics_migration: dict[str, Any] = {
-        "from_semantics_version": declared_semantics,
-        "to_semantics_version": PLASMA_STATE_SEMANTICS_VERSION,
-        "migrated_utc": _utc_now(),
-    }
-    if species_totals:
-        migrated_totals = False
-        if declared_semantics != PLASMA_STATE_SEMANTICS_VERSION:
+    if declared_semantics != PLASMA_STATE_SEMANTICS_VERSION:
+        semantics_migration: dict[str, Any] = {
+            "from_semantics_version": declared_semantics,
+            "to_semantics_version": PLASMA_STATE_SEMANTICS_VERSION,
+            "migrated_utc": _utc_now(),
+        }
+        if species_totals:
+            migrated_totals = False
             # Legacy Phase 16A/B v0.2 manifests declared Ar_total_neutral as
             # ground Ar only (excluding the effective lumped Ar* pool).  Detect
             # that legacy convention numerically and migrate aggregate totals;
@@ -393,29 +393,27 @@ def load_plasma_state(path: str | Path) -> PlasmaState:
                         "legacy Ar_total_neutral closed to ground Ar only; recomputed aggregate "
                         "totals under unified semantics including effective lumped Ar*"
                     )
-        if "strategy" not in semantics_migration:
+            if "strategy" not in semantics_migration:
+                semantics_migration["strategy"] = (
+                    "metadata_only_declared_semantics_matches_or_cast_additive"
+                )
+            provenance["plasma_state_semantics"] = semantics_migration
+            if migrated_totals:
+                existing = list(provenance.get("schema_migrations") or [])
+                existing.append(
+                    {
+                        "from_schema_version": source_schema_version,
+                        "to_schema_version": SCHEMA_VERSION,
+                        "strategy": "unified_species_totals_effective_ar_star_inclusive",
+                        "migrated_utc": _utc_now(),
+                    }
+                )
+                provenance["schema_migrations"] = existing
+        else:
             semantics_migration["strategy"] = (
-                "metadata_only_declared_semantics_matches_or_cast_additive"
+                "metadata_only_species_totals_absent_in_source"
             )
-        provenance["plasma_state_semantics"] = semantics_migration
-        if migrated_totals:
-            existing = list(provenance.get("schema_migrations") or [])
-            existing.append(
-                {
-                    "from_schema_version": source_schema_version,
-                    "to_schema_version": SCHEMA_VERSION,
-                    "strategy": "unified_species_totals_effective_ar_star_inclusive",
-                    "migrated_utc": _utc_now(),
-                }
-            )
-            provenance["schema_migrations"] = existing
-    elif declared_semantics != PLASMA_STATE_SEMANTICS_VERSION:
-        semantics_migration["strategy"] = (
-            "metadata_only_species_totals_absent_in_source"
-        )
-        provenance["plasma_state_semantics"] = semantics_migration
-    elif declared_semantics == PLASMA_STATE_SEMANTICS_VERSION:
-        provenance.setdefault("plasma_state_semantics_version", declared_semantics)
+            provenance["plasma_state_semantics"] = semantics_migration
     return PlasmaState(
         state_id=str(manifest["state_id"]),
         mode=str(manifest["mode"]),

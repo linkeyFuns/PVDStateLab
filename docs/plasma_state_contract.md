@@ -141,7 +141,7 @@ v0.2 仅新增可选字段，不改变既有字段的单位、形状或语义：
 
 ## 4.2 Phase 16C 统一 v0.2 语义、迁移与周期性元数据（ADR-0019）
 
-`SCHEMA_VERSION` 保持 `0.2.0`；新增语义版本 `PLASMA_STATE_SEMANTICS_VERSION="0.2.0-unified-effective-lumped-neutral-inclusive"`，写入 manifest 顶层 `plasma_state_semantics_version` 与 `species_totals_semantics`，并在导出/适配状态 provenance 中记录。
+`SCHEMA_VERSION` 保持 `0.2.0`；新增语义版本 `PLASMA_STATE_SEMANTICS_VERSION="0.2.0-unified-effective-lumped-neutral-inclusive"`，写入 manifest 顶层 `plasma_state_semantics_version` 与 `species_totals_semantics`；消费端在 provenance 未显式记录时按当前统一语义版本解释，旧语义迁移/Phase 16A 适配在 provenance 中记录来源与策略。
 
 ### 4.2.1 统一总量语义
 
@@ -155,7 +155,7 @@ n(E)=n_{\mathrm{neutral}}(E)+n_{\mathrm{ion}}(E).$$
 - `metal_total_neutral`/`metal_total_ion` 为 Al 与 Cu 对应总量之和。`species_totals_m3` 允许键仅限规范物种 ID（值与 `species_densities_m3` 对应项一致）与已声明总量键（`Ar_total_neutral/ion/total`、`Al_*`、`Cu_*`、`metal_total_neutral/ion`）；未知聚合键报错。
 - 存在 `species_totals_m3` 时，`_validate_species_totals_semantics` 逐时/逐区校验（相对容差 `1e-6`，`atol=1e-12`）；声明统一语义但不一致的 manifest 直接拒绝，不静默改写。
 - 有效 `Ar*` 仍是 `effective_lumped=true` 中性池（包含在元素中性/总核总量中），但绝不进入 `level_populations_m3`，也不映射为任何真实光谱能级；`level_populations_m3` 拒绝 `Ar*`、所有 `effective_lumped` 物种及 `Ar*` 前缀能级 ID。
-- 旧 v0.2 manifest 未声明统一语义且 `Ar_total_neutral` 仅闭合到基态 Ar（不含有效 `Ar*`）时，加载器按统一语义重算总量并在 `provenance["plasma_state_semantics"]` 记录 `from_semantics_version`/`to_semantics_version`/`strategy`/差异，同时追加 `schema_migrations`；不再满足旧式仅基态数值的旧 manifest 仅作 metadata-only 标记迁移，不伪造总量。
+- 旧 v0.2 manifest 未声明统一语义且 `Ar_total_neutral` 仅闭合到基态 Ar（不含有效 `Ar*`）时，加载器按统一语义重算总量并在 `provenance["plasma_state_semantics"]` 记录 `from_semantics_version`/`to_semantics_version`/`strategy`/差异，同时追加 `schema_migrations`；不再满足旧式仅基态数值的旧 manifest 仅作 metadata-only 标记迁移，不伪造总量。已声明当前统一语义版本的 manifest 加载时不再改写 `provenance`（不注入带时间戳的迁移记录），保证保存/加载前后规范化请求身份与缓存键确定一致。
 - Phase 16A 周期交接文件（`pvdplasmatwin_phase16a_periodic_state_handoff 0.1.0`）由 `interop.validate_phase16a_handoff` / `load_phase16a_handoff` 严格只读校验（指纹哈希、双区/时间网格、`Ar*` 守卫），`phase16a_handoff_to_plasma_state` 转换为统一 v0.2 状态并重算总量、写入周期性元数据；不导入 A 线代码。
 
 ### 4.2.2 严格周期性元数据

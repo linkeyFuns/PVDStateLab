@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2027-01-02T13:09:10Z",
+  "created_utc": "2027-01-02T13:28:11Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_hipims_trapezoid_example",
@@ -488,7 +488,7 @@
           "synthetic_example": true
         }
       },
-      "wall_time_s": 6.486078399999315,
+      "wall_time_s": 4.474038199999995,
       "nfev_total": 19708,
       "within_rates_validity": false,
       "within_rates_validity_active_phase": false,
@@ -609,7 +609,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "e965b101aee23bb74e5dee4562dd6bf5d7e13dbf5f0de4daa02202a08edc7c3d",
+    "state_manifest_sha256": "e4b5612487cd79c4efc37833a01c58c137bae2a3d57d0fa179cf205fa14a12ec",
     "state_arrays_sha256": "c9fe111d38513e83a42605e19ca3bd2c0ff528d1fa3eac7590a00c50005349e6",
     "state_id": "phase6-ar-al-hipims-trapezoid",
     "state_summary": {

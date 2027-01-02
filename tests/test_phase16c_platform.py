@@ -259,6 +259,26 @@ def test_unified_v02_semantics_roundtrip_and_level_populations(tmp_path: Path):
         )
 
 
+def test_current_semantics_save_load_preserves_provenance_and_request_identity(tmp_path: Path):
+    state = _base_state(provenance={"test": "deterministic_request_identity"})
+    manifest_path = save_plasma_state(state, tmp_path / "state.json")
+    loaded = load_plasma_state(manifest_path)
+    assert loaded.provenance == state.provenance
+    direct = build_arspec_cr_request(
+        state,
+        request_id="phase16c-identity",
+        created_utc="2027-01-02T00:00:00Z",
+        schema_version="0.2.0",
+    )
+    reloaded = build_arspec_cr_request(
+        loaded,
+        request_id="phase16c-identity",
+        created_utc="2027-01-02T00:00:00Z",
+        schema_version="0.2.0",
+    )
+    assert reloaded["request_content_sha256"] == direct["request_content_sha256"]
+
+
 def test_legacy_v02_ground_only_ar_total_migration_and_rejection(tmp_path: Path):
     state = _base_state()
     manifest_path = save_plasma_state(state, tmp_path / "legacy_state.json")

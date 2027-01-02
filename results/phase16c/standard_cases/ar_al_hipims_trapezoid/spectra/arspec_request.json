@@ -2,7 +2,7 @@
   "schema": "arspec_cr_request",
   "schema_version": "0.2.0",
   "request_id": "phase16b-spectral-contract_test-phase6-ar-al-hipims-trapezoid",
-  "created_utc": "2027-01-02T13:09:10Z",
+  "created_utc": "2027-01-02T13:28:11Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "source_state": {
@@ -10454,7 +10454,6 @@
       "parameters",
       "periodicity",
       "phase15_integrated_coupling",
-      "plasma_state_semantics",
       "plasma_state_semantics_version",
       "power_deposition_model",
       "power_input",
@@ -10533,5 +10532,5 @@
     "One EEDF per state in PlasmaState v0.2; per-time/per-zone EEDF remains unavailable.",
     "Physical validity of the source state follows the source state's own data credibility and model limits."
   ],
-  "request_content_sha256": "88c709630379dfe7e59522c0cbb4c9e4b670ac9bd221ca83939f0ca825020845"
+  "request_content_sha256": "4b09c7419c0b69c6d86185464cdef03b141b423615f2d379f5ed091a2c1b7afe"
 }

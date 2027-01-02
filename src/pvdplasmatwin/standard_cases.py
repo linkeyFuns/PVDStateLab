@@ -24,6 +24,7 @@ from pvdplasmatwin.spectral_pipeline import (
     PIPELINE_VERSION,
     run_spectral_pipeline,
 )
+from pvdplasmatwin.state import PLASMA_STATE_SEMANTICS_VERSION
 from pvdplasmatwin.state.io import load_plasma_state, save_plasma_state
 from pvdplasmatwin.workflows import run_condition_config
 
@@ -326,7 +327,10 @@ def run_standard_case(
         "state": {
             "state_id": state.state_id,
             "schema_version": state.schema_version,
-            "plasma_state_semantics_version": provenance.get("plasma_state_semantics_version"),
+            "plasma_state_semantics_version": (
+                provenance.get("plasma_state_semantics_version")
+                or PLASMA_STATE_SEMANTICS_VERSION
+            ),
             "mode": state.mode,
             "n_times": int(state.n_times),
             "n_zones": int(state.n_zones),
@@ -545,7 +549,10 @@ def run_aline_handoff_spectral(
         "state": {
             "state_id": state.state_id,
             "schema_version": state.schema_version,
-            "plasma_state_semantics_version": provenance.get("plasma_state_semantics_version"),
+            "plasma_state_semantics_version": (
+                provenance.get("plasma_state_semantics_version")
+                or PLASMA_STATE_SEMANTICS_VERSION
+            ),
             "n_times": int(state.n_times),
             "n_zones": int(state.n_zones),
             "zone_ids": list(state.zone_ids),

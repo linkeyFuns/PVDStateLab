@@ -63,7 +63,7 @@ from pvdplasmatwin.export import (
 from pvdplasmatwin.interop import build_arspec_cr_request
 from pvdplasmatwin.periodicity import resolve_state_periodicity
 from pvdplasmatwin.spectral_pipeline import run_spectral_pipeline
-from pvdplasmatwin.state import load_plasma_state, save_plasma_state
+from pvdplasmatwin.state import PLASMA_STATE_SEMANTICS_VERSION, load_plasma_state, save_plasma_state
 from pvdplasmatwin.surface import (
     CASE_INFO,
     DEFAULT_NOISE,
@@ -116,7 +116,10 @@ def _state_metadata_preview(state) -> dict[str, Any]:
     return {
         "state_id": state.state_id,
         "schema_version": state.schema_version,
-        "plasma_state_semantics_version": provenance.get("plasma_state_semantics_version"),
+        "plasma_state_semantics_version": (
+            provenance.get("plasma_state_semantics_version")
+            or PLASMA_STATE_SEMANTICS_VERSION
+        ),
         "mode": state.mode,
         "n_times": state.n_times,
         "n_zones": state.n_zones,

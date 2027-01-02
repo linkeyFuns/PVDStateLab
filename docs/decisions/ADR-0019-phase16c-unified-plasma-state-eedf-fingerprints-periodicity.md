@@ -19,7 +19,7 @@ Phase 16B 已把 `PlasmaState` 升级到 v0.2 加法契约（动态气体、双�
    - `<El>_total_ion` 为全部离子的电荷加权和 $\sum_i z_i n_i$；`<El>_total = neutral + ion`；`metal_total_neutral`/`metal_total_ion` 为非 Ar 元素（Al/Cu）对应总量之和；
    - `species_totals_m3` 只允许规范物种 ID 与已声明总量键；存在时按上述定义逐区/逐时校验（相对容差 `1e-6`），拒绝陈旧/不一致总量，避免同一 schema 版本下的语义漂移；
    - 有效 `Ar*` 仍是 `effective_lumped=true` 中性池，绝不进入 `level_populations_m3`，也不映射为任何真实光谱能级。
-2. **旧语义迁移**：加载旧 v0.1 manifest 时沿用加法迁移；加载未声明统一语义的旧 v0.2 manifest 时检测旧式“仅基态 Ar”的 `Ar_total_neutral`，按统一语义重算总量并在 `provenance["plasma_state_semantics"]` 与 `schema_migrations` 记录迁移来源/策略/差异；已声明统一语义但总量不一致的 manifest 直接拒绝而非静默改写。Phase 16A 周期状态交接文件由 `phase16a_handoff_to_plasma_state` 只读适配为统一 v0.2 状态（不导入 A 线代码），保留原交接指纹并声明 `from_semantics_version`/`to_semantics_version`。
+2. **旧语义迁移**：加载旧 v0.1 manifest 时沿用加法迁移；加载未声明统一语义的旧 v0.2 manifest 时检测旧式“仅基态 Ar”的 `Ar_total_neutral`，按统一语义重算总量并在 `provenance["plasma_state_semantics"]` 与 `schema_migrations` 记录迁移来源/策略/差异；已声明统一语义但总量不一致的 manifest 直接拒绝而非静默改写；已声明当前统一语义版本的 manifest 加载时不改写 provenance（避免注入带时间戳的迁移记录），保证保存/加载前后请求身份与缓存键确定一致。Phase 16A 周期状态交接文件由 `phase16a_handoff_to_plasma_state` 只读适配为统一 v0.2 状态（不导入 A 线代码），保留原交接指纹并声明 `from_semantics_version`/`to_semantics_version`。
 3. **EEDF/电子群消费协议 `phase16c_v1`**：v0.2 光谱请求新增机器可读 `eedf` 协议段与记录级电子群/支持标志：
    - `protocol_version="phase16c_v1"`；
    - `representation` 取 `scalar_mean_temperature_only`、`tabulated_eedf`、`two_group_effective`、`tabulated_eedf_plus_two_group_effective` 之一，且必须与 `tabulated_eedf_real_support`/`electron_groups_real_support` 及实际数据一致；伪造表示直接拒绝；
