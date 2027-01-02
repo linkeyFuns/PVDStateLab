@@ -1,6 +1,7 @@
-# PlasmaState v0.1 接口契约
+# PlasmaState v0.2 接口契约
 
-- 契约版本：`0.1.0`（`pvdplasmatwin.state.plasma_state.SCHEMA_VERSION`）
+- 契约版本：`0.2.0`（`pvdplasmatwin.state.plasma_state.SCHEMA_VERSION`）
+- 兼容读取：`0.1.0`、`0.2.0`（`SUPPORTED_LOAD_SCHEMA_VERSIONS`）；`0.1.0` 文件加载时按加法可选扩展迁移并记录 `provenance.schema_migrations`
 - 实现：[src/pvdplasmatwin/state/](../src/pvdplasmatwin/state/)
 - 状态：**已实现并测试**；仅覆盖状态表示/校验/序列化，不代表已有放电求解器。
 - 独立性：本契约由 PVDPlasmaTwin 独立定义；**不依赖、不导入 ArSpecTwin**，当前不包含任何外部适配器。
@@ -22,7 +23,7 @@
 
 | 字段 | 类型 / 形状 | 单位 | 必需 | 说明 |
 |---|---|---|---|---|
-| `schema_version` | `str` | — | 是（默认 `0.1.0`） | 必须等于当前实现版本；加载不兼容版本报错 |
+| `schema_version` | `str` | — | 是（默认 `0.2.0`） | 写出时等于当前实现版本；加载接受 `0.1.0`/`0.2.0`，不兼容版本报错 |
 | `state_id` | 非空 `str` | — | 是 | 状态唯一标识（建议含工况/时间/模型信息） |
 | `mode` | `"A" \| "B" \| "C" \| "unspecified"` | — | 是 | A=工艺驱动；B=测量约束；C=数据同化；大小写归一化（A/B/C） |
 | `time_s` | `(n_times,)` 一维、非负、严格递增 | s | 是 | 稳态用 `[0.0]`；瞬态必须严格递增 |
@@ -32,8 +33,13 @@
 | `electron_temperature_eV` | `(n_times,n_zones)` | eV | 是 | 电子温度，严格为正 |
 | `mean_electron_energy_eV` | `(n_times,n_zones)` 或 `None` | eV | 否 | 电子平均能量，非负 |
 | `eedf` | `EEDF` 或 `None` | — | 否 | 见 §4；当前每个状态最多一个 EEDF（瞬态时代表/参考分布，未来扩展需升版本） |
-| `gas_pressure_Pa` | `(n_times,n_zones)` | Pa | 是 | 气体压力，严格为正 |
-| `gas_temperature_K` | `(n_times,n_zones)` | K | 是 | 气体温度，严格为正 |
+| `gas_pressure_Pa` | `(n_times,n_zones)` | Pa | 是 | 气体压力，严格为正；当 `gas_density_m3` 存在时校验理想气体闭合 $P=n_g k_B T$（相对容差 `1e-6`） |
+| `gas_temperature_K` | `(n_times,n_zones)` | K | 是 | 气体温度，严格为正；动态中性气体状态不得导出为固定常值 |
+| `gas_density_m3` | `(n_times,n_zones)` 或 `None` | m⁻³ | 否（v0.2 新增） | 背景中性气体密度；IRM 中为逐区基态 Ar 密度；与 `gas_pressure_Pa`/`gas_temperature_K` 满足 $P=n_g k_B T$ |
+| `gas_internal_energy_density_J_m3` | `(n_times,n_zones)` 或 `None` | J·m⁻³ | 否（v0.2 新增） | 单原子气体热内能密度；当与 `gas_density_m3` 同时存在时校验 $u=\frac{3}{2}n_g k_B T$（相对容差 `1e-6`） |
+| `electron_groups` | `Mapping[str, Any]` 或 `None` | — | 否（v0.2 新增） | 扩展电子群描述（如 `model="two_group_effective"`、热/冷密度、温度、能量密度）；热+冷密度闭合到 `electron_density_m3`，密度加权温度闭合到 `electron_temperature_eV` |
+| `species_totals_m3` | `Mapping[str, (n_times,n_zones)]` | m⁻³ | 否（v0.2 新增，默认 `{}`） | 物种/元素总量（如 `Ar_total`、`metal_total_ion`）；数组形状一致、非负、有限 |
+| `level_populations_m3` | `Mapping[str, Mapping[str, (n_times,n_zones)]]` 或 `None` | m⁻³ | 否（v0.2 新增） | 已分辨能级子集（如 Cu 基态/2D/2P）；键必须是规范物种且**禁止 `Ar*`/有效集总物种及 `Ar*` 开头的能级 ID**，数组非负有限 |
 | `voltage_V` | `(n_times,n_zones)` 或 `None` | V | 否 | 电压（可为负），有限 |
 | `current_A` | `(n_times,n_zones)` 或 `None` | A | 否 | 电流（可为负），有限 |
 | `absorbed_power_W` | `(n_times,n_zones)` 或 `None` | W | 否 | 吸收功率，非负、有限 |
@@ -121,19 +127,32 @@ $f(E)=\frac{2}{\sqrt{\pi}}\frac{\sqrt{E}}{T_e^{3/2}}e^{-E/T_e}$，
 
 ---
 
+## 4.1 v0.2 加法扩展与迁移（ADR-0019，承接 ADR-0018 只读协商）
+
+v0.2 仅新增可选字段，不改变既有字段的单位、形状或语义：
+
+- **动态气体状态**：Phase 15 IRM 扩展态导出 `gas_density_m3`、逐时间/逐区的 `gas_temperature_K`、`gas_pressure_Pa`（由理想气体闭合计算）与 `gas_internal_energy_density_J_m3`；不再用固定参数覆盖动态气体温度/压力。固定参数记录在 `provenance.integrated_extension_state_export.dynamic_gas_parameters` 并显式注明未用于动态工况。
+- **有效 Ar\* 池**：`species_densities_m3["Ar*"]` 表示有效集总池（`effective_lumped=true`），绝不出现在 `level_populations_m3`，且 `electron_groups`/`species_totals_m3` 不改变其有效池语义。
+- **冷热双群电子**：`electron_groups` 支持 `model="two_group_effective"`，至少包含 `hot_density_m3`、`cold_density_m3`、`hot_temperature_eV`、`cold_temperature_eV`，可选成对 `hot_energy_density_J_m3`/`cold_energy_density_J_m3`；校验非负、密度闭合（相对容差 `1e-6`）、温度闭合及能量闭合（与 `1.5 e n T` 相对容差 `1e-6`）。双群电子不再在 `species_densities_m3` 中重复计数。
+- **物种总量**：`species_totals_m3` 记录 `Ar_total`、`metal_total_neutral`、`metal_total_ion` 等；键必须为规范物种或已声明的总量名，数组必须非负有限且形状为 `(n_times,n_zones)`。
+- **能级子集**：`level_populations_m3` 只允许已分辨的真实能级（如 `Cu: 2S1_2_ground, 2D5_2, 2D3_2, 2P`）；有效 `Ar*` 禁止映射为真实能级。
+- **旧版本迁移**：加载 `0.1.0` 时按 `strategy="additive_optional_extensions_absent_in_source"` 迁移到 `0.2.0`，在 `provenance["schema_migrations"]` 记录源/目标版本与 UTC 时间，并设置 `provenance["migrated_from_schema_version"]`/`provenance["migrated_to_schema_version"]`；旧字段原样读取，不伪造新增字段。
+
+**Phase 16C 使用说明（ADR-0019）**：真实 Cu Case I 完整耦合周期状态导出遵循上述 v0.2 语义并与 Phase 16B 工作台只读消费契约一致：`species_densities_m3["Cu"]` 仅表示基态 2S1/2，完整 4 能级布居写入 `level_populations_m3["Cu"]`（`2S1_2_ground`/`2D5_2`/`2D3_2`/`2P`，其中 2P 为代数 QSS），`species_totals_m3` 给出 `Cu_total_neutral`/`Cu_total_ion` 等总量；`Ar*` 仅作为 `effective_lumped=true` 的有效池存在于物种映射中，绝不写入 `level_populations_m3`；双群电子 `electron_groups` 的冷热密度之和闭合到 `electron_density_m3`、能量分组之和闭合到总电子热能，不重复计数；动态气体字段满足 `P=n_g k_B T`、`u=1.5 n_g k_B T`。导出状态保持 `device_validation_eligible=false`、`published_fit_scope_claimed=false`、`physical_validation.status="not_validated"`，不得表述为器件或实验验证。
+
 ## 5. 校验规则汇总
 
 构造 `PlasmaState` 与调用 `validate()` 时检查：
 
-- `schema_version == "0.1.0"`；`state_id` 非空；`mode` 合法；
+- `schema_version` 为当前实现版本 `0.2.0`；加载允许 `SUPPORTED_LOAD_SCHEMA_VERSIONS=("0.1.0","0.2.0")`；`state_id` 非空；`mode` 合法；
 - `time_s` 非空、非负、有限，瞬态严格递增；
 - 至少一个 `Zone`，ID 唯一，`volume_m3 > 0`，可选面积 > 0；
 - 物种映射非空，键经规范化、禁止 `e`、禁止别名重复、未知物种报错；
 - 所有数组形状为 `(n_times, n_zones)`，有限；非负/正值约束见 §2；
 - 可选电学数组形状一致；`absorbed_power_W ≥ 0`；
 - `uncertainty` 每项形状一致且非负；
-- `eedf` 若存在必须是合法 `EEDF`。
-
+- `eedf` 若存在必须是合法 `EEDF`；
+- v0.2 扩展字段：气体密度/内能闭合、`electron_groups` 双群密度/温度/能量闭合、`species_totals_m3` 形状与非负有限、`level_populations_m3` 规范物种且禁止有效集总/`Ar*` 能级。
 ---
 
 ## 6. 序列化布局（JSON manifest + NPZ）
@@ -151,16 +170,17 @@ $f(E)=\frac{2}{\sqrt{\pi}}\frac{\sqrt{E}}{T_e^{3/2}}e^{-E/T_e}$，
   - `species/<canonical_id>`（如 `species/Ar+`）
   - `uncertainty/<name>`（如 `uncertainty/electron_density_m3`、`uncertainty/species/Ar+`）
   - `eedf/energy_eV`、`eedf/probability_per_eV`（若有 EEDF）
+  - 可选 v0.2：`electron_groups/<key>`、`species_totals/<label>`、`level_populations/<species>/<level>`
 - manifest 包含：`kind: "PlasmaState"`、`schema_version`、`written_utc`、`state_id`、`mode`、`arrays_file`、`zones`、`fields`（每字段的 NPZ 键/形状/单位）、`species`（ID/NPZ 键/形状/单位）、`uncertainty`、`eedf`（键/来源/归一化说明）、`applicability`、`provenance`。
-- 读取：`load_plasma_state(path)` 校验 `kind`/`schema_version`、数组文件存在性、每个数组键与形状，使用 `np.load(..., allow_pickle=False)`，并重新构造 `PlasmaState` 触发完整校验。
-- 不兼容的 `schema_version` / `kind` 明确报错；不静默迁移。
+- 读取：`load_plasma_state(path)` 使用严格 JSON 解析（拒绝 `NaN`/`Infinity` 常量），校验 `kind`/`schema_version`、数组文件存在性、每个数组键与形状，使用 `np.load(..., allow_pickle=False)`，并重新构造 `PlasmaState` 触发完整校验。
+- `0.1.0` 文件按 §4.1 加法迁移并记录迁移 provenance；不兼容的 `schema_version` / `kind` 明确报错；不使用静默猜测式迁移。
 
 示例（截断）：
 
 ```json
 {
   "kind": "PlasmaState",
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "state_id": "demo-synthetic-ar-steady",
   "mode": "A",
   "arrays_file": "plasma_state.npz",

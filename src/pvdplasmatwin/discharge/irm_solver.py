@@ -424,6 +424,92 @@ def _build_diagnostics_frame(
     return pd.DataFrame(rows)
 
 
+def _anderson_gas_candidate(
+    x_history: Sequence[np.ndarray],
+    g_history: Sequence[np.ndarray],
+    *,
+    history_depth: int = 4,
+    damping: float = 1.0,
+    ridge: float = 1.0e-10,
+    max_log_step: float = 0.5,
+) -> tuple[np.ndarray | None, dict[str, Any]]:
+    """Anderson type-II candidate on the slow dynamic-gas log coordinates.
+
+    ``x_history`` holds starting log-gas states and ``g_history`` the
+    corresponding end-of-period log-gas states from actual period integrations.
+    Only the gas subspace is mixed; fast discharge states always come from the
+    last actual integration.  The candidate is rejected when the least-squares
+    system is ill-conditioned, non-finite, or produces an excessive log jump.
+    """
+    if len(x_history) != len(g_history):
+        raise ValueError("x_history and g_history must have the same length")
+    depth = int(history_depth)
+    if depth < 1:
+        raise ValueError("history_depth must be >= 1")
+    beta = float(damping)
+    if not (math.isfinite(beta) and 0.0 < beta <= 1.0):
+        raise ValueError("damping must satisfy 0 < damping <= 1")
+    if len(x_history) < 2:
+        return None, {"reason": "insufficient_history"}
+
+    use = min(len(x_history), depth + 1)
+    xs = [np.asarray(item, dtype=float).reshape(-1) for item in x_history[-use:]]
+    gs = [np.asarray(item, dtype=float).reshape(-1) for item in g_history[-use:]]
+    f = np.column_stack([g - x for x, g in zip(xs, gs)])
+    gmat = np.column_stack(gs)
+    df = np.diff(f, axis=1)
+    dg = np.diff(gmat, axis=1)
+    m = df.shape[1]
+    f_current = f[:, -1]
+    f_norm = float(np.linalg.norm(f_current))
+    if not math.isfinite(f_norm) or f_norm == 0.0:
+        return None, {"reason": "zero_or_nonfinite_residual", "residual_norm": f_norm}
+    scale = float(np.linalg.norm(df, 2))
+    if not math.isfinite(scale) or scale <= 1.0e-16:
+        return None, {"reason": "degenerate_history", "residual_norm": f_norm}
+    reg = math.sqrt(max(float(ridge), 0.0)) * max(scale, 1.0e-30)
+    if reg > 0.0:
+        lhs = np.vstack([df, reg * np.eye(m)])
+        rhs = np.concatenate([f_current, np.zeros(m, dtype=float)])
+    else:
+        lhs = df
+        rhs = f_current
+    try:
+        gamma, _, rank, _ = np.linalg.lstsq(lhs, rhs, rcond=None)
+    except np.linalg.LinAlgError:
+        return None, {"reason": "lstsq_failure", "residual_norm": f_norm}
+    gamma_arr = np.asarray(gamma, dtype=float).reshape(-1)
+    if gamma_arr.shape[0] != m or not np.all(np.isfinite(gamma_arr)):
+        return None, {"reason": "nonfinite_gamma", "residual_norm": f_norm}
+    correction = dg @ gamma_arr
+    candidate = gs[-1] - beta * correction
+    if not np.all(np.isfinite(candidate)):
+        return None, {"reason": "nonfinite_candidate", "residual_norm": f_norm}
+    jump_from_last_start = float(np.max(np.abs(candidate - xs[-1])))
+    jump_from_plain = float(np.max(np.abs(candidate - gs[-1])))
+    info = {
+        "residual_norm": f_norm,
+        "gamma_norm": float(np.linalg.norm(gamma_arr)),
+        "history_used": int(use),
+        "rank": int(rank),
+        "jump_from_plain": jump_from_plain,
+        "step_from_start": jump_from_last_start,
+        "damping": beta,
+    }
+    limit = float(max_log_step)
+    if math.isfinite(limit) and limit > 0.0 and jump_from_last_start > limit:
+        scale_step = limit / jump_from_last_start
+        candidate = xs[-1] + scale_step * (candidate - xs[-1])
+        info["jump_from_plain"] = float(np.max(np.abs(candidate - gs[-1])))
+        info["step_from_start"] = float(np.max(np.abs(candidate - xs[-1])))
+        info["clipped"] = True
+        info["reason"] = "clipped_max_log_step"
+        return candidate, info
+    info["clipped"] = False
+    info["reason"] = "accepted"
+    return candidate, info
+
+
 def solve_periodic_hipims(
     model: HipimsIrmModel,
     *,
@@ -435,6 +521,11 @@ def solve_periodic_hipims(
     final_rtol: float = DEFAULT_IRM_FINAL_RTOL,
     outputs_per_period: int = DEFAULT_IRM_OUTPUTS_PER_PERIOD,
     method: str = "BDF",
+    acceleration: str = "none",
+    acceleration_history: int = 4,
+    acceleration_damping: float = 1.0,
+    acceleration_start_period: int = 2,
+    acceleration_max_log_step: float = 0.5,
 ) -> HipimsPeriodicSolution:
     """Iterate whole periods to a periodic steady state and return one resolved period."""
     if not isinstance(model, HipimsIrmModel):
@@ -459,6 +550,27 @@ def solve_periodic_hipims(
         raise ValueError("final_rtol must be finite and > 0")
     if str(method) not in ("BDF", "Radau", "LSODA"):
         raise ValueError("method must be one of BDF, Radau, LSODA")
+    accel_mode = str(acceleration)
+    if accel_mode not in ("none", "anderson_gas"):
+        raise ValueError("acceleration must be 'none' or 'anderson_gas'")
+    accel_depth = int(acceleration_history)
+    if accel_depth < 1:
+        raise ValueError("acceleration_history must be >= 1")
+    accel_damping = float(acceleration_damping)
+    if not (math.isfinite(accel_damping) and 0.0 < accel_damping <= 1.0):
+        raise ValueError("acceleration_damping must satisfy 0 < damping <= 1")
+    accel_start = int(acceleration_start_period)
+    if accel_start < 1:
+        raise ValueError("acceleration_start_period must be >= 1")
+    accel_max_log_step = float(acceleration_max_log_step)
+    if not (math.isfinite(accel_max_log_step) and accel_max_log_step > 0.0):
+        raise ValueError("acceleration_max_log_step must be finite and > 0")
+    slow_gas_indices: tuple[int, ...] = ()
+    if accel_mode == "anderson_gas":
+        gas_slice = getattr(model, "_extension_slices", {}).get("neutral_gas_energy")
+        if gas_slice is None:
+            raise ValueError("acceleration='anderson_gas' requires dynamic neutral gas extension")
+        slow_gas_indices = (0, 5, *range(gas_slice.start, gas_slice.stop))
 
     if initial_state is None:
         y = model.initial_state_guess()
@@ -473,8 +585,20 @@ def solve_periodic_hipims(
     last_metrics: dict[str, float] = {}
     final_end_state = y
     message = ""
+    final_resolved_exceeded = False
+    last_final_log_change: float | None = None
+    accel_x_history: list[np.ndarray] = []
+    accel_g_history: list[np.ndarray] = []
+    accel_applied_periods = 0
+    accel_fallbacks = 0
+    accel_resolved_retries = 0
+    last_accel_info: dict[str, Any] = {}
 
-    for period_index in range(1, max_p + 1):
+    period_index = 0
+    times = np.linspace(0.0, period, n_out)
+    while period_index < max_p:
+        period_index += 1
+        final_resolved_exceeded = False
         try:
             states, cumulative, nfev, message, _ = _integrate_one_period(
                 model, y, rtol=rtol_value, t_eval=None, method=method
@@ -506,17 +630,143 @@ def solve_periodic_hipims(
         }
         period_rows.append(row)
         final_end_state = y_end
-        if (
-            log_change <= tolerance
-            and closures["max_closure_relative"] <= closure_tol
+        closures_ok = (
+            closures["max_closure_relative"] <= closure_tol
             and closures["pulse_energy_imbalance_relative"] <= closure_tol
-        ):
-            converged = True
+        )
+        state_converged = log_change <= tolerance
+        if not (state_converged and closures_ok):
+            y_next = y_end
+            accel_applied = False
+            if accel_mode == "anderson_gas":
+                if closures_ok and not state_converged:
+                    slow_start = np.log(y[list(slow_gas_indices)])
+                    slow_end = np.log(y_end[list(slow_gas_indices)])
+                    accel_x_history.append(slow_start)
+                    accel_g_history.append(slow_end)
+                    keep = accel_depth + 1
+                    if len(accel_x_history) > keep:
+                        accel_x_history = accel_x_history[-keep:]
+                        accel_g_history = accel_g_history[-keep:]
+                    if period_index >= accel_start and len(accel_x_history) >= 2:
+                        candidate, last_accel_info = _anderson_gas_candidate(
+                            accel_x_history,
+                            accel_g_history,
+                            history_depth=accel_depth,
+                            damping=accel_damping,
+                            max_log_step=accel_max_log_step,
+                        )
+                        if candidate is not None:
+                            y_next = y_end.copy()
+                            y_next[list(slow_gas_indices)] = np.exp(candidate)
+                            accel_applied = True
+                            accel_applied_periods += 1
+                        else:
+                            accel_fallbacks += 1
+                else:
+                    accel_x_history = []
+                    accel_g_history = []
+                row["acceleration_applied"] = accel_applied
+                if last_accel_info:
+                    row["acceleration_reason"] = last_accel_info.get("reason")
+            y = y_next
+            continue
+
+        # Verify the accepted iteration with the tighter resolved period from its end state.
+        final_start = y_end.copy()
+        try:
+            final_states, final_cumulative, final_nfev, final_message, final_dense = _integrate_one_period(
+                model,
+                final_start,
+                rtol=min(final_rtol_value, rtol_value),
+                t_eval=times,
+                method=method,
+                dense_output=True,
+            )
+        except HipimsPeriodicSolveError as exc:
+            last_state = exc.last_state if exc.last_state is not None else final_start
+            raise HipimsPeriodicSolveError(
+                f"final resolved period: {exc}",
+                last_state=last_state,
+                last_time_s=exc.last_time_s,
+                period_index=int(period_index),
+                event=exc.event,
+                period_rows=period_rows,
+                period_closure=last_metrics,
+                state_names=model.state_names,
+            ) from exc
+        total_nfev += final_nfev
+        final_end = final_states[-1]
+        final_closures = _period_closure_metrics(model, final_start, final_end, final_cumulative[-1])
+        final_log_change = float(model.log_state_change(final_start, final_end))
+        last_metrics = final_closures
+        last_final_log_change = final_log_change
+        if final_closures["max_closure_relative"] > closure_tol:
+            raise HipimsPeriodicSolveError(
+                f"final resolved period closure {final_closures['max_closure_relative']:.3e} "
+                f"exceeds tolerance {closure_tol:g}; tighten rtol/final_rtol",
+                last_state=final_end,
+                last_time_s=float(period),
+                period_index=int(period_index),
+                period_rows=period_rows,
+                period_closure=final_closures,
+                state_names=model.state_names,
+            )
+        if final_closures["pulse_energy_imbalance_relative"] > closure_tol:
+            raise HipimsPeriodicSolveError(
+                f"final resolved period energy imbalance {final_closures['pulse_energy_imbalance_relative']:.3e} "
+                f"exceeds tolerance {closure_tol:g}",
+                last_state=final_end,
+                last_time_s=float(period),
+                period_index=int(period_index),
+                period_rows=period_rows,
+                period_closure=final_closures,
+                state_names=model.state_names,
+            )
+        if final_log_change <= tolerance:
             row["converged"] = True
+            final_end_state = final_end
+            converged = True
             break
-        y = y_end
+
+        # The tightened resolved period is itself a period of state evolution. Count it
+        # and continue from its end state instead of accepting a non-periodic state.
+        final_resolved_exceeded = True
+        final_end_state = final_end
+        y = final_end
+        accel_x_history = []
+        accel_g_history = []
+        accel_resolved_retries += 1
+        if period_index < max_p:
+            period_index += 1
+            retry_row = {
+                "period_index": period_index,
+                "nfev": final_nfev,
+                "max_log_state_change": final_log_change,
+                **final_closures,
+                "converged": False,
+                "resolved_period_retry": True,
+            }
+            if accel_mode == "anderson_gas":
+                retry_row["acceleration_applied"] = False
+                retry_row["acceleration_reason"] = "resolved_period_retry"
+            period_rows.append(retry_row)
+            continue
+        break
 
     if not converged:
+        if final_resolved_exceeded and last_final_log_change is not None:
+            raise HipimsPeriodicSolveError(
+                f"final resolved period state change {last_final_log_change:.3e} exceeds periodic "
+                f"tolerance {tolerance:g} after {max_p} periods",
+                last_state=final_end_state,
+                last_time_s=float(period),
+                period_index=int(period_index),
+                event="final_resolved_state_change_exceeds_tolerance",
+                period_rows=period_rows,
+                period_closure=last_metrics,
+                state_names=model.state_names,
+            )
         last_change = period_rows[-1]["max_log_state_change"] if period_rows else float("nan")
         last_closure = last_metrics.get("max_closure_relative", float("nan"))
         raise HipimsPeriodicSolveError(
@@ -528,57 +778,6 @@ def solve_periodic_hipims(
             period_index=int(len(period_rows)),
             period_rows=period_rows,
             period_closure=last_metrics,
-            state_names=model.state_names,
-        )
-
-    # Final resolved period with tighter tolerance, starting from the converged end state.
-    times = np.linspace(0.0, period, n_out)
-    final_start = final_end_state.copy()
-    try:
-        final_states, final_cumulative, final_nfev, final_message, final_dense = _integrate_one_period(
-            model,
-            final_start,
-            rtol=min(final_rtol_value, rtol_value),
-            t_eval=times,
-            method=method,
-            dense_output=True,
-        )
-    except HipimsPeriodicSolveError as exc:
-        last_state = exc.last_state if exc.last_state is not None else final_start
-        raise HipimsPeriodicSolveError(
-            f"final resolved period: {exc}",
-            last_state=last_state,
-            last_time_s=exc.last_time_s,
-            period_index=int(len(period_rows)),
-            event=exc.event,
-            period_rows=period_rows,
-            period_closure=last_metrics,
-            state_names=model.state_names,
-        ) from exc
-    total_nfev += final_nfev
-    final_end = final_states[-1]
-    final_closures = _period_closure_metrics(model, final_start, final_end, final_cumulative[-1])
-    final_log_change = float(model.log_state_change(final_start, final_end))
-    if final_closures["max_closure_relative"] > closure_tol:
-        raise HipimsPeriodicSolveError(
-            f"final resolved period closure {final_closures['max_closure_relative']:.3e} "
-            f"exceeds tolerance {closure_tol:g}; tighten rtol/final_rtol",
-            last_state=final_end,
-            last_time_s=float(period),
-            period_index=int(len(period_rows)),
-            period_rows=period_rows,
-            period_closure=final_closures,
-            state_names=model.state_names,
-        )
-    if final_closures["pulse_energy_imbalance_relative"] > max(10.0 * closure_tol, 1.0e-5):
-        raise HipimsPeriodicSolveError(
-            f"final resolved period energy imbalance {final_closures['pulse_energy_imbalance_relative']:.3e} "
-            "exceeds periodic energy tolerance",
-            last_state=final_end,
-            last_time_s=float(period),
-            period_index=int(len(period_rows)),
-            period_rows=period_rows,
-            period_closure=final_closures,
             state_names=model.state_names,
         )
 
@@ -599,9 +798,22 @@ def solve_periodic_hipims(
         "nfev_final_period": int(final_nfev),
         "rtol_iteration": rtol_value,
         "rtol_final_period": float(min(final_rtol_value, rtol_value)),
+        "acceleration_mode": accel_mode,
+        "acceleration_periods_applied": int(accel_applied_periods),
+        "acceleration_fallbacks": int(accel_fallbacks),
+        "acceleration_resolved_retries": int(accel_resolved_retries),
         **final_closures,
         "final_period_message": final_message,
     }
+    if accel_mode != "none":
+        period_metrics.update(
+            {
+                "acceleration_history_depth": int(accel_depth),
+                "acceleration_damping": float(accel_damping),
+                "acceleration_start_period": int(accel_start),
+                "acceleration_max_log_step": float(accel_max_log_step),
+            }
+        )
 
     # Dense fused-period diagnostics from the final-period dense output so short
     # pulses are resolved even when the requested output grid is coarse.

@@ -1,0 +1,1956 @@
+{
+  "two_group_ok": true,
+  "rate_audit": {
+    "two_group_formula": "density-weighted group rates; hot/cold boundaries strictly positive and closed",
+    "synthetic_boundary_and_network_checks": {
+      "ok": true,
+      "roundtrip_boundary_ok": true,
+      "analytic_derivative_ok": true,
+      "invalid_domain_rejections": {
+        "hot_zero": true,
+        "hot_equal_total_ir": true,
+        "hot_equal_total_bulk": true,
+        "negative_ar_star": true
+      },
+      "group_rate_identity_ok": true,
+      "energy_rhs_identity_ok": true,
+      "interzone_hot_exchange_ir_W_m3": 75.10202971874999,
+      "interzone_hot_exchange_bulk_W_m3": 8.344669968749999,
+      "interzone_hot_exchange_volume_weighted_residual_W": 0.0,
+      "solver_transform_signature": {
+        "name": "phase16a_hybrid_solver_state_transform",
+        "version": "1.0.0",
+        "ar_star_shifted_log": true,
+        "ar_star_offset_m3": 1e-06,
+        "two_group_logistic_fraction": true,
+        "two_group_fraction_eps": 1e-12,
+        "two_group_group_resolved_collision_rates": true
+      },
+      "state_size": 16,
+      "extension_slices": {
+        "neutral_gas_energy": [
+          10,
+          12
+        ],
+        "ar_star": [
+          12,
+          14
+        ],
+        "two_group_hot": [
+          14,
+          16
+        ]
+      },
+      "expected_rate_m3_s": 2.6575998155217377e-15,
+      "rates_cold_m3_s": 1.4170914830806132e-19,
+      "rates_hot_m3_s": 5.3149303836616896e-14,
+      "group_averaged_rate_ratio_ir": 18753.904368576015,
+      "hot_temperature_ir_eV": 25.0,
+      "cold_temperature_ir_eV": 1.3157894736842106,
+      "hot_temperature_bulk_eV": 12.5,
+      "cold_temperature_bulk_eV": 1.9736842105263162
+    },
+    "group_rate_audits": {
+      "al_wp1_all": {
+        "two_group_active": true,
+        "two_group_hot_fraction": 0.05,
+        "rate_names_checked": [
+          "ar_elastic",
+          "ar_excitation",
+          "ar_ionization",
+          "metal_excitation",
+          "metal_ionization"
+        ],
+        "max_group_weighted_rate_relative_error_IR": 1.7056266803243426e-14,
+        "max_group_weighted_rate_relative_error_bulk": 1.5243205927899011e-13,
+        "max_relative_error_by_rate": {
+          "ar_elastic": 2.9802102468679074e-16,
+          "ar_ionization": 1.5243205927899011e-13,
+          "ar_excitation": 5.01044135323821e-15,
+          "metal_ionization": 1.7056266803243426e-14,
+          "metal_excitation": 5.579319580791858e-15
+        },
+        "temperature_ranges_eV": {
+          "cold_IR": [
+            0.09117413594922688,
+            2.1504999034295524
+          ],
+          "cold_bulk": [
+            0.4832438225535035,
+            2.0068868083894915
+          ],
+          "hot_IR": [
+            0.09140800525141286,
+            5.747320925109769
+          ],
+          "hot_bulk": [
+            0.4839048821994269,
+            3.64842544073588
+          ]
+        },
+        "sample_rows": [
+          {
+            "time_s": 0.0,
+            "te_cold_ir_eV": 0.09117448874964092,
+            "te_hot_ir_eV": 0.09140826601679584,
+            "te_cold_bulk_eV": 0.4832447591912104,
+            "te_hot_bulk_eV": 0.4839055279272587,
+            "ar_ionization_rate_ir_m3_s": 0.0,
+            "ar_ionization_rate_bulk_m3_s": 0.0,
+            "metal_ionization_rate_ir_m3_s": 0.0
+          },
+          {
+            "time_s": 0.001,
+            "te_cold_ir_eV": 0.09117413594922688,
+            "te_hot_ir_eV": 0.09140800525141286,
+            "te_cold_bulk_eV": 0.4832438225535035,
+            "te_hot_bulk_eV": 0.4839048821994269,
+            "ar_ionization_rate_ir_m3_s": 0.0,
+            "ar_ionization_rate_bulk_m3_s": 0.0,
+            "metal_ionization_rate_ir_m3_s": 0.0
+          }
+        ],
+        "identity_ok": true,
+        "formula": "k_group(zone) = (n_cold*k(Te_cold) + n_hot*k(Te_hot)) / n_e with fixed density fractions"
+      },
+      "cu_wp2_all": {
+        "two_group_active": true,
+        "two_group_hot_fraction": 0.05,
+        "rate_names_checked": [
+          "ar_elastic",
+          "ar_excitation",
+          "ar_ionization",
+          "metal_cu_exc_2d3",
+          "metal_cu_exc_2d5",
+          "metal_cu_exc_2p",
+          "metal_cu_mix_2d5_2d3",
+          "metal_cu_step_2d3",
+          "metal_cu_step_2d5",
+          "metal_cu_step_2p",
+          "metal_excitation",
+          "metal_ionization"
+        ],
+        "max_group_weighted_rate_relative_error_IR": 4.3868302535421855e-14,
+        "max_group_weighted_rate_relative_error_bulk": 1.0863226866839029e-13,
+        "max_relative_error_by_rate": {
+          "ar_elastic": 3.709356859651532e-16,
+          "ar_ionization": 1.0863226866839029e-13,
+          "ar_excitation": 8.306006013902319e-15,
+          "metal_ionization": 4.3868302535421855e-14,
+          "metal_excitation": 6.584113562325716e-15,
+          "metal_cu_exc_2d5": 6.585051665584742e-15,
+          "metal_cu_exc_2d3": 9.416179434879303e-15,
+          "metal_cu_exc_2p": 4.3057042766433834e-14,
+          "metal_cu_mix_2d5_2d3": 3.211937016462921e-15,
+          "metal_cu_step_2d5": 4.3819847659447787e-14,
+          "metal_cu_step_2d3": 4.383316329985634e-14,
+          "metal_cu_step_2p": 4.341181632920254e-14
+        },
+        "temperature_ranges_eV": {
+          "cold_IR": [
+            0.009928286026590996,
+            0.5865451182230925
+          ],
+          "cold_bulk": [
+            0.47427937871816894,
+            1.6193203254716886
+          ],
+          "hot_IR": [
+            0.009928535659573334,
+            0.5866050869103037
+          ],
+          "hot_bulk": [
+            0.4742838288319998,
+            1.6670648436631679
+          ]
+        },
+        "sample_rows": [
+          {
+            "time_s": 0.0,
+            "te_cold_ir_eV": 0.010107433563716564,
+            "te_hot_ir_eV": 0.010109786451303558,
+            "te_cold_bulk_eV": 0.47427937871816894,
+            "te_hot_bulk_eV": 0.4742838288319998,
+            "ar_ionization_rate_ir_m3_s": 0.0,
+            "ar_ionization_rate_bulk_m3_s": 0.0,
+            "metal_ionization_rate_ir_m3_s": 0.0
+          },
+          {
+            "time_s": 0.0017857142857142857,
+            "te_cold_ir_eV": 0.010107451543366603,
+            "te_hot_ir_eV": 0.010109759988239982,
+            "te_cold_bulk_eV": 0.4742808109804906,
+            "te_hot_bulk_eV": 0.4742852562417439,
+            "ar_ionization_rate_ir_m3_s": 0.0,
+            "ar_ionization_rate_bulk_m3_s": 0.0,
+            "metal_ionization_rate_ir_m3_s": 0.0
+          }
+        ],
+        "identity_ok": true,
+        "formula": "k_group(zone) = (n_cold*k(Te_cold) + n_hot*k(Te_hot)) / n_e with fixed density fractions"
+      },
+      "cu_wp2_gas": {
+        "two_group_active": false
+      },
+      "cu_wp2_base": {
+        "two_group_active": false
+      }
+    },
+    "dense_conservation_audits": {
+      "al_wp1_all": {
+        "dense_points": 1896,
+        "quadrature_rule": "gauss_legendre_2_adaptive_dense_intervals",
+        "quadrature_weight_sum_s": 0.001,
+        "compact_integral_residuals": {
+          "argon_ir": {
+            "delta": 13832786796.205915,
+            "integrated_rhs": -37343874316.81702,
+            "integrated_abs_rhs": 1.1242952096578926e+16,
+            "relative_to_delta_rhs": 1.3704164886281394,
+            "relative_to_gross": 4.551888211690885e-06,
+            "inventory": 4.760033513607665e+16,
+            "relative_to_inventory": 1.0751323696928294e-06
+          },
+          "argon_bulk": {
+            "delta": -11727449620.48,
+            "integrated_rhs": 41457074741.92,
+            "integrated_abs_rhs": 1.0912612461824176e+16,
+            "relative_to_delta_rhs": 1.282881744394319,
+            "relative_to_gross": 4.873674800461993e-06,
+            "inventory": 1.2123519713697725e+18,
+            "relative_to_inventory": 4.3868881000217786e-08
+          },
+          "electron_ir": {
+            "delta": -599919718.1819583,
+            "integrated_rhs": 6480701259.569404,
+            "integrated_abs_rhs": 1107037972210071.1,
+            "relative_to_delta_rhs": 1.0925701855638101,
+            "relative_to_gross": 6.396005516970421e-06,
+            "inventory": 430117568319061.9,
+            "relative_to_inventory": 1.6462059444405086e-05
+          },
+          "electron_bulk": {
+            "delta": -660052036.0,
+            "integrated_rhs": -418619533.323125,
+            "integrated_abs_rhs": 848091613779675.4,
+            "relative_to_delta_rhs": 0.36577798341474244,
+            "relative_to_gross": 2.846773847944173e-07,
+            "inventory": 1373442685509719.5,
+            "relative_to_inventory": 1.7578636897197734e-07
+          },
+          "electron_energy_ir": {
+            "delta": -4.9139688009263207e-11,
+            "integrated_rhs": -4.847747925318427e-09,
+            "integrated_abs_rhs": 0.0008509964710902109,
+            "relative_to_delta_rhs": 0.9898633986819693,
+            "relative_to_gross": 5.638810970815978e-06,
+            "inventory": 9.425791866513039e-06,
+            "relative_to_inventory": 0.0005090933796615172
+          },
+          "electron_energy_bulk": {
+            "delta": -3.8102052055122296e-10,
+            "integrated_rhs": -2.716789356000532e-09,
+            "integrated_abs_rhs": 0.0014440427783929785,
+            "relative_to_delta_rhs": 0.8597533814280931,
+            "relative_to_gross": 1.6175205266762934e-06,
+            "inventory": 0.0001595177580380557,
+            "relative_to_inventory": 1.4642688464139969e-05
+          },
+          "metal_ir": {
+            "delta": -1379090054.8559582,
+            "integrated_rhs": 6275456351.751174,
+            "integrated_abs_rhs": 728395070908168.4,
+            "relative_to_delta_rhs": 1.2197593254666046,
+            "relative_to_gross": 1.0508783917309306e-05,
+            "inventory": 274876944389319.5,
+            "relative_to_inventory": 2.7847175119080498e-05
+          },
+          "metal_bulk": {
+            "delta": -2870681907.68,
+            "integrated_rhs": -3489997645.5390625,
+            "integrated_abs_rhs": 53265754173754.61,
+            "relative_to_delta_rhs": 0.17745448586496212,
+            "relative_to_gross": 1.1626902640650403e-05,
+            "inventory": 807557836212306.9,
+            "relative_to_inventory": 7.66899545875058e-07
+          }
+        },
+        "max_total_electron_energy_rhs_identity_residual_W_m3": 0.0,
+        "dense_state_source": "stored_dense_output",
+        "gas_ledger": {
+          "initial_gas_internal_energy_density_ir_J_m3": 2.0782476186261567,
+          "final_gas_internal_energy_density_ir_J_m3": 2.0782458559573596,
+          "initial_gas_internal_energy_density_bulk_J_m3": 2.870213279714173,
+          "final_gas_internal_energy_density_bulk_J_m3": 2.869928213511556,
+          "delta_gas_internal_energy_ir_J": -7.475742769011684e-10,
+          "delta_gas_internal_energy_bulk_J": -2.8506620261703474e-06,
+          "delta_gas_internal_energy_total_J": -2.8514096004472487e-06,
+          "component_integral_ir_J": -1.9602597214417696e-09,
+          "component_integral_bulk_J": -2.846650503862283e-06,
+          "component_integral_total_J": -2.8486107635837246e-06,
+          "absolute_component_integral_total_J": 0.0005517832153042538,
+          "gas_internal_energy_inventory_J": 0.029583548785915362,
+          "gas_rhs_integral_total_J": -2.848610763583726e-06,
+          "delta_minus_components_relative": 0.0009815625447445544,
+          "delta_minus_gas_rhs_relative": 0.0009815625447441088,
+          "delta_minus_components_relative_to_gross": 9.460788101448372e-08,
+          "delta_minus_gas_rhs_relative_to_gross": 9.460788101444077e-08,
+          "delta_minus_components_relative_to_inventory": 9.460788101448372e-08,
+          "delta_minus_gas_rhs_relative_to_inventory": 9.460788101444077e-08,
+          "components": {
+            "gas_elastic_heating_ir_W_m3": {
+              "integral_W_s_m3": 0.01467656118534398,
+              "J": 6.224549747122161e-06
+            },
+            "gas_wind_heating_ir_W_m3": {
+              "integral_W_s_m3": 0.1852680131078772,
+              "J": 7.857494337924733e-05
+            },
+            "gas_flow_refill_ir_W_m3": {
+              "integral_W_s_m3": 0.09400131272738368,
+              "J": 3.986736674737433e-05
+            },
+            "gas_flow_exchange_ir_W_m3": {
+              "integral_W_s_m3": 0.0007504617566011802,
+              "J": 3.182820879009095e-07
+            },
+            "gas_rarefaction_ir_W_m3": {
+              "integral_W_s_m3": -0.27771015031632573,
+              "J": -0.00011778104040140849
+            },
+            "gas_conversion_ir_W_m3": {
+              "integral_W_s_m3": -0.016990820461331692,
+              "J": -7.20606181995769e-06
+            },
+            "gas_wall_loss_ir_W_m3": {
+              "integral_W_s_m3": 0.0,
+              "J": 0.0
+            },
+            "gas_elastic_heating_bulk_W_m3": {
+              "integral_W_s_m3": 0.002268410753854834,
+              "J": 2.268410753854834e-05
+            },
+            "gas_flow_refill_bulk_W_m3": {
+              "integral_W_s_m3": -0.015201052872465173,
+              "J": -0.00015201052872465174
+            },
+            "gas_flow_exchange_bulk_W_m3": {
+              "integral_W_s_m3": -3.182820879009095e-05,
+              "J": -3.182820879009095e-07
+            },
+            "gas_rarefaction_bulk_W_m3": {
+              "integral_W_s_m3": 0.011778104040140848,
+              "J": 0.00011778104040140849
+            },
+            "gas_conversion_bulk_W_m3": {
+              "integral_W_s_m3": 0.0009017012368733524,
+              "J": 9.017012368733525e-06
+            },
+            "gas_wall_loss_bulk_W_m3": {
+              "integral_W_s_m3": 0.0,
+              "J": 0.0
+            }
+          }
+        },
+        "ar_star_balance": {
+          "delta_star_particles": -9.681727608926595,
+          "integrated_source_minus_loss_particles": 276180711.8328668,
+          "integrated_abs_rhs_particles": 480287463468071.06,
+          "relative_to_delta_rhs": 1.0000000350557703,
+          "relative_to_gross": 5.750321266358736e-07,
+          "relative_to_inventory": 2285.007900518963,
+          "max_source_loss_identity_residual_ir_m3_s": 0.0,
+          "max_source_loss_identity_residual_bulk_m3_s": 0.0,
+          "stepwise_ionization_events": 15602581722698.652,
+          "penning_ionization_events": 21515056501897.426,
+          "peak_ar_star_ir_m3": 2.8856957064587264e+17,
+          "peak_ar_star_bulk_m3": 1.177577139816299e+16,
+          "stepwise_extra_energy_loss_ir_J": 0.0,
+          "stepwise_extra_energy_loss_bulk_J": 0.0
+        },
+        "two_group_balance": {
+          "hot_energy_ir": {
+            "delta": -2.006693035086265e-12,
+            "integrated_rhs": -1.3757826535480076e-09,
+            "integrated_abs_rhs": 0.00011654115480598469,
+            "relative_to_delta_rhs": 0.9985414171127167,
+            "relative_to_gross": 1.1787904133951264e-05,
+            "inventory": 4.724374422238933e-07,
+            "relative_to_inventory": 0.0029078473417478916
+          },
+          "hot_energy_bulk": {
+            "delta": -1.4494962945850106e-11,
+            "integrated_rhs": -2.7131892516539525e-10,
+            "integrated_abs_rhs": 0.00013407370717782003,
+            "relative_to_delta_rhs": 0.9465759237509362,
+            "relative_to_gross": 1.915543081679119e-06,
+            "inventory": 7.986247795371898e-06,
+            "relative_to_inventory": 3.215827617675186e-05
+          },
+          "max_hot_rhs_identity_residual_ir_W_m3": 0.0,
+          "max_hot_rhs_identity_residual_bulk_W_m3": 0.0,
+          "max_hot_loss_fraction_identity_ir": 0.0,
+          "max_hot_loss_fraction_identity_bulk": 0.0,
+          "net_hot_interzone_exchange_J": 0.0,
+          "net_hot_interzone_exchange_relative": 0.0,
+          "input_hot_fraction_used": 0.5
+        },
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "conservation_audit_ok": true
+      },
+      "cu_wp2_all": {
+        "dense_points": 8302,
+        "quadrature_rule": "gauss_legendre_2_adaptive_dense_intervals",
+        "quadrature_weight_sum_s": 0.0017857142857142857,
+        "compact_integral_residuals": {
+          "argon_ir": {
+            "delta": -1657737613.2041023,
+            "integrated_rhs": -1145369397.433349,
+            "integrated_abs_rhs": 8305816651203401.0,
+            "relative_to_delta_rhs": 0.30907678735746347,
+            "relative_to_gross": 6.168787938468617e-08,
+            "inventory": 4213145503246256.5,
+            "relative_to_inventory": 1.2161180177042788e-07
+          },
+          "argon_bulk": {
+            "delta": -10534296944.64,
+            "integrated_rhs": -16097200803.84,
+            "integrated_abs_rhs": 8772619364757089.0,
+            "relative_to_delta_rhs": 0.3455820628064083,
+            "relative_to_gross": 6.341211932149111e-07,
+            "inventory": 1.2074832416152965e+18,
+            "relative_to_inventory": 4.607023656707891e-09
+          },
+          "electron_ir": {
+            "delta": 2895538626.679147,
+            "integrated_rhs": 6641133921.063865,
+            "integrated_abs_rhs": 7175140228902398.0,
+            "relative_to_delta_rhs": 0.563999361992191,
+            "relative_to_gross": 5.220239848828283e-07,
+            "inventory": 776477639230789.1,
+            "relative_to_inventory": 4.823828923258189e-06
+          },
+          "electron_bulk": {
+            "delta": 4045111064.96,
+            "integrated_rhs": 4035499295.36,
+            "integrated_abs_rhs": 2423459025397074.5,
+            "relative_to_delta_rhs": 0.002376144794455712,
+            "relative_to_gross": 3.966136625076651e-09,
+            "inventory": 4234158734771943.0,
+            "relative_to_inventory": 2.2700541481984864e-09
+          },
+          "electron_energy_ir": {
+            "delta": 9.974080216777089e-12,
+            "integrated_rhs": -2.1379694529258653e-08,
+            "integrated_abs_rhs": 0.003198459049439417,
+            "relative_to_delta_rhs": 1.0004665211751798,
+            "relative_to_gross": 6.687491782402005e-06,
+            "inventory": 1.8861514275242832e-06,
+            "relative_to_inventory": 0.011340377181460446
+          },
+          "electron_energy_bulk": {
+            "delta": 1.9182664121042414e-09,
+            "integrated_rhs": -3.305810588882796e-09,
+            "integrated_abs_rhs": 0.005384613090189163,
+            "relative_to_delta_rhs": 1.580271119753574,
+            "relative_to_gross": 9.701861421585472e-07,
+            "inventory": 0.00048261768723447535,
+            "relative_to_inventory": 1.0824462383304588e-05
+          }
+        },
+        "max_total_electron_energy_rhs_identity_residual_W_m3": 0.0,
+        "resolved_cu_metal_note": "compact dense metal residual omitted for resolved_cu because 2P is an algebraic QSS level outside the integrated state vector; full-period metal nuclei closure is reported by solver period_metrics['metal_nuclei_closure_relative']",
+        "dense_state_source": "stored_dense_output",
+        "gas_ledger": {
+          "initial_gas_internal_energy_density_ir_J_m3": 112.01413814066174,
+          "final_gas_internal_energy_density_ir_J_m3": 112.0140090393269,
+          "initial_gas_internal_energy_density_bulk_J_m3": 161.20208503740494,
+          "final_gas_internal_energy_density_bulk_J_m3": 161.20208321839468,
+          "delta_gas_internal_energy_ir_J": -4.132383970975243e-09,
+          "delta_gas_internal_energy_bulk_J": -1.8190102650805783e-08,
+          "delta_gas_internal_energy_total_J": -2.2322486621781028e-08,
+          "component_integral_ir_J": 1.847609202838916e-08,
+          "component_integral_bulk_J": -2.0815179345878497e-06,
+          "component_integral_total_J": -2.0630418425594605e-06,
+          "absolute_component_integral_total_J": 0.023166449173034252,
+          "gas_internal_energy_inventory_J": 1.6156062929995318,
+          "gas_rhs_integral_total_J": -2.0630418425590535e-06,
+          "delta_minus_components_relative": 0.9891798187698961,
+          "delta_minus_gas_rhs_relative": 0.9891798187698939,
+          "delta_minus_components_relative_to_gross": 1.2631291204919012e-06,
+          "delta_minus_gas_rhs_relative_to_gross": 1.2631291204916495e-06,
+          "delta_minus_components_relative_to_inventory": 1.2631291204919012e-06,
+          "delta_minus_gas_rhs_relative_to_inventory": 1.2631291204916495e-06,
+          "components": {
+            "gas_elastic_heating_ir_W_m3": {
+              "integral_W_s_m3": 0.9355762209163117,
+              "J": 2.9946709563114873e-05
+            },
+            "gas_wind_heating_ir_W_m3": {
+              "integral_W_s_m3": 53.16124450380275,
+              "J": 0.0017016297695231016
+            },
+            "gas_flow_refill_ir_W_m3": {
+              "integral_W_s_m3": -2.240852932358477,
+              "J": -7.172710297539331e-05
+            },
+            "gas_flow_exchange_ir_W_m3": {
+              "integral_W_s_m3": 108.74336020474945,
+              "J": 0.0034807488178561926
+            },
+            "gas_rarefaction_ir_W_m3": {
+              "integral_W_s_m3": -178.2527629929133,
+              "J": -0.005705664170198083
+            },
+            "gas_conversion_ir_W_m3": {
+              "integral_W_s_m3": 17.65401221422256,
+              "J": 0.0005650844523230957
+            },
+            "gas_wall_loss_ir_W_m3": {
+              "integral_W_s_m3": 0.0,
+              "J": 0.0
+            },
+            "gas_elastic_heating_bulk_W_m3": {
+              "integral_W_s_m3": 0.009803428255070266,
+              "J": 9.803428255070266e-05
+            },
+            "gas_flow_refill_bulk_W_m3": {
+              "integral_W_s_m3": -0.23261160164087386,
+              "J": -0.0023261160164087386
+            },
+            "gas_flow_exchange_bulk_W_m3": {
+              "integral_W_s_m3": -0.3480748817856192,
+              "J": -0.0034807488178561917
+            },
+            "gas_rarefaction_bulk_W_m3": {
+              "integral_W_s_m3": 0.5705664170198081,
+              "J": 0.005705664170198081
+            },
+            "gas_conversion_bulk_W_m3": {
+              "integral_W_s_m3": 0.00010848635815587093,
+              "J": 1.0848635815587094e-06
+            },
+            "gas_wall_loss_bulk_W_m3": {
+              "integral_W_s_m3": 0.0,
+              "J": 0.0
+            }
+          }
+        },
+        "ar_star_balance": {
+          "delta_star_particles": 17.146310763135553,
+          "integrated_source_minus_loss_particles": 42061535.614518076,
+          "integrated_abs_rhs_particles": 1524353100307761.2,
+          "relative_to_delta_rhs": 0.9999995923517648,
+          "relative_to_gross": 2.7593028452341686e-08,
+          "relative_to_inventory": 196.38727413595612,
+          "max_source_loss_identity_residual_ir_m3_s": 0.0,
+          "max_source_loss_identity_residual_bulk_m3_s": 0.0,
+          "stepwise_ionization_events": 32310514984074.508,
+          "penning_ionization_events": 35805236669354.41,
+          "peak_ar_star_ir_m3": 1.2705310323985897e+18,
+          "peak_ar_star_bulk_m3": 7.215074335238966e+16,
+          "stepwise_extra_energy_loss_ir_J": 0.0,
+          "stepwise_extra_energy_loss_bulk_J": 0.0
+        },
+        "two_group_balance": {
+          "hot_energy_ir": {
+            "delta": 1.0484511815869908e-13,
+            "integrated_rhs": -6.992703859685796e-09,
+            "integrated_abs_rhs": 0.000642095773300152,
+            "relative_to_delta_rhs": 1.000014993501836,
+            "relative_to_gross": 1.0890600741480228e-05,
+            "inventory": 9.432842710615392e-08,
+            "relative_to_inventory": 0.07413256978126533
+          },
+          "hot_energy_bulk": {
+            "delta": 9.567897617853565e-11,
+            "integrated_rhs": -2.8779762536838837e-09,
+            "integrated_abs_rhs": 0.0005523125909991103,
+            "relative_to_delta_rhs": 1.0332452278075832,
+            "relative_to_gross": 5.384007676673099e-06,
+            "inventory": 2.4131099458309986e-05,
+            "relative_to_inventory": 0.00012322916471335446
+          },
+          "max_hot_rhs_identity_residual_ir_W_m3": 0.0,
+          "max_hot_rhs_identity_residual_bulk_W_m3": 0.0,
+          "max_hot_loss_fraction_identity_ir": 0.0,
+          "max_hot_loss_fraction_identity_bulk": 0.0,
+          "net_hot_interzone_exchange_J": -1.3552527156068805e-20,
+          "net_hot_interzone_exchange_relative": -2.1906452875966054e-16,
+          "input_hot_fraction_used": 0.5
+        },
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "conservation_audit_ok": true
+      },
+      "cu_wp2_gas": {
+        "dense_points": 5390,
+        "quadrature_rule": "gauss_legendre_2_adaptive_dense_intervals",
+        "quadrature_weight_sum_s": 0.0017857142857142857,
+        "compact_integral_residuals": {
+          "argon_ir": {
+            "delta": 6771786762.575885,
+            "integrated_rhs": 9946850421.048353,
+            "integrated_abs_rhs": 8022904609425253.0,
+            "relative_to_delta_rhs": 0.31920291590529726,
+            "relative_to_gross": 3.957498952115703e-07,
+            "inventory": 4015993996487360.5,
+            "relative_to_inventory": 7.906046824894603e-07
+          },
+          "argon_bulk": {
+            "delta": -3362823864.32,
+            "integrated_rhs": -7457596225.28,
+            "integrated_abs_rhs": 8020917600122053.0,
+            "relative_to_delta_rhs": 0.5490740229511767,
+            "relative_to_gross": 5.105117101436985e-07,
+            "inventory": 1.2074147833052777e+18,
+            "relative_to_inventory": 3.3913551644204893e-09
+          },
+          "electron_ir": {
+            "delta": 394669797.779499,
+            "integrated_rhs": 8898306469.446177,
+            "integrated_abs_rhs": 4166001745146340.5,
+            "relative_to_delta_rhs": 0.9556466391515438,
+            "relative_to_gross": 2.041198538040451e-06,
+            "inventory": 447291813070924.25,
+            "relative_to_inventory": 1.9011384566339715e-05
+          },
+          "electron_bulk": {
+            "delta": 4768447058.56,
+            "integrated_rhs": 5015603157.6,
+            "integrated_abs_rhs": 2189595195225664.8,
+            "relative_to_delta_rhs": 0.0492774430659434,
+            "relative_to_gross": 1.1287753077779634e-07,
+            "inventory": 2883182013665783.0,
+            "relative_to_inventory": 8.57233771119974e-08
+          },
+          "electron_energy_ir": {
+            "delta": 2.744793298090883e-12,
+            "integrated_rhs": -2.662511636267838e-08,
+            "integrated_abs_rhs": 0.0018956291131410395,
+            "relative_to_delta_rhs": 1.000103090377548,
+            "relative_to_gross": 1.4046978373240089e-05,
+            "inventory": 1.4169146457598807e-06,
+            "relative_to_inventory": 0.018792847710100525
+          },
+          "electron_energy_bulk": {
+            "delta": -6.628572212646899e-10,
+            "integrated_rhs": -2.629080919275273e-08,
+            "integrated_abs_rhs": 0.0046134443802325325,
+            "relative_to_delta_rhs": 0.974787492602266,
+            "relative_to_gross": 5.555058186308146e-06,
+            "inventory": 0.00033564922493449246,
+            "relative_to_inventory": 7.635337747760258e-05
+          }
+        },
+        "max_total_electron_energy_rhs_identity_residual_W_m3": 0.0,
+        "resolved_cu_metal_note": "compact dense metal residual omitted for resolved_cu because 2P is an algebraic QSS level outside the integrated state vector; full-period metal nuclei closure is reported by solver period_metrics['metal_nuclei_closure_relative']",
+        "dense_state_source": "stored_dense_output",
+        "gas_ledger": {
+          "initial_gas_internal_energy_density_ir_J_m3": 56.05360484395506,
+          "final_gas_internal_energy_density_ir_J_m3": 56.053597658457115,
+          "initial_gas_internal_energy_density_bulk_J_m3": 102.58665822451611,
+          "final_gas_internal_energy_density_bulk_J_m3": 102.5866566324988,
+          "delta_gas_internal_energy_ir_J": -2.2999945395957668e-10,
+          "delta_gas_internal_energy_bulk_J": -1.5920173126460214e-08,
+          "delta_gas_internal_energy_total_J": -1.6150172580419792e-08,
+          "component_integral_ir_J": -6.52427041025195e-08,
+          "component_integral_bulk_J": -1.2477098327014039e-06,
+          "component_integral_total_J": -1.3129525368039234e-06,
+          "absolute_component_integral_total_J": 0.014068987512208005,
+          "gas_internal_energy_inventory_J": 1.0276607931140345,
+          "gas_rhs_integral_total_J": -1.3129525368042721e-06,
+          "delta_minus_components_relative": 0.9876993477466187,
+          "delta_minus_gas_rhs_relative": 0.987699347746622,
+          "delta_minus_components_relative_to_gross": 1.2618972845056313e-06,
+          "delta_minus_gas_rhs_relative_to_gross": 1.2618972845059707e-06,
+          "delta_minus_components_relative_to_inventory": 1.2618972845056313e-06,
+          "delta_minus_gas_rhs_relative_to_inventory": 1.2618972845059707e-06,
+          "components": {
+            "gas_elastic_heating_ir_W_m3": {
+              "integral_W_s_m3": 1.3083288626223917,
+              "J": 4.1878089231062116e-05
+            },
+            "gas_wind_heating_ir_W_m3": {
+              "integral_W_s_m3": 53.58181523382678,
+              "J": 0.001715091750729124
+            },
+            "gas_flow_refill_ir_W_m3": {
+              "integral_W_s_m3": 0.17808049607143284,
+              "J": 5.700150105871122e-06
+            },
+            "gas_flow_exchange_ir_W_m3": {
+              "integral_W_s_m3": 53.01188965024603,
+              "J": 0.0016968490939123812
+            },
+            "gas_rarefaction_ir_W_m3": {
+              "integral_W_s_m3": -108.91987592013318,
+              "J": -0.003486398881147396
+            },
+            "gas_conversion_ir_W_m3": {
+              "integral_W_s_m3": 0.8377234059358325,
+              "J": 2.6814554464855114e-05
+            },
+            "gas_wall_loss_ir_W_m3": {
+              "integral_W_s_m3": 0.0,
+              "J": 0.0
+            },
+            "gas_elastic_heating_bulk_W_m3": {
+              "integral_W_s_m3": 0.006110476024491088,
+              "J": 6.110476024491088e-05
+            },
+            "gas_flow_refill_bulk_W_m3": {
+              "integral_W_s_m3": -0.18499527757560286,
+              "J": -0.0018499527757560286
+            },
+            "gas_flow_exchange_bulk_W_m3": {
+              "integral_W_s_m3": -0.16968490939123815,
+              "J": -0.0016968490939123816
+            },
+            "gas_rarefaction_bulk_W_m3": {
+              "integral_W_s_m3": 0.34863988811473956,
+              "J": 0.003486398881147396
+            },
+            "gas_conversion_bulk_W_m3": {
+              "integral_W_s_m3": -0.0001949481556598083,
+              "J": -1.949481556598083e-06
+            },
+            "gas_wall_loss_bulk_W_m3": {
+              "integral_W_s_m3": 0.0,
+              "J": 0.0
+            }
+          }
+        },
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "conservation_audit_ok": true
+      },
+      "cu_wp2_two_group": {
+        "skipped": true,
+        "skip_reason": "Cu Case I two_group did not converge under the strict final-resolved gate; no strict periodic artifact exists and its failure diagnosis is retained in WP2.",
+        "load_error": "missing periodic solution artifact for wp2_two_group_periodic under data_local/phase16c/wp2_states",
+        "strict_ok": null,
+        "conservation_audit_ok": null
+      },
+      "cu_wp2_base": {
+        "dense_points": 5492,
+        "quadrature_rule": "gauss_legendre_2_adaptive_dense_intervals",
+        "quadrature_weight_sum_s": 0.0017857142857142859,
+        "compact_integral_residuals": {
+          "argon_ir": {
+            "delta": 5871334711.931263,
+            "integrated_rhs": 8177028337.345975,
+            "integrated_abs_rhs": 6375059561722492.0,
+            "relative_to_delta_rhs": 0.28197207228501214,
+            "relative_to_gross": 3.616740523114001e-07,
+            "inventory": 3190090609552782.5,
+            "relative_to_inventory": 7.227674406834313e-07
+          },
+          "argon_bulk": {
+            "delta": 6340386324.4800005,
+            "integrated_rhs": 4035920142.7200003,
+            "integrated_abs_rhs": 6283774576450538.0,
+            "relative_to_delta_rhs": 0.3634583231722869,
+            "relative_to_gross": 3.6673278993749396e-07,
+            "inventory": 1.2068038377546624e+18,
+            "relative_to_inventory": 1.9095615291111524e-09
+          },
+          "electron_ir": {
+            "delta": -484285759.6296508,
+            "integrated_rhs": 2046679176.5962598,
+            "integrated_abs_rhs": 4173170319173548.5,
+            "relative_to_delta_rhs": 1.2366202603551402,
+            "relative_to_gross": 6.064849365475074e-07,
+            "inventory": 448059314350037.75,
+            "relative_to_inventory": 5.648727423281826e-06
+          },
+          "electron_bulk": {
+            "delta": 2168610781.44,
+            "integrated_rhs": 2852619476.0,
+            "integrated_abs_rhs": 2189507556343919.8,
+            "relative_to_delta_rhs": 0.23978266302771326,
+            "relative_to_gross": 3.124029842135692e-07,
+            "inventory": 2886492479623581.5,
+            "relative_to_inventory": 2.3696881228292665e-07
+          },
+          "electron_energy_ir": {
+            "delta": -8.754245190612037e-13,
+            "integrated_rhs": -1.654163933980996e-08,
+            "integrated_abs_rhs": 0.0018989884826907239,
+            "relative_to_delta_rhs": 0.9999470775235104,
+            "relative_to_gross": 8.710302387855391e-06,
+            "inventory": 1.418619321578274e-06,
+            "relative_to_inventory": 0.011659762181223218
+          },
+          "electron_energy_bulk": {
+            "delta": -7.173528662751672e-10,
+            "integrated_rhs": -1.074260496926327e-08,
+            "integrated_abs_rhs": 0.004617502734636802,
+            "relative_to_delta_rhs": 0.9332235646449203,
+            "relative_to_gross": 2.1711415626864068e-06,
+            "inventory": 0.00033600102643693467,
+            "relative_to_inventory": 2.9836968682206632e-05
+          }
+        },
+        "max_total_electron_energy_rhs_identity_residual_W_m3": 0.0,
+        "resolved_cu_metal_note": "compact dense metal residual omitted for resolved_cu because 2P is an algebraic QSS level outside the integrated state vector; full-period metal nuclei closure is reported by solver period_metrics['metal_nuclei_closure_relative']",
+        "dense_state_source": "stored_dense_output",
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "conservation_audit_ok": true
+      }
+    },
+    "rate_validity_by_case": {
+      "al_wp1_all": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.09118582941433616,
+            "max_eV": 2.330340954513563
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.48327687553579973,
+            "max_eV": 2.0889637400068106
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.09118582941433616,
+            "max_eV": 2.330340954513563
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.48327687553579973,
+            "max_eV": 2.0889637400068106
+          }
+        },
+        "min_Te_ir_eV": 0.09118582941433616,
+        "max_Te_ir_eV": 2.330340954513563,
+        "min_Te_bulk_eV": 0.48327687553579973,
+        "max_Te_bulk_eV": 2.0889637400068106,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "published_only",
+        "electron_groups": {
+          "hot_temperature_ir_eV_range": [
+            0.09140800525141286,
+            5.747320925109769
+          ],
+          "cold_temperature_ir_eV_range": [
+            0.09117413594922688,
+            2.1504999034295524
+          ],
+          "hot_temperature_bulk_eV_range": [
+            0.4839048821994269,
+            3.64842544073588
+          ],
+          "cold_temperature_bulk_eV_range": [
+            0.4832438225535035,
+            2.0068868083894915
+          ],
+          "model_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.09117413594922688,
+              "max_eV": 2.1504999034295524
+            },
+            "hot_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 0.9354838709677419,
+              "min_eV": 0.09140800525141286,
+              "max_eV": 5.747320925109769
+            },
+            "cold_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.4832438225535035,
+              "max_eV": 2.0068868083894915
+            },
+            "hot_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.4839048821994269,
+              "max_eV": 3.64842544073588
+            }
+          },
+          "published_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.09117413594922688,
+              "max_eV": 2.1504999034295524
+            },
+            "hot_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 0.9354838709677419,
+              "min_eV": 0.09140800525141286,
+              "max_eV": 5.747320925109769
+            },
+            "cold_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.4832438225535035,
+              "max_eV": 2.0068868083894915
+            },
+            "hot_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.4839048821994269,
+              "max_eV": 3.64842544073588
+            }
+          }
+        }
+      },
+      "cu_wp2_all": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 0.8709677419354839,
+            "min_eV": 0.009928298508240112,
+            "max_eV": 0.586548116657453
+          },
+          "bulk": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.4742796012238605,
+            "max_eV": 1.6217075513812624
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.009928298508240112,
+            "max_eV": 0.586548116657453
+          },
+          "bulk": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.16129032258064516,
+            "min_eV": 0.4742796012238605,
+            "max_eV": 1.6217075513812624
+          }
+        },
+        "min_Te_ir_eV": 0.009928298508240112,
+        "max_Te_ir_eV": 0.586548116657453,
+        "min_Te_bulk_eV": 0.4742796012238605,
+        "max_Te_bulk_eV": 1.6217075513812624,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "cross_section_extension",
+        "electron_groups": {
+          "hot_temperature_ir_eV_range": [
+            0.009928535659573334,
+            0.5866050869103037
+          ],
+          "cold_temperature_ir_eV_range": [
+            0.009928286026590996,
+            0.5865451182230925
+          ],
+          "hot_temperature_bulk_eV_range": [
+            0.4742838288319998,
+            1.6670648436631679
+          ],
+          "cold_temperature_bulk_eV_range": [
+            0.47427937871816894,
+            1.6193203254716886
+          ],
+          "model_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 0.8709677419354839,
+              "min_eV": 0.009928286026590996,
+              "max_eV": 0.5865451182230925
+            },
+            "hot_ir": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 0.8709677419354839,
+              "min_eV": 0.009928535659573334,
+              "max_eV": 0.5866050869103037
+            },
+            "cold_bulk": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.47427937871816894,
+              "max_eV": 1.6193203254716886
+            },
+            "hot_bulk": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.4742838288319998,
+              "max_eV": 1.6670648436631679
+            }
+          },
+          "published_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.0,
+              "min_eV": 0.009928286026590996,
+              "max_eV": 0.5865451182230925
+            },
+            "hot_ir": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.0,
+              "min_eV": 0.009928535659573334,
+              "max_eV": 0.5866050869103037
+            },
+            "cold_bulk": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.16129032258064516,
+              "min_eV": 0.47427937871816894,
+              "max_eV": 1.6193203254716886
+            },
+            "hot_bulk": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.16129032258064516,
+              "min_eV": 0.4742838288319998,
+              "max_eV": 1.6670648436631679
+            }
+          }
+        }
+      },
+      "cu_wp2_gas": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.012547266549477559,
+            "max_eV": 0.5411793374530502
+          },
+          "bulk": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.48440694374063,
+            "max_eV": 1.53643677176001
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.012547266549477559,
+            "max_eV": 0.5411793374530502
+          },
+          "bulk": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.06451612903225806,
+            "min_eV": 0.48440694374063,
+            "max_eV": 1.53643677176001
+          }
+        },
+        "min_Te_ir_eV": 0.012547266549477559,
+        "max_Te_ir_eV": 0.5411793374530502,
+        "min_Te_bulk_eV": 0.48440694374063,
+        "max_Te_bulk_eV": 1.53643677176001,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "cross_section_extension"
+      },
+      "cu_wp2_base": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.01254390240078752,
+            "max_eV": 0.5411579470383701
+          },
+          "bulk": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.4843588813286356,
+            "max_eV": 1.5369842037526016
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.01254390240078752,
+            "max_eV": 0.5411579470383701
+          },
+          "bulk": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.06451612903225806,
+            "min_eV": 0.4843588813286356,
+            "max_eV": 1.5369842037526016
+          }
+        },
+        "min_Te_ir_eV": 0.01254390240078752,
+        "max_Te_ir_eV": 0.5411579470383701,
+        "min_Te_bulk_eV": 0.4843588813286356,
+        "max_Te_bulk_eV": 1.5369842037526016,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "cross_section_extension"
+      },
+      "al_wp1_base": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10130937929956159,
+            "max_eV": 3.0659123869538787
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.5385038879160933,
+            "max_eV": 2.4377323781642226
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10130937929956159,
+            "max_eV": 3.0659123869538787
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.5385038879160933,
+            "max_eV": 2.4377323781642226
+          }
+        },
+        "min_Te_ir_eV": 0.10130937929956159,
+        "max_Te_ir_eV": 3.0659123869538787,
+        "min_Te_bulk_eV": 0.5385038879160933,
+        "max_Te_bulk_eV": 2.4377323781642226,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "published_only"
+      },
+      "al_wp1_gas": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10126895433750675,
+            "max_eV": 3.065669809838922
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.5382461772609136,
+            "max_eV": 2.4358585230391823
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10126895433750675,
+            "max_eV": 3.065669809838922
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.5382461772609136,
+            "max_eV": 2.4358585230391823
+          }
+        },
+        "min_Te_ir_eV": 0.10126895433750675,
+        "max_Te_ir_eV": 3.065669809838922,
+        "min_Te_bulk_eV": 0.5382461772609136,
+        "max_Te_bulk_eV": 2.4358585230391823,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "published_only"
+      },
+      "al_wp1_ar_star": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10099428979018063,
+            "max_eV": 3.048051295205013
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.547708359829183,
+            "max_eV": 2.4338897445246492
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10099428979018063,
+            "max_eV": 3.048051295205013
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.547708359829183,
+            "max_eV": 2.4338897445246492
+          }
+        },
+        "min_Te_ir_eV": 0.10099428979018063,
+        "max_Te_ir_eV": 3.048051295205013,
+        "min_Te_bulk_eV": 0.547708359829183,
+        "max_Te_bulk_eV": 2.4338897445246492,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "published_only"
+      },
+      "al_wp1_two_group": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.09151557175000903,
+            "max_eV": 2.3336915678320445
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.4761871631191264,
+            "max_eV": 2.0882797540520106
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.09151557175000903,
+            "max_eV": 2.3336915678320445
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.4761871631191264,
+            "max_eV": 2.0882797540520106
+          }
+        },
+        "min_Te_ir_eV": 0.09151557175000903,
+        "max_Te_ir_eV": 2.3336915678320445,
+        "min_Te_bulk_eV": 0.4761871631191264,
+        "max_Te_bulk_eV": 2.0882797540520106,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "published_only",
+        "electron_groups": {
+          "hot_temperature_ir_eV_range": [
+            0.09172885718893112,
+            5.804071527228406
+          ],
+          "cold_temperature_ir_eV_range": [
+            0.09150434620059208,
+            2.1510399910217095
+          ],
+          "hot_temperature_bulk_eV_range": [
+            0.47677944810585143,
+            3.6637327471104717
+          ],
+          "cold_temperature_bulk_eV_range": [
+            0.47615599022508825,
+            2.0053611754699863
+          ],
+          "model_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.09150434620059208,
+              "max_eV": 2.1510399910217095
+            },
+            "hot_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 0.9354838709677419,
+              "min_eV": 0.09172885718893112,
+              "max_eV": 5.804071527228406
+            },
+            "cold_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.47615599022508825,
+              "max_eV": 2.0053611754699863
+            },
+            "hot_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.47677944810585143,
+              "max_eV": 3.6637327471104717
+            }
+          },
+          "published_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.09150434620059208,
+              "max_eV": 2.1510399910217095
+            },
+            "hot_ir": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 0.9354838709677419,
+              "min_eV": 0.09172885718893112,
+              "max_eV": 5.804071527228406
+            },
+            "cold_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.47615599022508825,
+              "max_eV": 2.0053611754699863
+            },
+            "hot_bulk": {
+              "window_eV": [
+                0.05,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.47677944810585143,
+              "max_eV": 3.6637327471104717
+            }
+          }
+        }
+      },
+      "al_wp1_gas_ar_star": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10095490509098692,
+            "max_eV": 3.0478093314144514
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.547463448417312,
+            "max_eV": 2.4320391008038547
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.10095490509098692,
+            "max_eV": 3.0478093314144514
+          },
+          "bulk": {
+            "window_eV": [
+              0.05,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.547463448417312,
+            "max_eV": 2.4320391008038547
+          }
+        },
+        "min_Te_ir_eV": 0.10095490509098692,
+        "max_Te_ir_eV": 3.0478093314144514,
+        "min_Te_bulk_eV": 0.547463448417312,
+        "max_Te_bulk_eV": 2.4320391008038547,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "published_only"
+      },
+      "cu_wp2_ar_star_pool": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.01254634086960491,
+            "max_eV": 0.541127802064647
+          },
+          "bulk": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.4843296584785491,
+            "max_eV": 1.5368092035820637
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.01254634086960491,
+            "max_eV": 0.541127802064647
+          },
+          "bulk": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.06451612903225806,
+            "min_eV": 0.4843296584785491,
+            "max_eV": 1.5368092035820637
+          }
+        },
+        "min_Te_ir_eV": 0.01254634086960491,
+        "max_Te_ir_eV": 0.541127802064647,
+        "min_Te_bulk_eV": 0.4843296584785491,
+        "max_Te_bulk_eV": 1.5368092035820637,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "cross_section_extension"
+      },
+      "cu_wp2_ar_star_penning": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.012558593552209724,
+            "max_eV": 0.5410960361054035
+          },
+          "bulk": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.4841860103652411,
+            "max_eV": 1.5377007019359175
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.012558593552209724,
+            "max_eV": 0.5410960361054035
+          },
+          "bulk": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.06451612903225806,
+            "min_eV": 0.4841860103652411,
+            "max_eV": 1.5377007019359175
+          }
+        },
+        "min_Te_ir_eV": 0.012558593552209724,
+        "max_Te_ir_eV": 0.5410960361054035,
+        "min_Te_bulk_eV": 0.4841860103652411,
+        "max_Te_bulk_eV": 1.5377007019359175,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "cross_section_extension"
+      },
+      "cu_wp2_two_group": {
+        "model_rates_validity": {
+          "IR": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.01317433099564231,
+            "max_eV": 0.01317433099564231
+          },
+          "bulk": {
+            "window_eV": [
+              0.01,
+              5.0
+            ],
+            "fraction_within": 1.0,
+            "min_eV": 0.48435853303354254,
+            "max_eV": 0.48435853303354254
+          }
+        },
+        "published_rates_validity": {
+          "IR": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.01317433099564231,
+            "max_eV": 0.01317433099564231
+          },
+          "bulk": {
+            "window_eV": [
+              1.0,
+              5.0
+            ],
+            "fraction_within": 0.0,
+            "min_eV": 0.48435853303354254,
+            "max_eV": 0.48435853303354254
+          }
+        },
+        "min_Te_ir_eV": 0.01317433099564231,
+        "max_Te_ir_eV": 0.01317433099564231,
+        "min_Te_bulk_eV": 0.48435853303354254,
+        "max_Te_bulk_eV": 0.48435853303354254,
+        "published_fit_scope_claimed": false,
+        "low_te_collision_model": "cross_section_extension",
+        "electron_groups": {
+          "hot_temperature_ir_eV_range": [
+            0.01317433099564231,
+            0.01317433099564231
+          ],
+          "cold_temperature_ir_eV_range": [
+            0.013174330995642313,
+            0.013174330995642313
+          ],
+          "hot_temperature_bulk_eV_range": [
+            0.48435853303354254,
+            0.48435853303354254
+          ],
+          "cold_temperature_bulk_eV_range": [
+            0.48435853303354265,
+            0.48435853303354265
+          ],
+          "model_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.013174330995642313,
+              "max_eV": 0.013174330995642313
+            },
+            "hot_ir": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.01317433099564231,
+              "max_eV": 0.01317433099564231
+            },
+            "cold_bulk": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.48435853303354265,
+              "max_eV": 0.48435853303354265
+            },
+            "hot_bulk": {
+              "window_eV": [
+                0.01,
+                5.0
+              ],
+              "fraction_within": 1.0,
+              "min_eV": 0.48435853303354254,
+              "max_eV": 0.48435853303354254
+            }
+          },
+          "published_window_checks": {
+            "cold_ir": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.0,
+              "min_eV": 0.013174330995642313,
+              "max_eV": 0.013174330995642313
+            },
+            "hot_ir": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.0,
+              "min_eV": 0.01317433099564231,
+              "max_eV": 0.01317433099564231
+            },
+            "cold_bulk": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.0,
+              "min_eV": 0.48435853303354265,
+              "max_eV": 0.48435853303354265
+            },
+            "hot_bulk": {
+              "window_eV": [
+                1.0,
+                5.0
+              ],
+              "fraction_within": 0.0,
+              "min_eV": 0.48435853303354254,
+              "max_eV": 0.48435853303354254
+            }
+          }
+        }
+      }
+    },
+    "energy_exchange_and_gaps": {
+      "hot_cold_exchange": "q_hc transfers energy between hot and cold groups in each zone with zero electron particle creation",
+      "interzone_hot_exchange": "volume-weighted p_ex_hot_ir + p_ex_hot_b cancels to roundoff",
+      "ar_star_annihilation_energy_limitation": "Ar* quenching, wall loss and Penning collisions remove Ar* without returning its stored excitation energy to the electron gas; stepwise ionization extra energy is governed by ar_star_stepwise_extra_energy_eV (default 0.0); recorded explicitly as model limitation.",
+      "penning_particle_energy_limitation": "Penning ionization adds an electron/ion pair but injects no electron kinetic energy in the current model."
+    },
+    "device_validation_eligible": false,
+    "published_fit_scope_claimed": false
+  },
+  "sensitivity": {
+    "model": "Al anchor all-extension converged final period",
+    "reference": {
+      "label": "BDF_rtol_1e-8_reference",
+      "method": "BDF",
+      "rtol": 1e-08,
+      "elapsed_s": 9.254875899998297,
+      "nfev": 8560,
+      "single_period_state_drift": 0.0001662786870797873,
+      "runtime_warning_count": 1,
+      "runtime_warnings": [
+        "invalid value encountered in scalar subtract"
+      ]
+    },
+    "sensitivity_exploration_note": "sensitivity exploration only; production strict gates remain periodic_tolerance=1e-4, closure_tolerance=1e-5, final_resolved <= tolerance",
+    "rows": [
+      {
+        "setting": "BDF_rtol_1e-04",
+        "method": "BDF",
+        "rtol": 0.0001,
+        "status": "completed",
+        "elapsed_s": 2.1358827000003657,
+        "nfev": 1286,
+        "end_state_max_log_change_vs_reference": 0.0034071526440315183,
+        "single_period_state_drift": 0.003240874058427716,
+        "message": "The solver successfully reached the end of the integration interval.",
+        "runtime_warning_count": 16,
+        "runtime_warnings": [
+          "invalid value encountered in scalar subtract",
+          "overflow encountered in dot"
+        ],
+        "sensitivity_exploration_only": true
+      },
+      {
+        "setting": "BDF_rtol_1e-05",
+        "method": "BDF",
+        "rtol": 1e-05,
+        "status": "completed",
+        "elapsed_s": 2.1943883999992977,
+        "nfev": 1562,
+        "end_state_max_log_change_vs_reference": 0.00028060631522673055,
+        "single_period_state_drift": 0.0001143276365174693,
+        "message": "The solver successfully reached the end of the integration interval.",
+        "runtime_warning_count": 5,
+        "runtime_warnings": [
+          "invalid value encountered in scalar subtract"
+        ],
+        "sensitivity_exploration_only": true
+      },
+      {
+        "setting": "BDF_rtol_1e-06",
+        "method": "BDF",
+        "rtol": 1e-06,
+        "status": "completed",
+        "elapsed_s": 3.3762822000026063,
+        "nfev": 2847,
+        "end_state_max_log_change_vs_reference": 8.707284333370399e-05,
+        "single_period_state_drift": 9.932375471502923e-05,
+        "message": "The solver successfully reached the end of the integration interval.",
+        "runtime_warning_count": 2,
+        "runtime_warnings": [
+          "invalid value encountered in scalar subtract"
+        ],
+        "sensitivity_exploration_only": true
+      },
+      {
+        "setting": "BDF_rtol_1e-07",
+        "method": "BDF",
+        "rtol": 1e-07,
+        "status": "completed",
+        "elapsed_s": 5.538328599999659,
+        "nfev": 4866,
+        "end_state_max_log_change_vs_reference": 4.248745242035044e-06,
+        "single_period_state_drift": 0.00016415387680412548,
+        "message": "The solver successfully reached the end of the integration interval.",
+        "runtime_warning_count": 2,
+        "runtime_warnings": [
+          "invalid value encountered in scalar subtract"
+        ],
+        "sensitivity_exploration_only": true
+      },
+      {
+        "setting": "Radau_rtol_1e-05",
+        "method": "Radau",
+        "rtol": 1e-05,
+        "status": "completed",
+        "elapsed_s": 3.891619999998511,
+        "nfev": 3086,
+        "end_state_max_log_change_vs_reference": 9.480089694555698e-06,
+        "single_period_state_drift": 0.00016887843770721888,
+        "message": "The solver successfully reached the end of the integration interval.",
+        "runtime_warning_count": 42,
+        "runtime_warnings": [
+          "invalid value encountered in scalar subtract"
+        ],
+        "sensitivity_exploration_only": true
+      },
+      {
+        "setting": "Radau_rtol_1e-06",
+        "method": "Radau",
+        "rtol": 1e-06,
+        "status": "completed",
+        "elapsed_s": 5.592438499999844,
+        "nfev": 4865,
+        "end_state_max_log_change_vs_reference": 1.4596421156044925e-05,
+        "single_period_state_drift": 0.0001516822654882524,
+        "message": "The solver successfully reached the end of the integration interval.",
+        "runtime_warning_count": 39,
+        "runtime_warnings": [
+          "invalid value encountered in scalar subtract",
+          "overflow encountered in dot"
+        ],
+        "sensitivity_exploration_only": true
+      }
+    ],
+    "periodic_output_grid_rows": [
+      {
+        "outputs_per_period": 31,
+        "converged": true,
+        "elapsed_s": 7.713860699997895,
+        "n_periods": 1,
+        "final_resolved_max_log_state_change": 9.88226584659602e-05,
+        "attempts": [
+          {
+            "budget_periods": 20,
+            "converged": true,
+            "elapsed_s": 7.713858800001617,
+            "error": null
+          }
+        ],
+        "sensitivity_exploration_only": true
+      },
+      {
+        "outputs_per_period": 61,
+        "converged": true,
+        "elapsed_s": 5.5149169000033,
+        "n_periods": 1,
+        "final_resolved_max_log_state_change": 9.88226584659602e-05,
+        "attempts": [
+          {
+            "budget_periods": 20,
+            "converged": true,
+            "elapsed_s": 5.514915299998393,
+            "error": null
+          }
+        ],
+        "sensitivity_exploration_only": true
+      }
+    ],
+    "periodic_output_grid_comparison": {
+      "both_converged": true,
+      "final_state_max_log_change_31_vs_61": 0.0,
+      "n_periods_31": 1,
+      "n_periods_61": 1
+    },
+    "all_settings_completed": true,
+    "all_finite": true
+  },
+  "group_rate_identity_ok": true,
+  "dense_audits_ok": true,
+  "skipped_dense_audit_cases": {
+    "cu_wp2_two_group": "Cu Case I two_group did not converge under the strict final-resolved gate; no strict periodic artifact exists and its failure diagnosis is retained in WP2."
+  },
+  "rate_validity_present": true,
+  "device_validation_eligible": false
+}

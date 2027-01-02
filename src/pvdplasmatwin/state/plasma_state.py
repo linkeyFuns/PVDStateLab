@@ -1,4 +1,4 @@
-"""Versioned PlasmaState v0.1 contract: validation and in-memory objects."""
+"""Versioned PlasmaState v0.2 contract: validation and in-memory objects."""
 
 from __future__ import annotations
 
@@ -15,8 +15,17 @@ from pvdplasmatwin.state.species import (
     get_species_spec,
 )
 
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.2.0"
+# Additive optional v0.2 fields (gas density/internal energy, electron groups,
+# species totals, level populations) may be absent from v0.2 payloads and are
+# migrated as absent when loading legacy v0.1 manifests.
+SUPPORTED_LOAD_SCHEMA_VERSIONS = ("0.1.0", "0.2.0")
 VALID_MODES = ("A", "B", "C", "unspecified")
+_KB_J_PER_K = 1.380649e-23
+_ELEMENTARY_CHARGE_C = 1.602176634e-19
+_ELECTRON_GROUP_DENSITY_KEYS = ("hot_density_m3", "cold_density_m3")
+_ELECTRON_GROUP_TEMPERATURE_KEYS = ("hot_temperature_eV", "cold_temperature_eV")
+_ELECTRON_GROUP_ENERGY_KEYS = ("hot_energy_density_J_m3", "cold_energy_density_J_m3")
 
 
 @dataclass(frozen=True)
@@ -94,6 +103,155 @@ def _as_2d(
     return arr.copy()
 
 
+def _normalize_electron_groups(
+    raw: Mapping[str, Any] | None,
+    electron_density: np.ndarray,
+    electron_temperature: np.ndarray,
+    n_times: int,
+    n_zones: int,
+    *,
+    rel_tol: float = 1.0e-6,
+) -> dict[str, Any] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise ValueError("electron_groups must be a mapping or None")
+    allowed_keys = {
+        "model",
+        *_ELECTRON_GROUP_DENSITY_KEYS,
+        *_ELECTRON_GROUP_TEMPERATURE_KEYS,
+        *_ELECTRON_GROUP_ENERGY_KEYS,
+    }
+    unknown_keys = sorted(str(key) for key in raw.keys() if key not in allowed_keys)
+    if unknown_keys:
+        raise ValueError(
+            f"electron_groups contains unsupported key(s) {unknown_keys}; "
+            f"expected subset of {sorted(allowed_keys)}"
+        )
+    model = str(raw.get("model", "two_group_effective")).strip()
+    if not model:
+        raise ValueError("electron_groups.model must not be empty")
+    cleaned: dict[str, Any] = {"model": model}
+    for key in _ELECTRON_GROUP_DENSITY_KEYS:
+        if key not in raw:
+            raise ValueError(f"electron_groups missing required density field {key!r}")
+        cleaned[key] = _as_2d(
+            f"electron_groups[{key!r}]", raw[key], n_times, n_zones, nonnegative=True
+        )
+    for key in _ELECTRON_GROUP_TEMPERATURE_KEYS:
+        if key not in raw:
+            raise ValueError(f"electron_groups missing required temperature field {key!r}")
+        cleaned[key] = _as_2d(
+            f"electron_groups[{key!r}]", raw[key], n_times, n_zones, nonnegative=True
+        )
+    if np.any((cleaned["hot_density_m3"] > 0.0) & (cleaned["hot_temperature_eV"] <= 0.0)):
+        raise ValueError("electron_groups.hot_temperature_eV must be > 0 where hot_density_m3 > 0")
+    if np.any((cleaned["cold_density_m3"] > 0.0) & (cleaned["cold_temperature_eV"] <= 0.0)):
+        raise ValueError("electron_groups.cold_temperature_eV must be > 0 where cold_density_m3 > 0")
+    total_density = cleaned["hot_density_m3"] + cleaned["cold_density_m3"]
+    density_scale = np.maximum(np.abs(electron_density), 1.0e-30)
+    if np.any(np.abs(total_density - electron_density) > rel_tol * density_scale):
+        raise ValueError(
+            "electron_groups hot_density_m3 + cold_density_m3 must close to electron_density_m3"
+        )
+    weighted_temperature = (
+        cleaned["hot_density_m3"] * cleaned["hot_temperature_eV"]
+        + cleaned["cold_density_m3"] * cleaned["cold_temperature_eV"]
+    ) / density_scale
+    if np.any(np.abs(weighted_temperature - electron_temperature) > rel_tol * np.maximum(electron_temperature, 1.0e-30)):
+        raise ValueError(
+            "electron_groups density-weighted temperatures must close to electron_temperature_eV"
+        )
+    has_hot_energy = "hot_energy_density_J_m3" in raw
+    has_cold_energy = "cold_energy_density_J_m3" in raw
+    if has_hot_energy != has_cold_energy:
+        raise ValueError(
+            "electron_groups must provide both hot_energy_density_J_m3 and cold_energy_density_J_m3 or neither"
+        )
+    if has_hot_energy:
+        for key in _ELECTRON_GROUP_ENERGY_KEYS:
+            cleaned[key] = _as_2d(
+                f"electron_groups[{key!r}]", raw[key], n_times, n_zones, nonnegative=True
+            )
+        expected_hot = 1.5 * _ELEMENTARY_CHARGE_C * cleaned["hot_density_m3"] * cleaned["hot_temperature_eV"]
+        expected_cold = 1.5 * _ELEMENTARY_CHARGE_C * cleaned["cold_density_m3"] * cleaned["cold_temperature_eV"]
+        if np.any(
+            np.abs(cleaned["hot_energy_density_J_m3"] - expected_hot)
+            > rel_tol * np.maximum(expected_hot, 1.0e-30)
+        ):
+            raise ValueError("electron_groups.hot_energy_density_J_m3 inconsistent with hot density/temperature")
+        if np.any(
+            np.abs(cleaned["cold_energy_density_J_m3"] - expected_cold)
+            > rel_tol * np.maximum(expected_cold, 1.0e-30)
+        ):
+            raise ValueError("electron_groups.cold_energy_density_J_m3 inconsistent with cold density/temperature")
+    return cleaned
+
+
+def _normalize_species_totals(
+    raw: Mapping[str, Any] | None, n_times: int, n_zones: int
+) -> dict[str, np.ndarray]:
+    if raw is None:
+        return {}
+    if not isinstance(raw, Mapping):
+        raise ValueError("species_totals_m3 must be a mapping")
+    cleaned: dict[str, np.ndarray] = {}
+    for raw_key, values in raw.items():
+        key = str(raw_key).strip()
+        if not key:
+            raise ValueError("species_totals_m3 keys must be non-empty")
+        if key in cleaned:
+            raise ValueError(f"duplicate species_totals_m3 key {key!r}")
+        cleaned[key] = _as_2d(
+            f"species_totals_m3[{key!r}]", values, n_times, n_zones, nonnegative=True
+        )
+    return cleaned
+
+
+def _normalize_level_populations(
+    raw: Mapping[str, Any] | None, n_times: int, n_zones: int
+) -> dict[str, dict[str, np.ndarray]] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping) or not raw:
+        raise ValueError("level_populations_m3 must be a non-empty mapping or None")
+    cleaned: dict[str, dict[str, np.ndarray]] = {}
+    for raw_species, levels in raw.items():
+        species = canonical_species_id(raw_species)
+        if species == ELECTRON_SPECIES_ID:
+            raise ValueError("level_populations_m3 must not contain electrons")
+        if get_species_spec(species).effective_lumped or species == "Ar*":
+            raise ValueError(
+                f"level_populations_m3[{raw_species!r}]: effective lumped species Ar* cannot be "
+                "mapped to real spectroscopic/level-resolved populations"
+            )
+        if species in cleaned:
+            raise ValueError(f"duplicate level_populations_m3 species {species!r}")
+        if not isinstance(levels, Mapping) or not levels:
+            raise ValueError(f"level_populations_m3[{species!r}] must be a non-empty mapping")
+        level_clean: dict[str, np.ndarray] = {}
+        for raw_level, values in levels.items():
+            level_id = str(raw_level).strip()
+            if not level_id:
+                raise ValueError(f"level_populations_m3[{species!r}] level id must not be empty")
+            if level_id == "Ar*" or level_id.startswith("Ar*"):
+                raise ValueError(
+                    f"level_populations_m3[{species!r}] level {level_id!r}: effective Ar* pool "
+                    "must never be treated as a real spectroscopic level"
+                )
+            if level_id in level_clean:
+                raise ValueError(f"duplicate level id {level_id!r} for species {species!r}")
+            level_clean[level_id] = _as_2d(
+                f"level_populations_m3[{species!r}][{level_id!r}]",
+                values,
+                n_times,
+                n_zones,
+                nonnegative=True,
+            )
+        cleaned[species] = level_clean
+    return cleaned
+
+
 def _normalize_mode(mode: str) -> str:
     text = str(mode).strip()
     if text.upper() in {"A", "B", "C"}:
@@ -128,6 +286,11 @@ class PlasmaState:
     voltage_V: np.ndarray | None = None
     current_A: np.ndarray | None = None
     absorbed_power_W: np.ndarray | None = None
+    gas_density_m3: np.ndarray | None = None
+    gas_internal_energy_density_J_m3: np.ndarray | None = None
+    electron_groups: Mapping[str, Any] | None = None
+    species_totals_m3: Mapping[str, np.ndarray] = field(default_factory=dict)
+    level_populations_m3: Mapping[str, Mapping[str, np.ndarray]] | None = None
     uncertainty: Mapping[str, np.ndarray] = field(default_factory=dict)
     applicability: Mapping[str, Any] = field(default_factory=dict)
     provenance: Mapping[str, Any] = field(default_factory=dict)
@@ -205,6 +368,42 @@ class PlasmaState:
         voltage = optional_2d("voltage_V", self.voltage_V)
         current = optional_2d("current_A", self.current_A)
         absorbed = optional_2d("absorbed_power_W", self.absorbed_power_W, nonnegative=True)
+        gas_density = optional_2d("gas_density_m3", self.gas_density_m3, positive=True)
+        gas_internal = optional_2d(
+            "gas_internal_energy_density_J_m3",
+            self.gas_internal_energy_density_J_m3,
+            positive=True,
+        )
+        if gas_density is not None:
+            expected_gas_pressure = gas_density * _KB_J_PER_K * gas_temperature
+            if np.any(
+                np.abs(gas_pressure - expected_gas_pressure)
+                > 1.0e-6 * np.maximum(np.abs(gas_pressure), 1.0e-30)
+            ):
+                raise ValueError(
+                    "gas_pressure_Pa must satisfy ideal-gas closure P = gas_density_m3 * k_B * gas_temperature_K"
+                )
+        if gas_internal is not None:
+            if gas_density is None:
+                raise ValueError(
+                    "gas_internal_energy_density_J_m3 requires gas_density_m3 for closure validation"
+                )
+            expected_internal = 1.5 * gas_density * _KB_J_PER_K * gas_temperature
+            if np.any(
+                np.abs(gas_internal - expected_internal)
+                > 1.0e-6 * np.maximum(np.abs(expected_internal), 1.0e-30)
+            ):
+                raise ValueError(
+                    "gas_internal_energy_density_J_m3 must satisfy monatomic ideal-gas relation "
+                    "u = 1.5 * gas_density_m3 * k_B * gas_temperature_K"
+                )
+        electron_groups_clean = _normalize_electron_groups(
+            self.electron_groups, electron_density, electron_temperature, n_t, n_z
+        )
+        species_totals_clean = _normalize_species_totals(self.species_totals_m3, n_t, n_z)
+        level_populations_clean = _normalize_level_populations(
+            self.level_populations_m3, n_t, n_z
+        )
 
         uncertainty_clean: dict[str, np.ndarray] = {}
         for name, values in dict(self.uncertainty).items():
@@ -226,6 +425,17 @@ class PlasmaState:
         object.__setattr__(self, "voltage_V", voltage)
         object.__setattr__(self, "current_A", current)
         object.__setattr__(self, "absorbed_power_W", absorbed)
+        object.__setattr__(self, "gas_density_m3", gas_density)
+        object.__setattr__(self, "gas_internal_energy_density_J_m3", gas_internal)
+        object.__setattr__(self, "electron_groups", electron_groups_clean)
+        object.__setattr__(self, "species_totals_m3", species_totals_clean)
+        object.__setattr__(
+            self,
+            "level_populations_m3",
+            None
+            if level_populations_clean is None
+            else {sid: dict(levels) for sid, levels in level_populations_clean.items()},
+        )
         object.__setattr__(self, "uncertainty", uncertainty_clean)
         object.__setattr__(self, "applicability", dict(self.applicability))
         object.__setattr__(self, "provenance", dict(self.provenance))
@@ -277,6 +487,47 @@ class PlasmaState:
             _validate_array("current_A", self.current_A, n_t, n_z)
         if self.absorbed_power_W is not None:
             _validate_array("absorbed_power_W", self.absorbed_power_W, n_t, n_z, nonnegative=True)
+        if self.gas_density_m3 is not None:
+            _validate_array("gas_density_m3", self.gas_density_m3, n_t, n_z, positive=True)
+        if self.gas_internal_energy_density_J_m3 is not None:
+            if self.gas_density_m3 is None:
+                raise ValueError(
+                    "gas_internal_energy_density_J_m3 requires gas_density_m3 for closure validation"
+                )
+            _validate_array(
+                "gas_internal_energy_density_J_m3",
+                self.gas_internal_energy_density_J_m3,
+                n_t,
+                n_z,
+                positive=True,
+            )
+            expected_internal = 1.5 * self.gas_density_m3 * _KB_J_PER_K * self.gas_temperature_K
+            if np.any(
+                np.abs(self.gas_internal_energy_density_J_m3 - expected_internal)
+                > 1.0e-6 * np.maximum(np.abs(expected_internal), 1.0e-30)
+            ):
+                raise ValueError("gas_internal_energy_density_J_m3 closure violated")
+        if self.gas_density_m3 is not None:
+            expected_pressure = self.gas_density_m3 * _KB_J_PER_K * self.gas_temperature_K
+            if np.any(
+                np.abs(self.gas_pressure_Pa - expected_pressure)
+                > 1.0e-6 * np.maximum(np.abs(self.gas_pressure_Pa), 1.0e-30)
+            ):
+                raise ValueError("gas_pressure_Pa ideal-gas closure violated")
+        if self.electron_groups is not None:
+            _normalize_electron_groups(
+                self.electron_groups,
+                self.electron_density_m3,
+                self.electron_temperature_eV,
+                n_t,
+                n_z,
+            )
+        for label, arr in self.species_totals_m3.items():
+            if not str(label).strip():
+                raise ValueError("species_totals_m3 labels must be non-empty")
+            _validate_array(f"species_totals_m3[{label!r}]", arr, n_t, n_z, nonnegative=True)
+        if self.level_populations_m3 is not None:
+            _normalize_level_populations(self.level_populations_m3, n_t, n_z)
         if self.eedf is not None:
             self.eedf.validate()
 
@@ -308,6 +559,16 @@ class PlasmaState:
         argon_range = None
         if any(get_species_spec(sid).symbol == "Ar" for sid in self.species_ids):
             argon_range = rng(self.total_argon_density_m3())
+        electron_groups_summary = None
+        if self.electron_groups is not None:
+            electron_groups_summary = {
+                "model": self.electron_groups["model"],
+                "hot_density_m3_range": rng(self.electron_groups["hot_density_m3"]),
+                "cold_density_m3_range": rng(self.electron_groups["cold_density_m3"]),
+                "hot_temperature_eV_range": rng(self.electron_groups["hot_temperature_eV"]),
+                "cold_temperature_eV_range": rng(self.electron_groups["cold_temperature_eV"]),
+                "has_energy_density": "hot_energy_density_J_m3" in self.electron_groups,
+            }
         return {
             "state_id": self.state_id,
             "schema_version": self.schema_version,
@@ -321,6 +582,15 @@ class PlasmaState:
             "electron_temperature_eV_range": rng(self.electron_temperature_eV),
             "gas_pressure_Pa_range": rng(self.gas_pressure_Pa),
             "gas_temperature_K_range": rng(self.gas_temperature_K),
+            "gas_density_m3_range": rng(self.gas_density_m3),
+            "gas_internal_energy_density_J_m3_range": rng(self.gas_internal_energy_density_J_m3),
+            "electron_groups": electron_groups_summary,
+            "species_totals_keys": sorted(self.species_totals_m3.keys()),
+            "level_resolved_species": (
+                sorted(self.level_populations_m3.keys())
+                if self.level_populations_m3 is not None
+                else []
+            ),
             "total_argon_density_m3_range": argon_range,
             "has_eedf": self.eedf is not None,
             "eedf_source": self.eedf.source if self.eedf is not None else None,

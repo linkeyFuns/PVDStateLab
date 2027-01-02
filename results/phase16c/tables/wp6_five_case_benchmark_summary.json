@@ -1,0 +1,412 @@
+{
+  "cases_order": [
+    "pure_ar_steady",
+    "ar_al_dcms_steady",
+    "ar_cu_dcms_steady",
+    "ar_al_hipims",
+    "ar_cu_hipims"
+  ],
+  "rows": [
+    {
+      "benchmark_case": "pure_ar_steady",
+      "model": "ar_global_0d",
+      "source_layer": "evaluated_local",
+      "dataset_source_class": "evaluated",
+      "dataset_origin": "external",
+      "parameters": {
+        "volume_m3": 0.01,
+        "effective_wall_loss_area_m2": 0.05,
+        "absorbed_power_W": 200.0,
+        "gas_pressure_Pa": 0.5,
+        "gas_temperature_K": 300.0,
+        "gas_exchange_frequency_per_s": 10.0,
+        "edge_to_center_ratio": 1.0
+      },
+      "Te_eV": 2.760750201109656,
+      "ne_m3": 1.9855950855592982e+17,
+      "ng_m3": 1.2071617526733334e+20,
+      "relative_residual": 5.521744464685888e-15,
+      "stable": true,
+      "plasma_state_schema_version": "0.2.0",
+      "plasma_state_scope": "base steady Ar/Ar+ state; no dynamic extensions claimed",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "ok": true,
+      "status": "PASS"
+    },
+    {
+      "benchmark_case": "ar_al_dcms_steady",
+      "model": "ar_metal_dcms_mode_b",
+      "target": "Al",
+      "source_layer": "evaluated_local+mixed",
+      "dataset_source_classes": [
+        "evaluated",
+        "experimental"
+      ],
+      "metal_dataset_id": "ar_metal_al_real_20261231",
+      "parameters": {
+        "voltage_V": -350.0,
+        "current_A": 2.0,
+        "target_area_m2": 0.005,
+        "volume_m3": 0.01,
+        "effective_wall_loss_area_m2": 0.05,
+        "gas_pressure_Pa": 0.5,
+        "gas_temperature_K": 300.0,
+        "gas_exchange_frequency_per_s": 50.0,
+        "metal_loss_frequency_per_s": 200.0,
+        "power_coupling_efficiency": 0.7,
+        "edge_to_center_ratio": 0.5,
+        "target_edge_to_center_ratio": 0.92
+      },
+      "Te_eV": 2.5181058336568563,
+      "ne_m3": 7.642475248168326e+17,
+      "metal_ion_fraction": 0.10071958825420477,
+      "sputter_yield": 0.5940931566394476,
+      "secondary_electron_yield": 0.053,
+      "bohm_to_input_current_ratio": 0.7473110329754317,
+      "relative_residual": 1.1517115353128647e-14,
+      "stable": true,
+      "operating_point_consistency_passed": true,
+      "solution_consistency_passed": true,
+      "plasma_state_schema_version": "0.2.0",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "ok": true,
+      "status": "PASS"
+    },
+    {
+      "benchmark_case": "ar_cu_dcms_steady",
+      "model": "ar_metal_dcms_mode_b",
+      "target": "Cu",
+      "source_layer": "evaluated_local+mixed",
+      "dataset_source_classes": [
+        "evaluated",
+        "experimental"
+      ],
+      "metal_dataset_id": "ar_metal_cu_real_20261231",
+      "parameters": {
+        "voltage_V": -400.0,
+        "current_A": 3.0,
+        "target_area_m2": 0.005,
+        "volume_m3": 0.01,
+        "effective_wall_loss_area_m2": 0.05,
+        "gas_pressure_Pa": 0.5,
+        "gas_temperature_K": 300.0,
+        "gas_exchange_frequency_per_s": 50.0,
+        "metal_loss_frequency_per_s": 200.0,
+        "power_coupling_efficiency": 0.7,
+        "edge_to_center_ratio": 0.5,
+        "target_edge_to_center_ratio": 0.92
+      },
+      "Te_eV": 2.3891239339638406,
+      "ne_m3": 6.4328907718864504e+16,
+      "metal_ion_fraction": 0.8595733590204232,
+      "sputter_yield": 2.346162850746245,
+      "secondary_electron_yield": 0.046,
+      "bohm_to_input_current_ratio": 0.03263903822504901,
+      "relative_residual": 3.4952119015579746e-14,
+      "stable": true,
+      "operating_point_consistency_passed": true,
+      "solution_consistency_passed": true,
+      "plasma_state_schema_version": "0.2.0",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "ok": true,
+      "status": "PASS"
+    },
+    {
+      "benchmark_case": "ar_al_hipims",
+      "model": "ar_metal_hipims_irm_0d_two_zone",
+      "target": "Al",
+      "source_layer": "evaluated_local+mixed",
+      "config": "all",
+      "source_summary": "results/phase16c/tables/wp1_strict_six_config_summary.json",
+      "n_periods": 6,
+      "final_resolved_max_log_state_change": 9.932375471502923e-05,
+      "last_iteration_max_log_state_change": 9.980719236618811e-05,
+      "max_closure_relative": 5.316314821574344e-07,
+      "pulse_energy_imbalance_relative": 4.196342628675053e-07,
+      "peak_Te_ir_eV": 2.6739384476012344,
+      "peak_ne_ir_m3": 2.2963226183800602e+18,
+      "max_ir_argon_depletion_fraction": 0.19217328106985987,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "peak_gas_temperature_ir_K": 983.3800560391132,
+      "peak_ar_star_density_ir_m3": 2.885681375471707e+17,
+      "peak_penning_source_ir_m3_s": 6.920872336218436e+20,
+      "max_hot_electron_temperature_ir_eV": 6.664187512466544,
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "ok": true,
+      "status": "PASS"
+    },
+    {
+      "benchmark_case": "ar_cu_hipims",
+      "model": "ar_metal_hipims_irm_0d_two_zone",
+      "target": "Cu",
+      "source_layer": "evaluated_local+mixed",
+      "config": "all",
+      "source_summary": "results/phase16c/tables/wp2_cu_case1_extended_ablation_summary.json",
+      "n_periods": 38,
+      "final_resolved_max_log_state_change": 8.061206653573708e-05,
+      "last_iteration_max_log_state_change": 7.4828437221728e-05,
+      "max_closure_relative": 1.1851391701929316e-07,
+      "pulse_energy_imbalance_relative": 3.9554024891284125e-08,
+      "peak_Te_ir_eV": 2.1208589158227045,
+      "peak_ne_ir_m3": 1.3574695529226958e+20,
+      "max_ir_argon_depletion_fraction": 0.9976150287169034,
+      "absorbed_heating_energy_per_pulse_J": 0.0249021485414747,
+      "peak_gas_temperature_ir_K": 774654.797025946,
+      "peak_ar_star_density_ir_m3": 1.2701922561358228e+18,
+      "peak_penning_source_ir_m3_s": 5.590101986261746e+22,
+      "max_hot_electron_temperature_ir_eV": 10.784033558129783,
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "ok": true,
+      "status": "PASS"
+    }
+  ],
+  "all_cases_pass": true,
+  "data_checks_ok": true,
+  "data_layers": {
+    "theoretical_layer": {
+      "status": "AVAILABLE_THEORETICAL_LAYER",
+      "dataset_id": "ar_star_stepwise_beb_v0.1",
+      "manifest_path": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json",
+      "source_class": "theoretical",
+      "redistributable": true,
+      "validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "process_id": "ar_star_stepwise_ionization",
+      "threshold_eV": 4.2113,
+      "rate_at_1eV_m3_s": 1.364420323292406e-15,
+      "rate_at_2eV_m3_s": 1.605377691942267e-14,
+      "note": "Ali & Stone (2008) BEB theoretical Ar(3P2) stepwise ionization cross section; not evaluated/experimental; no Ar* quenching.",
+      "rows": [
+        {
+          "electron_temperature_eV": 0.1,
+          "rate_m3_s": 0.0,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 0.2,
+          "rate_m3_s": 2.5648945723229658e-23,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 0.5,
+          "rate_m3_s": 1.3553553256205873e-17,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 1.0,
+          "rate_m3_s": 1.364420323292406e-15,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 1.5,
+          "rate_m3_s": 6.904226418892119e-15,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 2.0,
+          "rate_m3_s": 1.605377691942267e-14,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 3.0,
+          "rate_m3_s": 3.8708225688714796e-14,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 5.0,
+          "rate_m3_s": 8.158906710944847e-14,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        }
+      ]
+    },
+    "evaluated_available_layer": {
+      "ar_star_stepwise_theoretical": "available via public BEB dataset",
+      "cu_low_levels_evaluated": "OPEN-ADAS Cu I ADF04 7 low levels ingested locally as lumped Maxwellian excitation",
+      "al_ground_term_evaluated": "OPEN-ADAS Al I ADF04 14 bound/24 ground-term transitions ingested locally as lumped Maxwellian excitation",
+      "cu_high_lying_level_scheme": "Bogaerts 1998 levels 6-8 local scheme only"
+    },
+    "blocked_or_model_gap_layer": {
+      "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+      "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+      "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+      "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+      "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+    },
+    "local_source_availability": {
+      "checked": true,
+      "cu_high_levels_source_present": true,
+      "cu_high_levels_6_8_count": 3,
+      "cu_high_level_energies_eV": [
+        5.2,
+        5.35,
+        6.17
+      ],
+      "al_resolved_adf04_hash_ok": true,
+      "al_resolved_inventory": {
+        "hash_ok": true,
+        "n_levels_total": 294,
+        "n_bound_levels": 14,
+        "n_ground_term_transitions_used": 24,
+        "n_transition_rows_in_file": 40418,
+        "threshold_eV": 3.4308971078510653,
+        "reference_energy_loss_eV": 4.095090415058056,
+        "status": "EVALUATED_RESOLVED_SOURCE_AVAILABLE_LOCALLY_LUMPED_IN_PRODUCTION",
+        "note": "Ground-term ADF04 excitation is ingested as a Maxwellian lumped table; full level-resolved Al network integration remains a model gap."
+      },
+      "local_inventory_file": "data_local/phase16c/data_supplement/cu_high_levels_and_al_resolved_inventory.json"
+    },
+    "all_layers_separated": true
+  },
+  "theoretical_layer": {
+    "status": "AVAILABLE_THEORETICAL_LAYER",
+    "dataset_id": "ar_star_stepwise_beb_v0.1",
+    "manifest_path": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json",
+    "source_class": "theoretical",
+    "redistributable": true,
+    "validity_electron_temperature_eV": [
+      0.05,
+      5.0
+    ],
+    "process_id": "ar_star_stepwise_ionization",
+    "threshold_eV": 4.2113,
+    "rate_at_1eV_m3_s": 1.364420323292406e-15,
+    "rate_at_2eV_m3_s": 1.605377691942267e-14,
+    "note": "Ali & Stone (2008) BEB theoretical Ar(3P2) stepwise ionization cross section; not evaluated/experimental; no Ar* quenching.",
+    "rows": [
+      {
+        "electron_temperature_eV": 0.1,
+        "rate_m3_s": 0.0,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 0.2,
+        "rate_m3_s": 2.5648945723229658e-23,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 0.5,
+        "rate_m3_s": 1.3553553256205873e-17,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 1.0,
+        "rate_m3_s": 1.364420323292406e-15,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 1.5,
+        "rate_m3_s": 6.904226418892119e-15,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 2.0,
+        "rate_m3_s": 1.605377691942267e-14,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 3.0,
+        "rate_m3_s": 3.8708225688714796e-14,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 5.0,
+        "rate_m3_s": 8.158906710944847e-14,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      }
+    ]
+  },
+  "evaluated_blocked_gap": {
+    "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+    "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+    "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+    "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+    "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+  },
+  "local_data_scan": {
+    "source_manifest": "src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json",
+    "available_source_ids": [
+      "bogaerts1998_cu_cr",
+      "bogaerts1998_levels.json",
+      "gudmundsson2022_case1_fig2a_waveform.json",
+      "gudmundsson2022_cu_irm",
+      "lxcat_puech_ar_complete_20260911",
+      "marcak2015_al_see_pdf",
+      "nifs_aladdin_al1_ionization_20261230",
+      "nifs_aladdin_ar1_ionization_20261224",
+      "nifs_aladdin_ar2_ionization_20261224",
+      "nifs_aladdin_cu1_ionization_20261230",
+      "nifs_ieej_ar_20261224",
+      "open_adas_al1_ic_dw_20261231",
+      "open_adas_cu1_ls_copmm_20261231",
+      "raadu2011_al_irm"
+    ],
+    "missing_declared_local_sources": [],
+    "newly_ingested_verified_missing_data": [],
+    "note": "No newly available traceable evaluated Ar* quenching/Penning, Cu high-lying transition-rate, or full level-resolved Al network datasets were found in local data_local/sources; gaps remain explicit."
+  },
+  "layering_policy": {
+    "evaluated_local": "local evaluated NIFS/IEEJ, NIFS ALADDIN, OPEN-ADAS derived tables loaded only from gitignored data_local",
+    "theoretical": "public Ali & Stone BEB Ar* stepwise ionization cross section kept in separate theoretical layer",
+    "literature": "Gudmundsson 2022 / Raadu 2011 / Bogaerts 1998 digitized or schematic local sources used per benchmark",
+    "synthetic": "bundled synthetic assets retained for regression only, never mixed into these five real-data benchmarks",
+    "all_layers_separated": true
+  },
+  "device_validation_eligible": false,
+  "published_fit_scope_claimed": false,
+  "ok": true
+}

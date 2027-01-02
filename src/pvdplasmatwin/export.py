@@ -31,6 +31,7 @@ import numpy as np
 
 from pvdplasmatwin import __version__
 from pvdplasmatwin.capabilities import capability_reference
+from pvdplasmatwin.constants import KB_J_PER_K
 from pvdplasmatwin.data.credibility import (
     assemble_model_credibility,
     portable_manifest_path,
@@ -45,7 +46,13 @@ from pvdplasmatwin.discharge.metal_solver import (
 )
 from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
 from pvdplasmatwin.discharge.solver import SteadySolution, TransientSolution
-from pvdplasmatwin.state import PlasmaState, Zone, maxwellian_eedf
+from pvdplasmatwin.state import (
+    SCHEMA_VERSION,
+    PlasmaState,
+    Zone,
+    get_species_spec,
+    maxwellian_eedf,
+)
 
 EXPORT_MODES = ("A", "B", "C")
 
@@ -522,6 +529,8 @@ def _build_metal_state(
     )
     within = _metal_within_validity(model, te_arr[:, 0])
     chemistry = f"Ar/Ar+/{target.element}/{target.ion_species_id}/e"
+    if "Ar*" in species:
+        chemistry = f"Ar/Ar+/Ar*/{target.element}/{target.ion_species_id}/e"
     closure_parameters = {
         "power_coupling_efficiency_or_assumed_eta": eta,
         "gas_exchange_frequency_per_s": float(params.gas_exchange_frequency_per_s),
@@ -838,6 +847,7 @@ def hipims_periodic_to_plasma_state(
     current_2d = np.column_stack([current_out, current_out])
 
     resolved_time_series: dict[str, Any] | None = None
+    level_populations: dict[str, dict[str, np.ndarray]] | None = None
     species: dict[str, np.ndarray] = {
         "Ar": np.column_stack([states[:, 0], states[:, 5]]),
         "Ar+": np.column_stack([states[:, 1], states[:, 6]]),
@@ -859,6 +869,14 @@ def hipims_periodic_to_plasma_state(
         # Keep the ground-state density in the canonical species field and
         # retain total neutral + level decomposition time series in provenance.
         species[target.neutral_species_id] = ground_cu
+        level_populations = {
+            "Cu": {
+                "2S1_2_ground": ground_cu,
+                "2D5_2": cu_2d5,
+                "2D3_2": cu_2d3,
+                "2P": cu_2p,
+            }
+        }
         resolved_time_series = {
             "Cu_ground_2S_m3": ground_cu.tolist(),
             "Cu_2D5_2_m3": cu_2d5.tolist(),
@@ -885,6 +903,111 @@ def hipims_periodic_to_plasma_state(
 
     gas_pressure = np.full((n_times, 2), float(params.gas_pressure_Pa), dtype=float)
     gas_temp = np.full((n_times, 2), float(params.gas_temperature_K), dtype=float)
+    gas_density: np.ndarray | None = None
+    gas_internal_energy: np.ndarray | None = None
+    ar_star_density: np.ndarray | None = None
+    electron_groups: dict[str, Any] | None = None
+    extension_enabled = bool(
+        params.couple_neutral_gas_dynamic
+        or params.couple_ar_star_penning
+        or params.couple_two_group_electrons
+    )
+    if extension_enabled:
+        if params.couple_neutral_gas_dynamic:
+            gas_density = np.zeros((n_times, 2), dtype=float)
+            gas_temp = np.zeros((n_times, 2), dtype=float)
+            gas_internal_energy = np.zeros((n_times, 2), dtype=float)
+        if params.couple_ar_star_penning:
+            ar_star_density = np.zeros((n_times, 2), dtype=float)
+        if params.couple_two_group_electrons:
+            hot_density = np.zeros((n_times, 2), dtype=float)
+            cold_density = np.zeros((n_times, 2), dtype=float)
+            hot_temp = np.zeros((n_times, 2), dtype=float)
+            cold_temp = np.zeros((n_times, 2), dtype=float)
+            hot_energy = np.zeros((n_times, 2), dtype=float)
+            cold_energy = np.zeros((n_times, 2), dtype=float)
+        for t_index in range(n_times):
+            quantities = model.state_quantities(states[t_index])
+            if params.couple_neutral_gas_dynamic:
+                gas_density[t_index, :] = np.asarray(
+                    quantities["ground_ar_density_m3"], dtype=float
+                )
+                gas_temp[t_index, :] = np.asarray(quantities["gas_temperature_K"], dtype=float)
+                gas_internal_energy[t_index, :] = np.asarray(
+                    quantities["gas_internal_energy_density_J_m3"], dtype=float
+                )
+                gas_pressure[t_index, :] = (
+                    gas_density[t_index, :] * KB_J_PER_K * gas_temp[t_index, :]
+                )
+            if params.couple_ar_star_penning:
+                ar_star_density[t_index, :] = np.asarray(
+                    quantities["ar_star_density_m3"], dtype=float
+                )
+            if params.couple_two_group_electrons:
+                hot_density[t_index, :] = np.asarray(
+                    quantities["hot_electron_density_m3"], dtype=float
+                )
+                n_e_row = np.asarray(quantities["electron_density_m3"], dtype=float)
+                cold_density[t_index, :] = n_e_row - hot_density[t_index, :]
+                hot_temp[t_index, :] = np.asarray(
+                    quantities["hot_electron_temperature_eV"], dtype=float
+                )
+                cold_temp[t_index, :] = np.asarray(
+                    quantities["cold_electron_temperature_eV"], dtype=float
+                )
+                hot_energy[t_index, :] = np.asarray(
+                    quantities["hot_electron_energy_density_J_m3"], dtype=float
+                )
+                total_w = np.asarray(
+                    quantities["electron_energy_density_J_m3"], dtype=float
+                )
+                cold_energy[t_index, :] = np.maximum(
+                    total_w - hot_energy[t_index, :], 0.0
+                )
+        if ar_star_density is not None:
+            species["Ar*"] = ar_star_density
+        if params.couple_two_group_electrons:
+            electron_groups = {
+                "model": "two_group_effective",
+                "hot_density_m3": hot_density,
+                "cold_density_m3": cold_density,
+                "hot_temperature_eV": hot_temp,
+                "cold_temperature_eV": cold_temp,
+                "hot_energy_density_J_m3": hot_energy,
+                "cold_energy_density_J_m3": cold_energy,
+            }
+
+    element_symbols = sorted({get_species_spec(sid).symbol for sid in species})
+    species_totals: dict[str, np.ndarray] = {}
+    for element in element_symbols:
+        neutral_total = np.zeros((n_times, 2), dtype=float)
+        ion_total = np.zeros((n_times, 2), dtype=float)
+        for sid, arr in species.items():
+            spec = get_species_spec(sid)
+            if spec.symbol != element:
+                continue
+            if spec.charge == 0:
+                neutral_total = neutral_total + arr
+            elif spec.charge > 0:
+                ion_total = ion_total + spec.charge * arr
+        if element == "Cu" and level_populations is not None:
+            neutral_total = sum(level_populations["Cu"].values())
+        species_totals[f"{element}_total_neutral"] = neutral_total
+        species_totals[f"{element}_total_ion"] = ion_total
+    ar_total_key = "Ar_total"
+    if "Ar_total_neutral" in species_totals and "Ar_total_ion" in species_totals:
+        species_totals[ar_total_key] = (
+            species_totals["Ar_total_neutral"] + species_totals["Ar_total_ion"]
+        )
+    metal_neutral_total = np.zeros((n_times, 2), dtype=float)
+    metal_ion_total = np.zeros((n_times, 2), dtype=float)
+    for element in element_symbols:
+        if element == "Ar":
+            continue
+        metal_neutral_total = metal_neutral_total + species_totals[f"{element}_total_neutral"]
+        metal_ion_total = metal_ion_total + species_totals[f"{element}_total_ion"]
+    species_totals["metal_total_neutral"] = metal_neutral_total
+    species_totals["metal_total_ion"] = metal_ion_total
 
     zones = [
         Zone(
@@ -918,6 +1041,8 @@ def hipims_periodic_to_plasma_state(
         stamp = created.replace("-", "").replace(":", "")
         state_id = f"ar-{target.element.lower()}-hipims-irm-periodic-{stamp}"
     chemistry = f"Ar/Ar+/{target.element}/{target.ion_species_id}/e"
+    if "Ar*" in species:
+        chemistry = f"Ar/Ar+/Ar*/{target.element}/{target.ion_species_id}/e"
     validity = model.rates_validity_electron_temperature_eV
     within = solution.summary.get("within_rates_validity")
     summary = dict(solution.summary)
@@ -1059,10 +1184,23 @@ def hipims_periodic_to_plasma_state(
             "two_group_electrons": bool(params.couple_two_group_electrons),
             "state_size": int(model.state_size),
             "state_names": list(model.state_names),
-            "extension_fields_exported_in_plasma_state": False,
+            "plasma_state_schema_version": SCHEMA_VERSION,
+            "extension_fields_exported_in_plasma_state": extension_enabled,
+            "exported_extension_fields": {
+                "dynamic_neutral_gas": bool(params.couple_neutral_gas_dynamic),
+                "ar_star_effective_pool": bool(params.couple_ar_star_penning),
+                "two_group_electrons": bool(params.couple_two_group_electrons),
+                "resolved_metal_level_populations": bool(
+                    params.metal_level_model == "resolved_cu"
+                ),
+            },
             "note": (
-                "Phase 15 optional extension states are model-internal solver states; "
-                "PlasmaState v0.1 schema is unchanged and exports the base two-zone species."
+                "Phase 15 optional extension states are exported through additive PlasmaState "
+                "v0.2 fields when enabled: dynamic gas_temperature_K/gas_pressure_Pa/gas_density_m3/"
+                "gas_internal_energy_density_J_m3, Ar* as an effective lumped non-spectroscopic species, "
+                "electron_groups (hot+cold closes to electron_density_m3 without double counting), "
+                "species_totals_m3 and resolved Cu level_populations_m3. When disabled the base fields "
+                "remain backward compatible with v0.1 semantics."
             ),
         },
         "time_resolved_periodic": True,
@@ -1071,7 +1209,8 @@ def hipims_periodic_to_plasma_state(
             "validation; rate-validity windows (full period, active current, main current, afterglow), "
             "current-maintenance capability and model-scope credibility are carried explicitly in "
             "discharge_credibility/status_flags, and device_validation_eligible is false. "
-            "PlasmaState v0.1 stores no per-time/per-zone EEDF (eedf=None); metal CR/spectra are out of scope."
+            "PlasmaState v0.2 stores no per-time/per-zone EEDF (eedf=None); Ar* remains an effective "
+            "lumped non-spectroscopic pool; metal CR/spectra are out of scope."
         ),
     }
     if applicability:
@@ -1220,8 +1359,9 @@ def hipims_periodic_to_plasma_state(
             "time_s": times.tolist(),
             "time_series": resolved_time_series,
             "note": (
-                "PlasmaState v0.1 species registry keeps canonical Cu = ground-state 2S1/2 and Cu+; "
-                "total neutral Cu and full time/zone-resolved level populations are retained in this provenance time_series."
+                "PlasmaState v0.2 species registry keeps canonical Cu = ground-state 2S1/2 and Cu+; "
+                "resolved neutral Cu level populations are also exported in level_populations_m3['Cu'] "
+                "and total neutral/ion Cu in species_totals_m3, while this provenance time_series is retained."
             ),
         },
         "parameters": asdict(params),
@@ -1270,6 +1410,66 @@ def hipims_periodic_to_plasma_state(
             "summary": summary,
             "message": solution.message,
         },
+        "integrated_extension_state_export": {
+            "plasma_state_schema_version": SCHEMA_VERSION,
+            "extension_enabled": extension_enabled,
+            "dynamic_neutral_gas": (
+                {
+                    "gas_density_m3_semantics": "ground Ar density n_g per zone used by ideal-gas closure",
+                    "gas_pressure_closure": "P = gas_density_m3 * k_B * gas_temperature_K",
+                    "gas_internal_energy_closure": "u = 1.5 * gas_density_m3 * k_B * gas_temperature_K",
+                    "fixed_parameters_not_used_for_dynamic_cases": {
+                        "params_gas_pressure_Pa": float(params.gas_pressure_Pa),
+                        "params_gas_temperature_K": float(params.gas_temperature_K),
+                    },
+                    "gas_temperature_K_range": [float(np.min(gas_temp)), float(np.max(gas_temp))],
+                    "gas_pressure_Pa_range": [float(np.min(gas_pressure)), float(np.max(gas_pressure))],
+                }
+                if params.couple_neutral_gas_dynamic
+                else None
+            ),
+            "ar_star_effective_pool": (
+                {
+                    "species_id": "Ar*",
+                    "effective_lumped": True,
+                    "is_spectroscopic_level": False,
+                    "range_m3": [float(np.min(ar_star_density)), float(np.max(ar_star_density))],
+                }
+                if ar_star_density is not None
+                else None
+            ),
+            "two_group_electrons": (
+                {
+                    "model": "two_group_effective",
+                    "closure": "cold_density = electron_density - hot_density; cold_energy = total_energy - hot_energy; no extra electron population added",
+                    "hot_density_range_m3": [
+                        float(np.min(electron_groups["hot_density_m3"])),
+                        float(np.max(electron_groups["hot_density_m3"])),
+                    ],
+                    "hot_temperature_eV_range": [
+                        float(np.min(electron_groups["hot_temperature_eV"])),
+                        float(np.max(electron_groups["hot_temperature_eV"])),
+                    ],
+                    "cold_temperature_eV_range": [
+                        float(np.min(electron_groups["cold_temperature_eV"])),
+                        float(np.max(electron_groups["cold_temperature_eV"])),
+                    ],
+                }
+                if electron_groups is not None
+                else None
+            ),
+            "level_populations": (
+                {
+                    "species": "Cu",
+                    "levels": list(level_populations["Cu"].keys()),
+                    "canonical_species_Cu_semantics": "ground-state 2S1/2 only; level_populations_m3['Cu'] gives full resolved population set",
+                    "effective_Ar_star_mapped_to_levels": False,
+                }
+                if level_populations is not None
+                else None
+            ),
+            "species_totals_keys": sorted(species_totals.keys()),
+        },
         "assumptions": [
             "Reduced 0D two-zone model (IR + bulk), no spatial resolution or PIC-MCC",
             "Quasineutrality per zone: n_e,z = n_Ar+,z + n_M+,z; electron energy density evolved per zone",
@@ -1279,7 +1479,8 @@ def hipims_periodic_to_plasma_state(
             "Gas rarefaction is a reduced effective closure expelling Ar from IR to bulk proportional to sputtered metal source; not first-principles gas heating/expansion",
             "Metal ionization energy loss and Ar inelastic/elastic losses are included; metal elastic/excitation, charge exchange, self-sputter ion energy deposition and surface chemistry are omitted",
             "Bulk ground Ar exchanges with a reservoir; metal neutrals are removed in bulk with an effective loss frequency",
-            "PlasmaState v0.1 stores one EEDF per state; time/zone resolved output has eedf=None (ADR-0005)",
+            "PlasmaState v0.2 stores one EEDF per state; time/zone resolved output has eedf=None (ADR-0005)",
+            "Ar* remains an effective lumped pool and is never mapped to a spectroscopic level",
             "Metal CR and optical emission spectra are out of scope (separate task); no ArSpecTwin coupling",
         ],
         "data_sources": list(model.ar_rates.sources) + list(model.metal_rates.sources),
@@ -1302,6 +1503,11 @@ def hipims_periodic_to_plasma_state(
         voltage_V=voltage_2d,
         current_A=current_2d,
         absorbed_power_W=absorbed,
+        gas_density_m3=gas_density,
+        gas_internal_energy_density_J_m3=gas_internal_energy,
+        electron_groups=electron_groups,
+        species_totals_m3=species_totals,
+        level_populations_m3=level_populations,
         uncertainty={} if uncertainty is None else dict(uncertainty),
         applicability=base_applicability,
         provenance=provenance,

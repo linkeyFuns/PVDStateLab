@@ -1,0 +1,622 @@
+{
+  "acceleration": {
+    "mode": "anderson_gas",
+    "subspace": "dynamic neutral gas internal energies in log coordinates only; fast states from actual integration",
+    "default_solver_mode": "none"
+  },
+  "cases": {
+    "al_gas": {
+      "starting_state": "WP1 base final state mapped to gas model (identical to WP1 unaccelerated gas start)",
+      "unaccelerated_original_wp1_strict": {
+        "converged": true,
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "n_periods": 227,
+        "wall_time_s": 131.13655599999947,
+        "final_resolved_max_log_state_change": 9.942659882758923e-05,
+        "max_closure_relative": 4.278082238646789e-06,
+        "source": "local Phase16C WP1 strict artifact at periodic_tolerance=1e-4"
+      },
+      "unaccelerated": {
+        "converged": true,
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "n_periods": 1128,
+        "wall_time_s": 637.6573123999897,
+        "final_verification_n_periods": 1,
+        "final_verification_wall_time_s": 1.0064095000016096,
+        "wp1_original_n_periods": 227,
+        "wp1_original_wall_time_s": 131.13655599999947,
+        "fixed_point_refinement": {
+          "fingerprint_sha256": "aa22635b43697719f5025031614efe50459a0003f4dcc0888444c1274b179736",
+          "cached_artifact_reused": false,
+          "source_stem": "wp1_gas_periodic",
+          "source_n_periods": 227,
+          "source_wall_time_s": 131.13655599999947,
+          "source_final_resolved_max_log_state_change": 9.942659882758923e-05,
+          "refinement_periods": 900,
+          "refinement_chunk_periods": 100,
+          "refinement_iteration_tolerance": 1e-12,
+          "refinement_wall_time_s": 503.6601076999905,
+          "chunks": [
+            {
+              "periods_completed": 100,
+              "periods_in_chunk": 100,
+              "elapsed_s": 52.70390109999789,
+              "last_period_max_log_state_change": 5.9591494588616474e-05,
+              "min_period_max_log_state_change": 5.9591494588616474e-05,
+              "max_closure_relative_across_chunk": 7.769969459740519e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 200,
+              "periods_in_chunk": 100,
+              "elapsed_s": 59.956513500001165,
+              "last_period_max_log_state_change": 4.248511646056647e-05,
+              "min_period_max_log_state_change": 3.618061108335549e-05,
+              "max_closure_relative_across_chunk": 7.90025311117843e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 300,
+              "periods_in_chunk": 100,
+              "elapsed_s": 56.979436099998566,
+              "last_period_max_log_state_change": 5.68128316646895e-05,
+              "min_period_max_log_state_change": 2.1985783855034646e-05,
+              "max_closure_relative_across_chunk": 7.100577349558003e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 400,
+              "periods_in_chunk": 100,
+              "elapsed_s": 56.88890689999971,
+              "last_period_max_log_state_change": 2.8296000035245856e-05,
+              "min_period_max_log_state_change": 1.3060806235159633e-05,
+              "max_closure_relative_across_chunk": 7.19236618274671e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 500,
+              "periods_in_chunk": 100,
+              "elapsed_s": 58.61100909999732,
+              "last_period_max_log_state_change": 5.181543824054931e-05,
+              "min_period_max_log_state_change": 8.247042832609981e-06,
+              "max_closure_relative_across_chunk": 1.0052399909582888e-05,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 99
+            },
+            {
+              "periods_completed": 600,
+              "periods_in_chunk": 100,
+              "elapsed_s": 57.43630639999901,
+              "last_period_max_log_state_change": 8.545933230421951e-05,
+              "min_period_max_log_state_change": 7.4530758453647165e-06,
+              "max_closure_relative_across_chunk": 7.690445962679995e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 700,
+              "periods_in_chunk": 100,
+              "elapsed_s": 55.69146329999785,
+              "last_period_max_log_state_change": 1.2862683632921065e-05,
+              "min_period_max_log_state_change": 9.087918073350743e-06,
+              "max_closure_relative_across_chunk": 7.375872870278965e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 800,
+              "periods_in_chunk": 100,
+              "elapsed_s": 52.49595169999884,
+              "last_period_max_log_state_change": 3.995466755048727e-05,
+              "min_period_max_log_state_change": 1.5425310628916194e-05,
+              "max_closure_relative_across_chunk": 6.9448572678706206e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            },
+            {
+              "periods_completed": 900,
+              "periods_in_chunk": 100,
+              "elapsed_s": 52.89661960000012,
+              "last_period_max_log_state_change": 4.4204358253907e-05,
+              "min_period_max_log_state_change": 1.01092083610575e-05,
+              "max_closure_relative_across_chunk": 8.893399939694067e-06,
+              "all_chunk_closures_finite": true,
+              "closure_rows_within_tolerance": 100
+            }
+          ],
+          "final_verification_periods": 1,
+          "final_verification_wall_time_s": 2.8606486999997287,
+          "total_unaccelerated_periods": 1128,
+          "total_unaccelerated_wall_time_s": 637.6573123999897,
+          "final_verification_periodic_tolerance": 0.0001,
+          "final_verification_final_resolved_max_log_state_change": 6.85855368733557e-05,
+          "final_verification_max_closure_relative": 1.7176613694827576e-06,
+          "final_verification_strict_checks": {
+            "converged": true,
+            "final_resolved_within_tolerance": true,
+            "last_iteration_within_tolerance": true,
+            "max_closure_relative_within_tolerance": true,
+            "pulse_energy_imbalance_within_tolerance": true
+          },
+          "max_log_state_change_vs_source_final": 0.019266889319168232,
+          "note": "Unaccelerated baseline continued with the production periodic map at periodic_tolerance=1e-12 for 900 additional periods to pin the slow bulk-gas fixed point, then strictly re-verified with the standard periodic_tolerance=0.0001 gate. This is required because a per-period residual of 1e-4 combined with slow-gas contraction near 0.995 leaves an ~1.9% fixed-point offset."
+        },
+        "final_resolved_max_log_state_change": 6.85855368733557e-05,
+        "max_closure_relative": 1.7176613694827576e-06,
+        "source": "local Phase16C WP1 strict artifact continued with the unaccelerated production map to a pinned slow-gas fixed point and strictly re-verified at periodic_tolerance=1e-4"
+      },
+      "accelerated": {
+        "converged": true,
+        "attempts": [
+          {
+            "budget_periods": 40,
+            "converged": true,
+            "elapsed_s": 6.437725199997658,
+            "error": null
+          }
+        ],
+        "elapsed_s": 6.43773770000189,
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "n_periods": 14,
+        "wall_time_s": 5.048846499998035,
+        "final_resolved_max_log_state_change": 4.49673956311789e-05,
+        "max_closure_relative": 3.611593974051831e-06,
+        "acceleration_periods_applied": 12,
+        "acceleration_fallbacks": 0,
+        "acceleration_metrics": {
+          "acceleration_mode": "anderson_gas",
+          "acceleration_history_depth": 4,
+          "acceleration_damping": 1.0,
+          "acceleration_start_period": 2,
+          "acceleration_max_log_step": 0.5
+        },
+        "artifact": "data_local/phase16c/wp5_states/wp5_al_gas_accelerated_periodic.npz"
+      },
+      "slow_gas_mode_diagnostic": {
+        "estimated_asymptotic_contraction_ratio": 0.9948309740029843,
+        "tail_log_slope_per_period": -0.0051824316278850325,
+        "wp1_final_resolved_residual": 9.942659882758923e-05,
+        "slow_mode_fixed_point_offset_bound": 0.01923507424512697,
+        "interpretation": "At periodic_tolerance=1e-4 the unaccelerated WP1 artifact satisfies the strict per-period gate while the slow bulk-gas mode is still ~1-2% from its fixed point; the refined unaccelerated continuation pins that mode for the strict comparison."
+      },
+      "original_wp1_vs_accelerated": {
+        "final_state_max_log_change": 0.01945747477449161,
+        "period_grid_max_log_change": 0.01955677740343488,
+        "observable_comparison": {
+          "absorbed_heating_energy_per_pulse_J": {
+            "left": 0.01254796132435278,
+            "right": 0.01254796132435278,
+            "relative_difference": 0.0
+          },
+          "current_maintained_during_active_phase": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          },
+          "current_maintained_during_main_current_phase": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          },
+          "electrical_energy_per_pulse_J": {
+            "left": 0.08638688867460265,
+            "right": 0.08638688867460265,
+            "relative_difference": 0.0
+          },
+          "max_group_averaged_rate_ratio_ir": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "max_hot_electron_temperature_bulk_eV": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "max_hot_electron_temperature_ir_eV": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "max_ir_argon_depletion_fraction": {
+            "left": 0.18982965164742682,
+            "right": 0.18981480836822517,
+            "relative_difference": 7.819262729943282e-05
+          },
+          "min_Te_bulk_eV": {
+            "left": 0.5376891193794935,
+            "right": 0.5376972182841339,
+            "relative_difference": 1.5062429847419797e-05
+          },
+          "min_Te_ir_eV": {
+            "left": 0.10114666024322566,
+            "right": 0.10114782532036874,
+            "relative_difference": 1.151869117852596e-05
+          },
+          "min_cold_electron_temperature_ir_eV": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "min_group_averaged_to_hot_rate_ratio_ir": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_Te_bulk_eV": {
+            "left": 2.457206971686071,
+            "right": 2.4572051514962556,
+            "relative_difference": 7.407555962072157e-07
+          },
+          "peak_Te_ir_eV": {
+            "left": 3.4896489311518994,
+            "right": 3.4896333563481474,
+            "relative_difference": 4.463143444887015e-06
+          },
+          "peak_ar_star_density_bulk_m3": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_ar_star_density_ir_m3": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_ar_star_stepwise_source_ir_m3_s": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_bohm_supply_current_A": {
+            "left": 11.85954339402947,
+            "right": 11.85946728398015,
+            "relative_difference": 6.417620543388616e-06
+          },
+          "peak_effective_current_A": {
+            "left": 2.0,
+            "right": 2.0,
+            "relative_difference": 0.0
+          },
+          "peak_effective_sputter_yield": {
+            "left": 0.8630062661023894,
+            "right": 0.8630065648582563,
+            "relative_difference": 3.4618041452185796e-07
+          },
+          "peak_gas_temperature_bulk_K": {
+            "left": 1133.2524719471019,
+            "right": 1155.519577110796,
+            "relative_difference": 0.019648847644193407
+          },
+          "peak_gas_temperature_ir_K": {
+            "left": 1011.2631550323947,
+            "right": 1011.4273017150797,
+            "relative_difference": 0.00016231846465297967
+          },
+          "peak_metal_ion_fraction_ir": {
+            "left": 0.4807820683064379,
+            "right": 0.48078042351262174,
+            "relative_difference": 3.421079787648083e-06
+          },
+          "peak_ne_bulk_m3": {
+            "left": 1.3995025019217042e+17,
+            "right": 1.399499933754887e+17,
+            "relative_difference": 1.8350569674534797e-06
+          },
+          "peak_ne_ir_m3": {
+            "left": 1.7489796041457733e+18,
+            "right": 1.7489632638142175e+18,
+            "relative_difference": 9.342779937002668e-06
+          },
+          "peak_penning_source_bulk_m3_s": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_penning_source_ir_m3_s": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_self_sputter_fraction": {
+            "left": 0.5685588269753812,
+            "right": 0.5685597220720618,
+            "relative_difference": 1.5743255371233368e-06
+          },
+          "within_rates_validity_fraction_full_period": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          },
+          "within_rates_validity_fraction_main_current_phase": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          }
+        },
+        "max_observable_relative_difference": 0.019648847644193407,
+        "state_within_tolerance": false,
+        "observables_within_tolerance": false,
+        "interpretation": "Both solutions satisfy the production strict per-period gate, but the unaccelerated WP1 artifact stopped at a slow-gas per-period residual near 1e-4 and therefore sits on a different approximate slow-mode fixed point; this is a tolerance/contraction diagnostic, not an acceleration error."
+      },
+      "comparison": {
+        "baseline": "unaccelerated solution refined to pinned slow-gas fixed point",
+        "final_state_max_log_change": 0.00019058545532343123,
+        "period_grid_max_log_change": 0.00019152637869068715,
+        "observable_comparison": {
+          "absorbed_heating_energy_per_pulse_J": {
+            "left": 0.01254796132435278,
+            "right": 0.01254796132435278,
+            "relative_difference": 0.0
+          },
+          "current_maintained_during_active_phase": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          },
+          "current_maintained_during_main_current_phase": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          },
+          "electrical_energy_per_pulse_J": {
+            "left": 0.08638688867460265,
+            "right": 0.08638688867460265,
+            "relative_difference": 0.0
+          },
+          "max_group_averaged_rate_ratio_ir": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "max_hot_electron_temperature_bulk_eV": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "max_hot_electron_temperature_ir_eV": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "max_ir_argon_depletion_fraction": {
+            "left": 0.1898152982004342,
+            "right": 0.18981480836822517,
+            "relative_difference": 2.5805728708920637e-06
+          },
+          "min_Te_bulk_eV": {
+            "left": 0.5376708766062808,
+            "right": 0.5376972182841339,
+            "relative_difference": 4.899219764209294e-05
+          },
+          "min_Te_ir_eV": {
+            "left": 0.1011438811023107,
+            "right": 0.10114782532036874,
+            "relative_difference": 3.8996111431060936e-05
+          },
+          "min_cold_electron_temperature_ir_eV": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "min_group_averaged_to_hot_rate_ratio_ir": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_Te_bulk_eV": {
+            "left": 2.45719760083355,
+            "right": 2.4572051514962556,
+            "relative_difference": 3.0728756625779923e-06
+          },
+          "peak_Te_ir_eV": {
+            "left": 3.4896318392862877,
+            "right": 3.4896333563481474,
+            "relative_difference": 4.3473407211940923e-07
+          },
+          "peak_ar_star_density_bulk_m3": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_ar_star_density_ir_m3": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_ar_star_stepwise_source_ir_m3_s": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_bohm_supply_current_A": {
+            "left": 11.859506437006482,
+            "right": 11.85946728398015,
+            "relative_difference": 3.301404366205266e-06
+          },
+          "peak_effective_current_A": {
+            "left": 2.0,
+            "right": 2.0,
+            "relative_difference": 0.0
+          },
+          "peak_effective_sputter_yield": {
+            "left": 0.8630065319577566,
+            "right": 0.8630065648582563,
+            "relative_difference": 3.812311790314095e-08
+          },
+          "peak_gas_temperature_bulk_K": {
+            "left": 1155.299197058703,
+            "right": 1155.519577110796,
+            "relative_difference": 0.00019075582555079667
+          },
+          "peak_gas_temperature_ir_K": {
+            "left": 1011.4173614516918,
+            "right": 1011.4273017150797,
+            "relative_difference": 9.828052954922627e-06
+          },
+          "peak_metal_ion_fraction_ir": {
+            "left": 0.4807849964312992,
+            "right": 0.48078042351262174,
+            "relative_difference": 9.511358947120038e-06
+          },
+          "peak_ne_bulk_m3": {
+            "left": 1.399508885813976e+17,
+            "right": 1.399499933754887e+17,
+            "relative_difference": 6.396571811513254e-06
+          },
+          "peak_ne_ir_m3": {
+            "left": 1.7489498696479388e+18,
+            "right": 1.7489632638142175e+18,
+            "relative_difference": 7.658404915489217e-06
+          },
+          "peak_penning_source_bulk_m3_s": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_penning_source_ir_m3_s": {
+            "left": 0.0,
+            "right": 0.0,
+            "relative_difference": 0.0
+          },
+          "peak_self_sputter_fraction": {
+            "left": 0.5685603387008902,
+            "right": 0.5685597220720618,
+            "relative_difference": 1.0845442187200746e-06
+          },
+          "within_rates_validity_fraction_full_period": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          },
+          "within_rates_validity_fraction_main_current_phase": {
+            "left": 1.0,
+            "right": 1.0,
+            "relative_difference": 0.0
+          }
+        },
+        "max_observable_relative_difference": 0.00019075582555079667,
+        "period_reduction_factor": 80.57142857142857,
+        "wall_time_reduction_factor": 126.29762311059325,
+        "state_within_tolerance": true,
+        "observables_within_tolerance": true
+      },
+      "ok": true
+    },
+    "cu_gas": {
+      "starting_state": "Phase15 target state mapped to Cu gas model",
+      "accelerated": {
+        "converged": true,
+        "strict_ok": true,
+        "strict_checks": {
+          "converged": true,
+          "final_resolved_within_tolerance": true,
+          "last_iteration_within_tolerance": true,
+          "max_closure_relative_within_tolerance": true,
+          "pulse_energy_imbalance_within_tolerance": true
+        },
+        "n_periods": 48,
+        "wall_time_s": 172.7322709,
+        "final_resolved_max_log_state_change": 5.0687857448339827e-05,
+        "max_closure_relative": 5.805464144743158e-07,
+        "acceleration_periods_applied": 34,
+        "acceleration_fallbacks": 0,
+        "source": "local Phase16C WP2 gas accelerated strict artifact"
+      },
+      "unaccelerated_limited_budget": {
+        "budget_periods": 8,
+        "converged_within_budget": false,
+        "elapsed_s": 39.943728099999134,
+        "attempts": [
+          {
+            "budget_periods": 8,
+            "converged": false,
+            "elapsed_s": 39.942549899998994,
+            "error": "periodic IRM did not converge within 8 periods: last max log state change=8.582e-02 (tol 0.0001), max closure=9.315e-07 (tol 1e-05)",
+            "error_type": "HipimsPeriodicSolveError",
+            "event": null,
+            "period_index": 8,
+            "last_time_s": 0.0017857142857142857,
+            "last_state_finite": true,
+            "period_rows_reported": 8,
+            "period_closure": {
+              "electron_particle_closure_relative": 9.31525960021045e-07,
+              "argon_nuclei_closure_relative": 1.176795859372272e-08,
+              "metal_nuclei_closure_relative": 7.561965703780255e-07,
+              "electron_energy_closure_relative": 1.3935798264567465e-08,
+              "max_closure_relative": 9.31525960021045e-07,
+              "pulse_energy_input_J": 0.02491599769909884,
+              "pulse_energy_loss_J": 0.024915997476900306,
+              "pulse_energy_delta_stored_J": -1.2502578361711994e-10,
+              "pulse_energy_imbalance_relative": 8.917906341193197e-09,
+              "pulse_energy_closure_relative": 1.3935798264567465e-08
+            },
+            "last_period_row": {
+              "period_index": 8,
+              "nfev": 4939,
+              "max_log_state_change": 0.08582101188087134,
+              "electron_particle_closure_relative": 9.31525960021045e-07,
+              "argon_nuclei_closure_relative": 1.176795859372272e-08,
+              "metal_nuclei_closure_relative": 7.561965703780255e-07,
+              "electron_energy_closure_relative": 1.3935798264567465e-08,
+              "max_closure_relative": 9.31525960021045e-07,
+              "pulse_energy_input_J": 0.02491599769909884,
+              "pulse_energy_loss_J": 0.024915997476900306,
+              "pulse_energy_delta_stored_J": -1.2502578361711994e-10,
+              "pulse_energy_imbalance_relative": 8.917906341193197e-09,
+              "pulse_energy_closure_relative": 1.3935798264567465e-08,
+              "converged": false
+            },
+            "resolved_period_retries_observed": 0,
+            "acceleration_applied_observed": 0
+          }
+        ],
+        "failure_diagnostic_only": true,
+        "last_state_finite": true,
+        "note": "Unaccelerated Cu gas requires a very long slow-gas relaxation sequence; the limited budget is an explicit non-convergence diagnostic and is not used as a converged baseline."
+      },
+      "comparison_to_existing_solver": {
+        "full_unaccelerated_periodic_fixed_point_available": false,
+        "accelerated_matches_unaccelerated": null,
+        "reason": "Full unaccelerated Cu gas periodic solve exceeds practical budget; strict fixed-point agreement is established on the Al gas case where the complete unaccelerated solve exists."
+      },
+      "ok": true
+    }
+  },
+  "device_validation_eligible": false,
+  "al_gas_slow_mode_diagnostic": {
+    "estimated_asymptotic_contraction_ratio": 0.9948309740029843,
+    "tail_log_slope_per_period": -0.0051824316278850325,
+    "wp1_final_resolved_residual": 9.942659882758923e-05,
+    "slow_mode_fixed_point_offset_bound": 0.01923507424512697,
+    "interpretation": "At periodic_tolerance=1e-4 the unaccelerated WP1 artifact satisfies the strict per-period gate while the slow bulk-gas mode is still ~1-2% from its fixed point; the refined unaccelerated continuation pins that mode for the strict comparison."
+  },
+  "al_gas_full_strict_comparison_ok": true,
+  "cu_gas_acceleration_delivered": true,
+  "ok": true
+}

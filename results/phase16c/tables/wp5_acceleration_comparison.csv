@@ -1,0 +1,5 @@
+﻿case,solver,n_periods,wall_time_s,strict_ok
+al_gas,unaccelerated,1128,637.6573123999897,True
+al_gas,anderson_gas,14,5.048846499998035,True
+cu_gas,anderson_gas,48,172.7322709,True
+cu_gas,unaccelerated_limited_budget,8,39.943728099999134,False

@@ -1,0 +1,695 @@
+{
+  "phase": "16C",
+  "date": "2027-01-02",
+  "package_version": "0.2.0",
+  "physical_validation_status": "BLOCKED_DEVICE_LEVEL_VALIDATION",
+  "device_validation_eligible": false,
+  "published_fit_scope_claimed": false,
+  "gate_status": "PARTIAL_PASS_SCIENTIFIC_KERNEL_WITH_EXPLICIT_BLOCKED_DATA_AND_DEVICE_GAPS",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "P16C-WP6-EVALUATED-DATA-GAPS-01"
+  ],
+  "checks": [
+    {
+      "id": "P16C-WP1-STRICT-FINAL-RESOLVED-GATE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_periodic_strict_gate",
+      "name": "WP1: strict final resolved period state change gate rejects above-tolerance solutions and all six Al configurations pass strict re-verification",
+      "value": {
+        "strict_configs_ok": true,
+        "negative_control": true,
+        "configs": [
+          {
+            "config": "base",
+            "n_periods": 19,
+            "final_resolved_max_log_state_change": 6.008702575855458e-05,
+            "last_iteration_max_log_state_change": 8.860716941694332e-05,
+            "max_closure_relative": 3.3667870401018334e-06,
+            "strict_ok": true
+          },
+          {
+            "config": "gas",
+            "n_periods": 227,
+            "final_resolved_max_log_state_change": 9.942659882758923e-05,
+            "last_iteration_max_log_state_change": 9.989582789529036e-05,
+            "max_closure_relative": 4.278082238646789e-06,
+            "strict_ok": true
+          },
+          {
+            "config": "ar_star",
+            "n_periods": 20,
+            "final_resolved_max_log_state_change": 7.224079985582692e-05,
+            "last_iteration_max_log_state_change": 1.627538017301702e-05,
+            "max_closure_relative": 6.766035890920183e-07,
+            "strict_ok": true
+          },
+          {
+            "config": "two_group",
+            "n_periods": 22,
+            "final_resolved_max_log_state_change": 6.171145687251762e-05,
+            "last_iteration_max_log_state_change": 8.418520867782255e-05,
+            "max_closure_relative": 8.247682422071838e-06,
+            "strict_ok": true
+          },
+          {
+            "config": "gas_ar_star",
+            "n_periods": 131,
+            "final_resolved_max_log_state_change": 5.061514062114719e-05,
+            "last_iteration_max_log_state_change": 5.088974499559714e-05,
+            "max_closure_relative": 4.1480619794705755e-06,
+            "strict_ok": true
+          },
+          {
+            "config": "all",
+            "n_periods": 6,
+            "final_resolved_max_log_state_change": 9.932375471502923e-05,
+            "last_iteration_max_log_state_change": 9.980719236618811e-05,
+            "max_closure_relative": 5.316314821574344e-07,
+            "strict_ok": true
+          }
+        ]
+      },
+      "threshold": "all six configs strict_ok with final/last <=1e-4, closure/pulse <=1e-5; negative control rejects final=2e-4",
+      "evidence": "results/phase16c/tables/wp1_strict_six_config_summary.json"
+    },
+    {
+      "id": "P16C-WP1-CONSERVATION-EXTENSIONS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_conservation_and_extensions",
+      "name": "WP1: dense conservation, gas ledger, rate validity and all gas/Ar*/Penning/two-group extension activity pass on the six strict Al configurations",
+      "value": {
+        "gas_ledger_ok": true,
+        "conservation_audit_ok": true,
+        "non_coupling_metrics_finite": true,
+        "extension_activity": {
+          "gas_temperature_non_isothermal": true,
+          "ar_star_present": true,
+          "penning_active": true,
+          "two_group_hot_gt_cold": true
+        }
+      },
+      "threshold": "gas ledger <=1e-5, dense compact conservation residual <=1e-4, finite observables, all four extension activities true",
+      "evidence": "results/phase16c/tables/wp1_strict_six_config_summary.json"
+    },
+    {
+      "id": "P16C-WP2-CU-ABLATION-DIAGNOSTICS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_cu_ablation_diagnostics",
+      "name": "WP2: real Cu Case I six-config ablation executed with strict convergence, conservation data and explicit failure diagnostics where applicable",
+      "value": {
+        "configs_present": [
+          "all",
+          "ar_star_penning",
+          "ar_star_pool",
+          "base",
+          "gas",
+          "two_group"
+        ],
+        "converged": {
+          "base": true,
+          "gas": true,
+          "ar_star_pool": true,
+          "ar_star_penning": true,
+          "two_group": false,
+          "all": true
+        },
+        "strict_ok": {
+          "base": true,
+          "gas": true,
+          "ar_star_pool": true,
+          "ar_star_penning": true,
+          "two_group": false,
+          "all": true
+        },
+        "failure_diagnostics_complete": true,
+        "elapsed_s": {
+          "base": 0.0,
+          "gas": 0.0,
+          "ar_star_pool": 0.0,
+          "ar_star_penning": 0.0,
+          "two_group": 1523.4595984000007,
+          "all": 0.0
+        }
+      },
+      "threshold": "all six configs present; converged rows strict+conservation passed; failed rows have attempts/error/strict_ok=false",
+      "evidence": "results/phase16c/tables/wp2_cu_case1_extended_ablation_summary.json"
+    },
+    {
+      "id": "P16C-WP2-CU-FULL-COUPLED-CONVERGED-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_cu_full_coupled",
+      "name": "WP2: full coupled Cu Case I dynamic gas + Ar* + Penning + two-group configuration strictly converges",
+      "value": {
+        "converged": true,
+        "strict_ok": true,
+        "n_periods": 38,
+        "final_resolved_max_log_state_change": 8.061206653573708e-05,
+        "max_closure_relative": 1.1851391701929316e-07,
+        "conservation_audit_ok": true,
+        "error": null
+      },
+      "threshold": "config=all converged, strict_ok true, final resolved <=1e-4, closure <=1e-5, conservation audit ok",
+      "evidence": "results/phase16c/tables/wp2_cu_case1_extended_ablation_summary.json"
+    },
+    {
+      "id": "P16C-WP2-CU-CONSERVATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_cu_conservation",
+      "name": "WP2: conservation audits and gas energy ledgers pass for converged Cu Case I configurations",
+      "value": {
+        "converged_configs": [
+          "base",
+          "gas",
+          "ar_star_pool",
+          "ar_star_penning",
+          "all"
+        ],
+        "conservation_audit_ok": true,
+        "gas_ledger_ok": true,
+        "gas_ledger": {
+          "gas": {
+            "delta_minus_components_relative_to_gross": 1.2618972845056313e-06,
+            "delta_minus_gas_rhs_relative_to_gross": 1.2618972845059707e-06,
+            "delta_minus_components_relative_to_inventory": 1.2618972845056313e-06,
+            "delta_minus_gas_rhs_relative_to_inventory": 1.2618972845059707e-06
+          },
+          "all": {
+            "delta_minus_components_relative_to_gross": 1.2631291204919012e-06,
+            "delta_minus_gas_rhs_relative_to_gross": 1.2631291204916495e-06,
+            "delta_minus_components_relative_to_inventory": 1.2631291204919012e-06,
+            "delta_minus_gas_rhs_relative_to_inventory": 1.2631291204916495e-06
+          }
+        }
+      },
+      "threshold": "all converged rows conservation_audit_ok; gas/all gas ledger relative residuals <=1e-5",
+      "evidence": "results/phase16c/tables/wp2_cu_case1_extended_ablation_summary.json"
+    },
+    {
+      "id": "P16C-WP3-TWO-GROUP-RATES-CONSERVATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_wp3_rates_conservation",
+      "name": "WP3: two-group boundary/rate identity, dense particle/energy conservation and rate validity audits pass on real converged states",
+      "value": {
+        "two_group_ok": true,
+        "group_rate_identity_ok": true,
+        "dense_audits_ok": true,
+        "rate_validity_present": true,
+        "skipped_dense_audit_cases": {
+          "cu_wp2_two_group": "Cu Case I two_group did not converge under the strict final-resolved gate; no strict periodic artifact exists and its failure diagnosis is retained in WP2."
+        },
+        "audited_cases": [
+          "al_wp1_all",
+          "cu_wp2_all",
+          "cu_wp2_base",
+          "cu_wp2_gas"
+        ]
+      },
+      "threshold": "group-weighted rate identity <=1e-10; dense conservation residuals <=1e-4 on all converged artifacts; nonconverged Cu two_group explicitly skipped with WP2 failure diagnosis; rate validity windows recorded with published_fit_scope_claimed=false",
+      "evidence": "results/phase16c/tables/wp3_group_rate_conservation_audit.json"
+    },
+    {
+      "id": "P16C-WP3-NUMERICAL-SENSITIVITY-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_numerical_sensitivity",
+      "name": "WP3: time-step/tolerance/method sensitivity and output-grid periodic sensitivity completed with strict production gate unchanged",
+      "value": {
+        "settings": [
+          "BDF_rtol_1e-04",
+          "BDF_rtol_1e-05",
+          "BDF_rtol_1e-06",
+          "BDF_rtol_1e-07",
+          "Radau_rtol_1e-05",
+          "Radau_rtol_1e-06"
+        ],
+        "max_end_state_log_change_vs_reference": 0.0034071526440315183,
+        "periodic_output_grid_comparison": {
+          "both_converged": true,
+          "final_state_max_log_change_31_vs_61": 0.0,
+          "n_periods_31": 1,
+          "n_periods_61": 1
+        },
+        "runtime_warnings_by_setting": {
+          "BDF_rtol_1e-04": {
+            "count": 16,
+            "messages": [
+              "invalid value encountered in scalar subtract",
+              "overflow encountered in dot"
+            ]
+          },
+          "BDF_rtol_1e-05": {
+            "count": 5,
+            "messages": [
+              "invalid value encountered in scalar subtract"
+            ]
+          },
+          "BDF_rtol_1e-06": {
+            "count": 2,
+            "messages": [
+              "invalid value encountered in scalar subtract"
+            ]
+          },
+          "BDF_rtol_1e-07": {
+            "count": 2,
+            "messages": [
+              "invalid value encountered in scalar subtract"
+            ]
+          },
+          "Radau_rtol_1e-05": {
+            "count": 42,
+            "messages": [
+              "invalid value encountered in scalar subtract"
+            ]
+          },
+          "Radau_rtol_1e-06": {
+            "count": 39,
+            "messages": [
+              "invalid value encountered in scalar subtract",
+              "overflow encountered in dot"
+            ]
+          }
+        },
+        "sensitivity_exploration_only": true
+      },
+      "threshold": "all BDF 1e-4..1e-7 and Radau 1e-5/1e-6 settings completed finite; outputs_per_period 31 vs 61 periodic solves both converge",
+      "evidence": "results/phase16c/tables/wp3_sensitivity_summary.json"
+    },
+    {
+      "id": "P16C-WP4-PLASMASTATE-V02-STATE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_plasma_state_v02",
+      "name": "WP4: unified PlasmaState v0.2 Cu Case I real periodic state delivered with closed gas/electron-group/level fields and false device-validation flags",
+      "value": {
+        "schema_version": "0.2.0",
+        "checks": {
+          "schema_version_0_2_0": true,
+          "canonical_species_unified": true,
+          "gas_fields_present": true,
+          "gas_pressure_closure_ok": true,
+          "gas_internal_energy_closure_ok": true,
+          "electron_groups_present": true,
+          "electron_groups_density_closure_ok": true,
+          "electron_groups_energy_closure_ok": true,
+          "species_totals_present": true,
+          "level_populations_absent_for_Ar_star": true,
+          "credibility_device_validation_false": true,
+          "credibility_published_fit_claim_false": true,
+          "physical_validation_not_claimed": true,
+          "extension_export_flag_consistent": true,
+          "cu_four_levels_present": true,
+          "cu_canonical_ground_consistent": true,
+          "cu_level_sum_matches_total": true
+        },
+        "manifest_path": "results/phase16c/states/cu_case1_periodic_all/plasma_state.json",
+        "manifest_sha256": "b236b2b21637286a84ff3f43fcae247382a7c9611412d558ceff4c34973c031b",
+        "strict_json_ok": true,
+        "roundtrip_ok": true,
+        "states": {
+          "cu_case1_periodic_all": {
+            "delivery_ok": true,
+            "manifest_path": "results/phase16c/states/cu_case1_periodic_all/plasma_state.json",
+            "manifest_sha256": "b236b2b21637286a84ff3f43fcae247382a7c9611412d558ceff4c34973c031b"
+          },
+          "al_anchor_periodic_all": {
+            "delivery_ok": true,
+            "manifest_path": "results/phase16c/states/al_anchor_periodic_all/plasma_state.json",
+            "manifest_sha256": "fb6358a43408f9ecf4dafe429e04a6717e7faf524d2948ace2a705de5262bc67"
+          }
+        }
+      },
+      "threshold": "schema_version 0.2.0; canonical species unified; gas P/u closure <=1e-6; hot+cold density closure <=1e-6; Cu four levels sum to Cu neutral total; Ar* never mapped to levels; device_validation_eligible=false; strict JSON and load roundtrip",
+      "evidence": "results/phase16c/tables/wp4_standardized_state_summary.json; results/phase16c/states/cu_case1_periodic_all/plasma_state.json"
+    },
+    {
+      "id": "P16C-WP5-ANDERSON-GAS-STRICT-COMPARISON-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_acceleration_comparison",
+      "name": "WP5: Anderson gas fixed-point acceleration matches the unaccelerated Al gas solution refined to its slow-gas fixed point within state and observable tolerances",
+      "value": {
+        "unaccelerated": {
+          "converged": true,
+          "strict_ok": true,
+          "n_periods": 1128,
+          "wall_time_s": 637.6573123999897,
+          "wp1_original_n_periods": 227,
+          "final_resolved_max_log_state_change": 6.85855368733557e-05,
+          "max_closure_relative": 1.7176613694827576e-06
+        },
+        "unaccelerated_original_wp1_strict": {
+          "converged": true,
+          "strict_ok": true,
+          "strict_checks": {
+            "converged": true,
+            "final_resolved_within_tolerance": true,
+            "last_iteration_within_tolerance": true,
+            "max_closure_relative_within_tolerance": true,
+            "pulse_energy_imbalance_within_tolerance": true
+          },
+          "n_periods": 227,
+          "wall_time_s": 131.13655599999947,
+          "final_resolved_max_log_state_change": 9.942659882758923e-05,
+          "max_closure_relative": 4.278082238646789e-06,
+          "source": "local Phase16C WP1 strict artifact at periodic_tolerance=1e-4"
+        },
+        "accelerated": {
+          "converged": true,
+          "strict_ok": true,
+          "n_periods": 14,
+          "wall_time_s": 5.048846499998035,
+          "acceleration_periods_applied": 12,
+          "acceleration_fallbacks": 0
+        },
+        "comparison": {
+          "baseline": "unaccelerated solution refined to pinned slow-gas fixed point",
+          "final_state_max_log_change": 0.00019058545532343123,
+          "period_grid_max_log_change": 0.00019152637869068715,
+          "observable_comparison": {
+            "absorbed_heating_energy_per_pulse_J": {
+              "left": 0.01254796132435278,
+              "right": 0.01254796132435278,
+              "relative_difference": 0.0
+            },
+            "current_maintained_during_active_phase": {
+              "left": 1.0,
+              "right": 1.0,
+              "relative_difference": 0.0
+            },
+            "current_maintained_during_main_current_phase": {
+              "left": 1.0,
+              "right": 1.0,
+              "relative_difference": 0.0
+            },
+            "electrical_energy_per_pulse_J": {
+              "left": 0.08638688867460265,
+              "right": 0.08638688867460265,
+              "relative_difference": 0.0
+            },
+            "max_group_averaged_rate_ratio_ir": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "max_hot_electron_temperature_bulk_eV": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "max_hot_electron_temperature_ir_eV": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "max_ir_argon_depletion_fraction": {
+              "left": 0.1898152982004342,
+              "right": 0.18981480836822517,
+              "relative_difference": 2.5805728708920637e-06
+            },
+            "min_Te_bulk_eV": {
+              "left": 0.5376708766062808,
+              "right": 0.5376972182841339,
+              "relative_difference": 4.899219764209294e-05
+            },
+            "min_Te_ir_eV": {
+              "left": 0.1011438811023107,
+              "right": 0.10114782532036874,
+              "relative_difference": 3.8996111431060936e-05
+            },
+            "min_cold_electron_temperature_ir_eV": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "min_group_averaged_to_hot_rate_ratio_ir": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "peak_Te_bulk_eV": {
+              "left": 2.45719760083355,
+              "right": 2.4572051514962556,
+              "relative_difference": 3.0728756625779923e-06
+            },
+            "peak_Te_ir_eV": {
+              "left": 3.4896318392862877,
+              "right": 3.4896333563481474,
+              "relative_difference": 4.3473407211940923e-07
+            },
+            "peak_ar_star_density_bulk_m3": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "peak_ar_star_density_ir_m3": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "peak_ar_star_stepwise_source_ir_m3_s": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "peak_bohm_supply_current_A": {
+              "left": 11.859506437006482,
+              "right": 11.85946728398015,
+              "relative_difference": 3.301404366205266e-06
+            },
+            "peak_effective_current_A": {
+              "left": 2.0,
+              "right": 2.0,
+              "relative_difference": 0.0
+            },
+            "peak_effective_sputter_yield": {
+              "left": 0.8630065319577566,
+              "right": 0.8630065648582563,
+              "relative_difference": 3.812311790314095e-08
+            },
+            "peak_gas_temperature_bulk_K": {
+              "left": 1155.299197058703,
+              "right": 1155.519577110796,
+              "relative_difference": 0.00019075582555079667
+            },
+            "peak_gas_temperature_ir_K": {
+              "left": 1011.4173614516918,
+              "right": 1011.4273017150797,
+              "relative_difference": 9.828052954922627e-06
+            },
+            "peak_metal_ion_fraction_ir": {
+              "left": 0.4807849964312992,
+              "right": 0.48078042351262174,
+              "relative_difference": 9.511358947120038e-06
+            },
+            "peak_ne_bulk_m3": {
+              "left": 1.399508885813976e+17,
+              "right": 1.399499933754887e+17,
+              "relative_difference": 6.396571811513254e-06
+            },
+            "peak_ne_ir_m3": {
+              "left": 1.7489498696479388e+18,
+              "right": 1.7489632638142175e+18,
+              "relative_difference": 7.658404915489217e-06
+            },
+            "peak_penning_source_bulk_m3_s": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "peak_penning_source_ir_m3_s": {
+              "left": 0.0,
+              "right": 0.0,
+              "relative_difference": 0.0
+            },
+            "peak_self_sputter_fraction": {
+              "left": 0.5685603387008902,
+              "right": 0.5685597220720618,
+              "relative_difference": 1.0845442187200746e-06
+            },
+            "within_rates_validity_fraction_full_period": {
+              "left": 1.0,
+              "right": 1.0,
+              "relative_difference": 0.0
+            },
+            "within_rates_validity_fraction_main_current_phase": {
+              "left": 1.0,
+              "right": 1.0,
+              "relative_difference": 0.0
+            }
+          },
+          "max_observable_relative_difference": 0.00019075582555079667,
+          "period_reduction_factor": 80.57142857142857,
+          "wall_time_reduction_factor": 126.29762311059325,
+          "state_within_tolerance": true,
+          "observables_within_tolerance": true
+        },
+        "slow_gas_mode_diagnostic": {
+          "estimated_asymptotic_contraction_ratio": 0.9948309740029843,
+          "tail_log_slope_per_period": -0.0051824316278850325,
+          "wp1_final_resolved_residual": 9.942659882758923e-05,
+          "slow_mode_fixed_point_offset_bound": 0.01923507424512697,
+          "interpretation": "At periodic_tolerance=1e-4 the unaccelerated WP1 artifact satisfies the strict per-period gate while the slow bulk-gas mode is still ~1-2% from its fixed point; the refined unaccelerated continuation pins that mode for the strict comparison."
+        }
+      },
+      "threshold": "refined unaccelerated and accelerated both strict; final state max log change <=1e-3; observable relative difference <=1e-2; period/wall-time reduction recorded; original WP1 slow-mode offset reported as diagnostic",
+      "evidence": "results/phase16c/tables/wp5_acceleration_summary.json"
+    },
+    {
+      "id": "P16C-WP5-CU-GAS-ACCELERATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_cu_acceleration",
+      "name": "WP5: Cu gas Anderson acceleration delivers strict convergence while limited-budget unaccelerated diagnostic does not converge",
+      "value": {
+        "accelerated": {
+          "converged": true,
+          "strict_ok": true,
+          "n_periods": 48,
+          "wall_time_s": 172.7322709,
+          "acceleration_periods_applied": 34,
+          "acceleration_fallbacks": 0
+        },
+        "unaccelerated_limited_budget": {
+          "budget_periods": 8,
+          "converged_within_budget": false,
+          "elapsed_s": 39.943728099999134,
+          "failure_diagnostic_only": true
+        },
+        "comparison_to_existing_solver": {
+          "full_unaccelerated_periodic_fixed_point_available": false,
+          "accelerated_matches_unaccelerated": null,
+          "reason": "Full unaccelerated Cu gas periodic solve exceeds practical budget; strict fixed-point agreement is established on the Al gas case where the complete unaccelerated solve exists."
+        }
+      },
+      "threshold": "Cu accelerated artifact strict_ok true; unaccelerated limited-budget 8 periods does not converge and is labelled diagnostic only",
+      "evidence": "results/phase16c/tables/wp5_acceleration_summary.json"
+    },
+    {
+      "id": "P16C-WP6-FIVE-BENCHMARKS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_wp6_benchmarks",
+      "name": "WP6: pure Ar, Ar-Al DCMS, Ar-Cu DCMS, Ar-Al HiPIMS and Ar-Cu HiPIMS benchmark cases complete with evaluated/literature/theoretical/synthetic layers separated",
+      "value": {
+        "rows": [
+          {
+            "benchmark_case": "pure_ar_steady",
+            "status": "PASS",
+            "source_layer": "evaluated_local",
+            "Te_eV": 2.760750201109656,
+            "ne_m3": 1.9855950855592982e+17,
+            "n_periods": null,
+            "error": null
+          },
+          {
+            "benchmark_case": "ar_al_dcms_steady",
+            "status": "PASS",
+            "source_layer": "evaluated_local+mixed",
+            "Te_eV": 2.5181058336568563,
+            "ne_m3": 7.642475248168326e+17,
+            "n_periods": null,
+            "error": null
+          },
+          {
+            "benchmark_case": "ar_cu_dcms_steady",
+            "status": "PASS",
+            "source_layer": "evaluated_local+mixed",
+            "Te_eV": 2.3891239339638406,
+            "ne_m3": 6.4328907718864504e+16,
+            "n_periods": null,
+            "error": null
+          },
+          {
+            "benchmark_case": "ar_al_hipims",
+            "status": "PASS",
+            "source_layer": "evaluated_local+mixed",
+            "Te_eV": null,
+            "ne_m3": null,
+            "n_periods": 6,
+            "error": null
+          },
+          {
+            "benchmark_case": "ar_cu_hipims",
+            "status": "PASS",
+            "source_layer": "evaluated_local+mixed",
+            "Te_eV": null,
+            "ne_m3": null,
+            "n_periods": 38,
+            "error": null
+          }
+        ],
+        "data_checks_ok": true,
+        "layering_policy": {
+          "evaluated_local": "local evaluated NIFS/IEEJ, NIFS ALADDIN, OPEN-ADAS derived tables loaded only from gitignored data_local",
+          "theoretical": "public Ali & Stone BEB Ar* stepwise ionization cross section kept in separate theoretical layer",
+          "literature": "Gudmundsson 2022 / Raadu 2011 / Bogaerts 1998 digitized or schematic local sources used per benchmark",
+          "synthetic": "bundled synthetic assets retained for regression only, never mixed into these five real-data benchmarks",
+          "all_layers_separated": true
+        }
+      },
+      "threshold": "all five rows status PASS; data checks ok; evaluated/theoretical/literature/synthetic layers explicitly separated",
+      "evidence": "results/phase16c/tables/wp6_five_case_benchmark_summary.json"
+    },
+    {
+      "id": "P16C-WP6-EVALUATED-DATA-GAPS-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "phase16c_evaluated_data_gaps",
+      "name": "WP6: evaluated Ar* quenching/Penning, Cu high-lying transition rates and full resolved Al network remain explicitly blocked by unavailable verified data",
+      "value": {
+        "gap": {
+          "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+          "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+          "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+          "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+          "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+        },
+        "local_data_scan": {
+          "source_manifest": "src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json",
+          "available_source_ids": [
+            "bogaerts1998_cu_cr",
+            "bogaerts1998_levels.json",
+            "gudmundsson2022_case1_fig2a_waveform.json",
+            "gudmundsson2022_cu_irm",
+            "lxcat_puech_ar_complete_20260911",
+            "marcak2015_al_see_pdf",
+            "nifs_aladdin_al1_ionization_20261230",
+            "nifs_aladdin_ar1_ionization_20261224",
+            "nifs_aladdin_ar2_ionization_20261224",
+            "nifs_aladdin_cu1_ionization_20261230",
+            "nifs_ieej_ar_20261224",
+            "open_adas_al1_ic_dw_20261231",
+            "open_adas_cu1_ls_copmm_20261231",
+            "raadu2011_al_irm"
+          ],
+          "missing_declared_local_sources": [],
+          "newly_ingested_verified_missing_data": [],
+          "note": "No newly available traceable evaluated Ar* quenching/Penning, Cu high-lying transition-rate, or full level-resolved Al network datasets were found in local data_local/sources; gaps remain explicit."
+        },
+        "theoretical_layer": "AVAILABLE_THEORETICAL_LAYER"
+      },
+      "threshold": "must remain BLOCKED until traceable evaluated data are ingested; no fabricated rates; theoretical BEB layer kept separate",
+      "evidence": "results/phase16c/tables/wp6_five_case_benchmark_summary.json"
+    },
+    {
+      "id": "P16C-EVIDENCE-PATHS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16c_evidence_hygiene",
+      "name": "Phase 16C public evidence contains no local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes in results/phase16c json/csv/md",
+      "evidence": "results/phase16c/tables/evidence_hashes.csv"
+    }
+  ]
+}

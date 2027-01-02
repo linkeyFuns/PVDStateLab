@@ -1591,8 +1591,8 @@ def _verify_wp4_checkpoint_payload(payload: Mapping[str, Any], model: HipimsIrmM
     if float(log_change) > PERIODIC_TOLERANCE or float(closure) > CLOSURE_TOLERANCE or float(imbalance) > CLOSURE_TOLERANCE:
         return False, "checkpoint metrics exceed current convergence thresholds"
     final_resolved = payload.get("final_resolved_max_log_state_change")
-    if final_resolved is not None and (not _finite(final_resolved) or float(final_resolved) > 10.0 * PERIODIC_TOLERANCE):
-        return False, "checkpoint final resolved log change is not consistent with convergence"
+    if final_resolved is not None and (not _finite(final_resolved) or float(final_resolved) > PERIODIC_TOLERANCE):
+        return False, "checkpoint final resolved log change exceeds periodic tolerance"
     return True, None
 
 

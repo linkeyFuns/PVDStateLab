@@ -250,3 +250,128 @@ def test_phase11_maintenance_credibility_fields_and_dense_states(baseline_case):
         solution.states_at_times([solution.period_s + 1.0e-9])
     with pytest.raises(ValueError):
         solution.states_at_times([[0.0, 1.0e-5]])
+
+
+def test_final_resolved_state_change_above_tolerance_retries_instead_of_accepting(
+    baseline_case, monkeypatch
+):
+    import pvdplasmatwin.discharge.irm_solver as irm_solver_module
+
+    model, known = baseline_case
+    original_integrate = irm_solver_module._integrate_one_period
+    original_log_change = model.log_state_change
+    state = {"tight_calls": 0, "force": False}
+
+    def wrapped_integrate(*args, **kwargs):
+        result = original_integrate(*args, **kwargs)
+        if kwargs.get("dense_output"):
+            state["tight_calls"] += 1
+            if state["tight_calls"] == 1:
+                state["force"] = True
+        return result
+
+    def forced_log_change(y0, y1):
+        if state["force"]:
+            state["force"] = False
+            return 5.0 * float(model.periodic_tolerance if hasattr(model, "periodic_tolerance") else 1.0e-4)
+        return original_log_change(y0, y1)
+
+    monkeypatch.setattr(irm_solver_module, "_integrate_one_period", wrapped_integrate)
+    monkeypatch.setattr(model, "log_state_change", forced_log_change)
+    solution = solve_periodic_hipims(
+        model,
+        initial_state=known.states[0],
+        periodic_tolerance=1.0e-4,
+        max_periods=10,
+    )
+    assert solution.converged
+    assert state["tight_calls"] >= 2
+    assert solution.period_metrics["final_resolved_max_log_state_change"] <= 1.0e-4
+    assert bool(solution.period_summaries["resolved_period_retry"].fillna(False).any())
+
+
+def test_final_resolved_state_change_above_tolerance_raises_when_budget_exhausted(
+    baseline_case, monkeypatch
+):
+    import pvdplasmatwin.discharge.irm_solver as irm_solver_module
+
+    model, known = baseline_case
+    original_integrate = irm_solver_module._integrate_one_period
+    original_log_change = model.log_state_change
+    state = {"force": False}
+
+    def wrapped_integrate(*args, **kwargs):
+        result = original_integrate(*args, **kwargs)
+        if kwargs.get("dense_output"):
+            state["force"] = True
+        return result
+
+    def forced_log_change(y0, y1):
+        if state["force"]:
+            state["force"] = False
+            return 5.0e-4
+        return original_log_change(y0, y1)
+
+    monkeypatch.setattr(irm_solver_module, "_integrate_one_period", wrapped_integrate)
+    monkeypatch.setattr(model, "log_state_change", forced_log_change)
+    with pytest.raises(HipimsPeriodicSolveError) as excinfo:
+        solve_periodic_hipims(
+            model,
+            initial_state=known.states[0],
+            periodic_tolerance=1.0e-4,
+            max_periods=2,
+        )
+    assert excinfo.value.event == "final_resolved_state_change_exceeds_tolerance"
+    assert "final resolved period state change" in str(excinfo.value)
+
+
+def test_anderson_gas_candidate_recovers_linear_fixed_point_and_guards_steps():
+    from pvdplasmatwin.discharge.irm_solver import _anderson_gas_candidate
+
+    xs: list[np.ndarray] = []
+    gs: list[np.ndarray] = []
+    x = 0.0
+    for _ in range(5):
+        g = 0.8 * x + 2.0
+        xs.append(np.array([x]))
+        gs.append(np.array([g]))
+        candidate, info = _anderson_gas_candidate(
+            xs, gs, history_depth=4, max_log_step=100.0
+        )
+        if candidate is None:
+            x = g
+        else:
+            assert info["reason"] == "accepted"
+            x = float(candidate[0])
+    assert x == pytest.approx(10.0, rel=1e-9)
+
+    # Oversized jumps are clipped to the configured log-step safety bound.
+    xs_small = [np.array([0.0]), np.array([2.0])]
+    gs_small = [np.array([2.0]), np.array([3.6])]
+    clipped, info = _anderson_gas_candidate(xs_small, gs_small, max_log_step=0.5)
+    assert clipped is not None
+    assert info["reason"] == "clipped_max_log_step"
+    assert info["clipped"] is True
+    assert abs(float(clipped[0]) - 2.0) <= 0.5 + 1e-12
+
+    # Degenerate or insufficient history never produces a candidate.
+    assert _anderson_gas_candidate([np.array([0.0])], [np.array([0.0])])[0] is None
+    same_x = [np.array([1.0]), np.array([1.0])]
+    same_g = [np.array([1.0]), np.array([1.0])]
+    assert _anderson_gas_candidate(same_x, same_g)[0] is None
+
+
+def test_anderson_gas_acceleration_option_validation(baseline_case):
+    model, _ = baseline_case
+    with pytest.raises(ValueError, match="requires dynamic neutral gas"):
+        solve_periodic_hipims(model, acceleration="anderson_gas")
+    with pytest.raises(ValueError, match="acceleration must be"):
+        solve_periodic_hipims(model, acceleration="aitken")
+    with pytest.raises(ValueError, match="acceleration_history"):
+        solve_periodic_hipims(model, acceleration="none", acceleration_history=0)
+    with pytest.raises(ValueError, match="acceleration_damping"):
+        solve_periodic_hipims(model, acceleration="none", acceleration_damping=0.0)
+    with pytest.raises(ValueError, match="acceleration_start_period"):
+        solve_periodic_hipims(model, acceleration="none", acceleration_start_period=0)
+    with pytest.raises(ValueError, match="acceleration_max_log_step"):
+        solve_periodic_hipims(model, acceleration="none", acceleration_max_log_step=0.0)

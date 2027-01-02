@@ -1,0 +1,6 @@
+﻿benchmark_case,target,model,source_layer,status,Te_eV,ne_m3,relative_residual,n_periods,final_resolved_max_log_state_change,error
+pure_ar_steady,,ar_global_0d,evaluated_local,PASS,2.760750201109656,1.9855950855592982e+17,5.521744464685888e-15,,,
+ar_al_dcms_steady,Al,ar_metal_dcms_mode_b,evaluated_local+mixed,PASS,2.5181058336568563,7.642475248168326e+17,1.1517115353128647e-14,,,
+ar_cu_dcms_steady,Cu,ar_metal_dcms_mode_b,evaluated_local+mixed,PASS,2.3891239339638406,6.4328907718864504e+16,3.4952119015579746e-14,,,
+ar_al_hipims,Al,ar_metal_hipims_irm_0d_two_zone,evaluated_local+mixed,PASS,,,,6.0,9.932375471502923e-05,
+ar_cu_hipims,Cu,ar_metal_hipims_irm_0d_two_zone,evaluated_local+mixed,PASS,,,,38.0,8.061206653573708e-05,
